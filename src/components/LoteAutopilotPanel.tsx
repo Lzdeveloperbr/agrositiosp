@@ -22,6 +22,7 @@ import { calcularAutopilot, type Acao, type Prioridade } from "@/lib/lote-autopi
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import { abrirLancamentoRapido, EVENTO_SALVO } from "@/components/LancamentoRapido";
 import { notificar } from "@/lib/notifications";
+import { benchmarkMesmaIdade } from "@/lib/benchmark";
 import { fetchWeather } from "@/lib/weather";
 import { useFazenda } from "@/lib/cloud/fazenda";
 
@@ -149,8 +150,13 @@ export function LoteAutopilotPanel() {
       racao: faseRacao(ativo, op.silo),
       previsaoExterna: previsao,
     });
-    return { resumo, auto };
-  }, [ativo, op.medicoes, op.silo, atualizado, previsao]);
+    // Comparação com os lotes anteriores da granja: baixas na idade de hoje, peso na idade da última pesagem.
+    const histMort = benchmarkMesmaIdade(lotes, ativo, resumo.idade);
+    const histPeso = resumo.ultimaPesagem
+      ? benchmarkMesmaIdade(lotes, ativo, resumo.ultimaPesagem.idade)
+      : null;
+    return { resumo, auto, histMort, histPeso };
+  }, [ativo, lotes, op.medicoes, op.silo, atualizado, previsao]);
 
   // Notifica no aparelho as ações críticas/altas novas (uma vez por dia cada).
   useEffect(() => {
@@ -226,6 +232,13 @@ export function LoteAutopilotPanel() {
               </li>
             ))}
           </ul>
+          <Historico
+            idade={resumo.idade}
+            mortPct={resumo.mortalidadePct}
+            mort={data.histMort}
+            peso={data.histPeso}
+            pesoAtual={resumo.ultimaPesagem}
+          />
         </Card>
       </div>
 
@@ -355,5 +368,67 @@ function AcaoItem({ acao, delay }: { acao: Acao; delay: number }) {
         )}
       </div>
     </li>
+  );
+}
+
+function Historico({
+  idade,
+  mortPct,
+  mort,
+  peso,
+  pesoAtual,
+}: {
+  idade: number;
+  mortPct: number;
+  mort: ReturnType<typeof benchmarkMesmaIdade>;
+  peso: ReturnType<typeof benchmarkMesmaIdade> | null;
+  pesoAtual: { idade: number; pesoG: number } | null;
+}) {
+  const n = (v: number, d = 0) =>
+    v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
+  if (!mort.lotesComparados)
+    return (
+      <p className="mt-4 border-t border-border pt-3 text-[11px] text-muted-foreground">
+        Comparação com seus lotes anteriores aparece quando houver lotes encerrados com registros
+        até o D{idade}.
+      </p>
+    );
+  const linhas = [
+    mort.mortalidadeMediaPct !== null && {
+      rotulo: `Baixas até o D${idade}`,
+      atual: `${n(mortPct, 2)}%`,
+      media: `${n(mort.mortalidadeMediaPct, 2)}%`,
+      melhor: mortPct <= mort.mortalidadeMediaPct,
+    },
+    pesoAtual &&
+      peso?.pesoMedioG != null && {
+        rotulo: `Peso no D${pesoAtual.idade}`,
+        atual: `${n(pesoAtual.pesoG)} g`,
+        media: `${n(peso.pesoMedioG)} g`,
+        melhor: pesoAtual.pesoG >= peso.pesoMedioG,
+      },
+  ].filter(Boolean) as { rotulo: string; atual: string; media: string; melhor: boolean }[];
+  return (
+    <div className="mt-4 border-t border-border pt-3">
+      <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+        Você × {mort.lotesComparados === 1 ? "seu lote anterior" : `seus ${mort.lotesComparados} lotes anteriores`} na mesma idade
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {linhas.map((l) => (
+          <li key={l.rotulo} className="flex items-center justify-between gap-2 text-xs">
+            <span>{l.rotulo}</span>
+            <span className="tabular-nums">
+              <strong className={l.melhor ? "text-success" : "text-destructive"}>{l.atual}</strong>
+              <span className="text-muted-foreground"> · média {l.media}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {pesoAtual && !peso?.lotesComPeso && (
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Sem pesagens anteriores perto do D{pesoAtual.idade} para comparar o peso.
+        </p>
+      )}
+    </div>
   );
 }
