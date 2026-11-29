@@ -1,3 +1,4 @@
+import { resolveLinhagem } from "@/lib/linhagens";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ interface Props { lote: Lote; estoqueRacaoKg?: number }
 export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
   const [custos, setCustos] = useState<CustosLote>({ precoPintinho: 2.8, precoRacaoKg: 2.5, outrosCustos: 0 });
   const f = fechamentoLote(lote, undefined, custos);
-  const fases = curvaRacaoPorFase("cobb500");
+  const fases = curvaRacaoPorFase(resolveLinhagem(lote.linhagem));
   const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
   const racaoTotalLote = (fases.reduce((s, fa) => s + fa.gPorAve, 0) / 1000) * lote.quantidadeInicial;
