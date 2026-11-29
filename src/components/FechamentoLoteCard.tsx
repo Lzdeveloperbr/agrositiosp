@@ -13,7 +13,7 @@ interface Props { lote: Lote; estoqueRacaoKg?: number }
 
 export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
   const [custos, setCustos] = useState<CustosLote>({ precoPintinho: 2.8, precoRacaoKg: 2.5, outrosCustos: 0 });
-  const f = fechamentoLote(lote, "cobb500", custos);
+  const f = fechamentoLote(lote, undefined, custos);
   const fases = curvaRacaoPorFase("cobb500");
   const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 

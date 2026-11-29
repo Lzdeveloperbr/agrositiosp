@@ -1,6 +1,5 @@
 // Motor de alertas inteligentes — analisa os dados da fazenda e devolve avisos priorizados.
 import type { Lote, ItemEstoque, Lancamento, Tarefa, Animal } from "./types";
-import { fechamentoLote } from "./fechamentoLote";
 import { diffDias, fmtData, hojeISO, isoLocal } from "@/lib/data";
 
 export type Severidade = "critico" | "atencao" | "info";
