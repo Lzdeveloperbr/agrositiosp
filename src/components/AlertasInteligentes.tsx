@@ -34,7 +34,7 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
           <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-          <h2 className="font-display font-semibold text-lg truncate">Alertas inteligentes</h2>
+          <h2 className="font-display font-semibold text-lg truncate">Estoque, contas e tarefas</h2>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {criticos > 0 && <Badge variant="destructive">{criticos} crítico(s)</Badge>}

@@ -34,87 +34,10 @@ export function gerarAlertas({ lotes, estoque, financeiro, tarefas, animais }: D
 
   // ===== Granja: lote ativo =====
   const ativo = lotes.find((l) => !l.encerrado);
-  if (ativo) {
-    const f = fechamentoLote(ativo);
-    const idade = f.idade;
-
-    // Mortalidade acumulada acima do aceitável (referência: ~0,12%/dia + 1% na 1ª semana)
-    const limite = idade <= 7 ? 1.2 : 1 + (idade - 7) * 0.12;
-    if (f.mortPct > limite * 1.5) {
-      out.push({
-        id: "mort-critica", severidade: "critico", modulo: "granja", to: "/granja",
-        titulo: `Mortalidade alta no lote ${ativo.numero}`,
-        detalhe: `${f.mortPct.toFixed(2)}% acumulado (referência até ${limite.toFixed(2)}% no dia ${idade}). Verifique água, ambiência e sanidade.`,
-      });
-    } else if (f.mortPct > limite) {
-      out.push({
-        id: "mort-atencao", severidade: "atencao", modulo: "granja", to: "/granja",
-        titulo: `Mortalidade acima da meta`,
-        detalhe: `${f.mortPct.toFixed(2)}% no dia ${idade} — meta ${limite.toFixed(2)}%.`,
-      });
-    }
-
-    // Peso vs meta da linhagem
-    if (f.pesoMedioG != null && f.pesoVsMetaPct < -5) {
-      out.push({
-        id: "peso-abaixo", severidade: f.pesoVsMetaPct < -10 ? "critico" : "atencao", modulo: "granja", to: "/pesagem-pro",
-        titulo: "Peso abaixo da curva",
-        detalhe: `${Math.round(f.pesoMedioG)} g contra meta de ${Math.round(f.pesoMetaG)} g (${f.pesoVsMetaPct.toFixed(1)}%). Revise ração, comedouros e densidade.`,
-      });
-    }
-
-    // Sem lançamento diário
-    const ultimo = [...ativo.entries].sort((a, b) => a.date.localeCompare(b.date)).pop();
-    const atraso = ultimo ? dias(hj, ultimo.date) : idade;
-    if (atraso >= 2) {
-      out.push({
-        id: "sem-lancamento", severidade: atraso >= 4 ? "critico" : "atencao", modulo: "granja", to: "/granja",
-        titulo: "Lançamentos diários atrasados",
-        detalhe: `Sem registro há ${atraso} dia(s). O cálculo de conversão e peso fica impreciso.`,
-      });
-    }
-
-    // Sem pesagem recente
-    const ultPeso = [...ativo.entries].filter((e) => e.pesoMedioG).sort((a, b) => a.date.localeCompare(b.date)).pop();
-    if (idade >= 7 && (!ultPeso || dias(hj, ultPeso.date) >= 7)) {
-      out.push({
-        id: "sem-pesagem", severidade: "atencao", modulo: "granja", to: "/pesagem-pro",
-        titulo: "Pesagem semanal pendente",
-        detalhe: ultPeso ? `Última pesagem há ${dias(hj, ultPeso.date)} dias.` : "Nenhuma pesagem registrada neste lote.",
-      });
-    }
-
-    // Abate próximo
-    const faltam = f.diasPrevistos - idade;
-    if (faltam >= 0 && faltam <= 7) {
-      out.push({
-        id: "abate-proximo", severidade: "info", modulo: "granja", to: "/ficha-lote",
-        titulo: `Abate em ${faltam} dia(s)`,
-        detalhe: `Programe jejum, apanha e o fechamento do lote ${ativo.numero}.`,
-      });
-    }
-
-    // Ração do lote
-    const racaoLote = estoque.filter((i) => i.categoria === "racao" && (!i.loteId || i.loteId === ativo.id));
-    const kg = racaoLote.reduce((s, i) => s + i.quantidade, 0);
-    const consumoDia = f.vivas > 0 && idade > 0 ? f.racaoConsumidaKg / Math.max(1, idade) : 0;
-    if (kg > 0 && consumoDia > 0) {
-      const autonomia = kg / consumoDia;
-      if (autonomia < 1.5) {
-        out.push({
-          id: "racao-critica", severidade: "critico", modulo: "estoque", to: "/entregas-racao",
-          titulo: "Ração acabando",
-          detalhe: `${kg.toLocaleString("pt-BR")} kg em estoque — autonomia de ~${autonomia.toFixed(1)} dia(s). Peça carga agora.`,
-        });
-      } else if (autonomia < 3) {
-        out.push({
-          id: "racao-baixa", severidade: "atencao", modulo: "estoque", to: "/entregas-racao",
-          titulo: "Estoque de ração baixo",
-          detalhe: `Autonomia estimada de ${autonomia.toFixed(1)} dias (${Math.round(consumoDia).toLocaleString("pt-BR")} kg/dia).`,
-        });
-      }
-    }
-  } else if (lotes.length > 0) {
+  // Alertas do lote ativo (baixas, peso, lançamentos, pesagem, abate e ração) vêm do piloto automático,
+  // que usa os motores compartilhados e o silo; aqui ficam só os demais módulos, para não haver
+  // dois alertas com limites diferentes na mesma tela.
+  if (!ativo && lotes.length > 0) {
     out.push({
       id: "sem-lote", severidade: "info", modulo: "granja", to: "/granja",
       titulo: "Nenhum lote ativo",
