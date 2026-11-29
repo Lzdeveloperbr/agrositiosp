@@ -17,7 +17,7 @@ import { OperationalOverview } from "@/components/OperationalOverview";
 import { AvicultureCommandCenter } from "@/components/AvicultureCommandCenter";
 import { AvicultureRecordQuality } from "@/components/AvicultureRecordQuality";
 import { LoteAutopilotPanel } from "@/components/LoteAutopilotPanel";
-import { LancamentoRapido, abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
 
 // Gráficos (recharts) carregam depois da primeira pintura, para a central abrir rápido.
 const PainelLoteAtivo = lazy(() => import("@/components/PainelLoteAtivo").then((m) => ({ default: m.PainelLoteAtivo })));
@@ -97,8 +97,6 @@ function Central() {
             </Link>
           ))}
         </section>
-
-        <LancamentoRapido />
         <LoteAutopilotPanel />
 
         <section aria-label="Lote ativo">

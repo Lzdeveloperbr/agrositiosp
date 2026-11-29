@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChatNotifier } from "@/components/ChatNotifier";
 import { StatusConexao } from "@/components/StatusConexao";
+import { LancamentoRapido } from "@/components/LancamentoRapido";
 import { NAV_GROUPS, MOBILE_BOTTOM, ALL_NAV_ITEMS, buscarModulos, type NavItem } from "@/lib/nav";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -170,6 +171,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       <ChatNotifier />
+      <LancamentoRapido />
       <CommandPalette open={palette} onOpenChange={setPalette} />
 
       <aside className="hidden md:flex md:w-64 flex-col bg-sidebar border-r border-sidebar-border sticky top-0 h-screen">

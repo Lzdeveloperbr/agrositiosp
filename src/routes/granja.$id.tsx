@@ -20,7 +20,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { LancamentoRapido, abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
 import { gerarRelatorioLote } from "@/lib/pdf";
 import { FechamentoLoteCard } from "@/components/FechamentoLoteCard";
 import { toast } from "sonner";
@@ -121,7 +121,6 @@ function LoteDetalhe() {
 
   return (
     <AppShell>
-      <LancamentoRapido />
       <div className="space-y-6">
         <div>
           <Button asChild variant="ghost" size="sm" className="mb-2">
