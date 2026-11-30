@@ -154,7 +154,9 @@ export function GalpaoDigital3D({
               {[0, 1, 2].map((g) => (
                 <div key={g} className={`g3-flock g3-flock-${g}`}>
                   {birds.map((b, i) =>
-                    i % 3 === g ? <span key={i} className="g3-bird" style={{ left: b.x, top: b.y }} /> : null,
+                    i % 3 === g ? (
+                      <span key={i} className="g3-bird" style={{ left: b.x, top: b.y }} />
+                    ) : null,
                   )}
                 </div>
               ))}

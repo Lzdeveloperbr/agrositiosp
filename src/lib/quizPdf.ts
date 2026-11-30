@@ -65,7 +65,10 @@ function limparMarkdown(md: string): string {
 }
 
 function sectionTitle(doc: jsPDF, y: number, label: string): number {
-  if (y > 270) { doc.addPage(); y = 20; }
+  if (y > 270) {
+    doc.addPage();
+    y = 20;
+  }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   doc.setTextColor(40);
@@ -79,7 +82,10 @@ function sectionTitle(doc: jsPDF, y: number, label: string): number {
 export function gerarPdfQuizDiario(q: QuizDia) {
   const doc = new jsPDF();
   const dataLabel = fmtData(q.data + "T12:00:00", {
-    weekday: "long", day: "2-digit", month: "long", year: "numeric",
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
   });
   header(doc, "Relatório Diário do Sítio", dataLabel);
 
@@ -123,7 +129,14 @@ export function gerarPdfQuizDiario(q: QuizDia) {
         m.dataUltima ? fmtData(m.dataUltima) : "—",
         `${m.consumoKwh.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} kWh`,
       ]),
-      foot: [["Total", "", "", `${q.energia.consumoTotalDiaKwh.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} kWh`]],
+      foot: [
+        [
+          "Total",
+          "",
+          "",
+          `${q.energia.consumoTotalDiaKwh.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} kWh`,
+        ],
+      ],
       footStyles: { fillColor: [240, 240, 240], textColor: 40, fontStyle: "bold" },
       styles: { fontSize: 9 },
     });
@@ -139,7 +152,10 @@ export function gerarPdfQuizDiario(q: QuizDia) {
     head: [["Área", "Pergunta", "Resposta"]],
     body: q.perguntas.map((p) => [p.area, p.texto, rotuloResposta(p, q.respostas[p.id] ?? "")]),
     styles: { fontSize: 9, cellPadding: 3 },
-    columnStyles: { 0: { cellWidth: 24, fontStyle: "bold" }, 2: { cellWidth: 40, fontStyle: "bold" } },
+    columnStyles: {
+      0: { cellWidth: 24, fontStyle: "bold" },
+      2: { cellWidth: 40, fontStyle: "bold" },
+    },
   });
   y = (doc as any).lastAutoTable.finalY + 6;
 
@@ -152,16 +168,25 @@ export function gerarPdfQuizDiario(q: QuizDia) {
     let x = 14;
     let count = 0;
     for (const f of q.fotos) {
-      if (y + cellH + 8 > 285) { doc.addPage(); y = 20; x = 14; }
+      if (y + cellH + 8 > 285) {
+        doc.addPage();
+        y = 20;
+        x = 14;
+      }
       try {
         const fmt = f.dataUrl.includes("png") ? "PNG" : "JPEG";
         doc.addImage(f.dataUrl, fmt, x, y, cellW, cellH, undefined, "FAST");
         doc.setFontSize(8);
         doc.setTextColor(110);
-        doc.text(`Foto ${++count}${f.legenda ? ` — ${f.legenda}` : ""}`, x, y + cellH + 4, { maxWidth: cellW });
+        doc.text(`Foto ${++count}${f.legenda ? ` — ${f.legenda}` : ""}`, x, y + cellH + 4, {
+          maxWidth: cellW,
+        });
       } catch {}
       x += cellW + gap;
-      if (x + cellW > 196) { x = 14; y += cellH + 12; }
+      if (x + cellW > 196) {
+        x = 14;
+        y += cellH + 12;
+      }
     }
     if (x !== 14) y += cellH + 12;
     y += 4;
@@ -175,13 +200,19 @@ export function gerarPdfQuizDiario(q: QuizDia) {
   const texto = q.analise ? limparMarkdown(q.analise) : "Sem análise gerada para este relatório.";
   const linhas = doc.splitTextToSize(texto, 180);
   for (const linha of linhas) {
-    if (y > 278) { doc.addPage(); y = 20; }
+    if (y > 278) {
+      doc.addPage();
+      y = 20;
+    }
     doc.text(linha, 14, y);
     y += 5;
   }
 
   // Assinaturas
-  if (y > 250) { doc.addPage(); y = 20; }
+  if (y > 250) {
+    doc.addPage();
+    y = 20;
+  }
   y += 16;
   doc.setDrawColor(160);
   doc.line(20, y, 90, y);

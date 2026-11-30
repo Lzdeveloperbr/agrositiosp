@@ -28,7 +28,8 @@ export function useLocalStorage<T>(key: string, initial: T) {
 }
 
 export const uid = () => {
-  if (typeof crypto !== "undefined" && (crypto as any).randomUUID) return (crypto as any).randomUUID();
+  if (typeof crypto !== "undefined" && (crypto as any).randomUUID)
+    return (crypto as any).randomUUID();
   // fallback v4
   const r = (n: number) => Math.floor(Math.random() * n);
   const hex = (n: number) => n.toString(16);

@@ -5,10 +5,16 @@ import { hojeISO } from "@/lib/data";
 const KEY = "agro:notif-sent";
 
 function getSent(): Record<string, number> {
-  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || "{}");
+  } catch {
+    return {};
+  }
 }
 function setSent(map: Record<string, number>) {
-  try { localStorage.setItem(KEY, JSON.stringify(map)); } catch {}
+  try {
+    localStorage.setItem(KEY, JSON.stringify(map));
+  } catch {}
 }
 
 export function notifSupportada(): boolean {
@@ -22,7 +28,8 @@ export function notifPermissao(): NotificationPermission | "unsupported" {
 
 export async function pedirPermissao(): Promise<NotificationPermission | "unsupported"> {
   if (!notifSupportada()) return "unsupported";
-  if (Notification.permission === "granted" || Notification.permission === "denied") return Notification.permission;
+  if (Notification.permission === "granted" || Notification.permission === "denied")
+    return Notification.permission;
   return await Notification.requestPermission();
 }
 
@@ -40,5 +47,7 @@ export function notificar(id: string, titulo: string, corpo: string, urlIcon = "
     for (const k of Object.keys(sent)) if (sent[k] < cutoff) delete sent[k];
     setSent(sent);
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }

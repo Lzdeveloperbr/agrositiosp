@@ -13,7 +13,17 @@ import { LancamentoRapido } from "@/components/LancamentoRapido";
 import { NAV_GROUPS, MOBILE_BOTTOM, ALL_NAV_ITEMS, buscarModulos, type NavItem } from "@/lib/nav";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
-function NavLinkRow({ item, active, onClick, compact }: { item: NavItem; active: boolean; onClick?: () => void; compact?: boolean }) {
+function NavLinkRow({
+  item,
+  active,
+  onClick,
+  compact,
+}: {
+  item: NavItem;
+  active: boolean;
+  onClick?: () => void;
+  compact?: boolean;
+}) {
   const Icon = item.icon;
   return (
     <Link
@@ -34,12 +44,23 @@ function NavLinkRow({ item, active, onClick, compact }: { item: NavItem; active:
   );
 }
 
-function NavTree({ pathname, onNavigate, initialOpenAll }: { pathname: string; onNavigate?: () => void; initialOpenAll?: boolean }) {
-  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/"));
+function NavTree({
+  pathname,
+  onNavigate,
+  initialOpenAll,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+  initialOpenAll?: boolean;
+}) {
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const base: Record<string, boolean> = {};
     NAV_GROUPS.forEach((g) => {
-      base[g.label] = initialOpenAll ? true : g.items.some((i) => isActive(i.to)) || g.label === "Operação";
+      base[g.label] = initialOpenAll
+        ? true
+        : g.items.some((i) => isActive(i.to)) || g.label === "Operação";
     });
     return base;
   });
@@ -60,9 +81,17 @@ function NavTree({ pathname, onNavigate, initialOpenAll }: { pathname: string; o
 
       {q ? (
         <div className="space-y-0.5">
-          {results.length === 0 && <p className="px-3 py-6 text-sm text-muted-foreground text-center">Nada encontrado.</p>}
+          {results.length === 0 && (
+            <p className="px-3 py-6 text-sm text-muted-foreground text-center">Nada encontrado.</p>
+          )}
           {results.map((it) => (
-            <NavLinkRow key={it.to} item={it} active={isActive(it.to)} onClick={onNavigate} compact />
+            <NavLinkRow
+              key={it.to}
+              item={it}
+              active={isActive(it.to)}
+              onClick={onNavigate}
+              compact
+            />
           ))}
         </div>
       ) : (
@@ -79,12 +108,20 @@ function NavTree({ pathname, onNavigate, initialOpenAll }: { pathname: string; o
                 <GIcon className="h-3.5 w-3.5" />
                 <span className="flex-1 text-left">{g.label}</span>
                 <span className="text-[10px] tabular-nums opacity-60">{g.items.length}</span>
-                <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !open && "-rotate-90")} />
+                <ChevronDown
+                  className={cn("h-3.5 w-3.5 transition-transform", !open && "-rotate-90")}
+                />
               </button>
               {open && (
                 <div className="space-y-0.5 mt-0.5">
                   {g.items.map((it) => (
-                    <NavLinkRow key={it.to} item={it} active={isActive(it.to)} onClick={onNavigate} compact />
+                    <NavLinkRow
+                      key={it.to}
+                      item={it}
+                      active={isActive(it.to)}
+                      onClick={onNavigate}
+                      compact
+                    />
                   ))}
                 </div>
               )}
@@ -96,12 +133,20 @@ function NavTree({ pathname, onNavigate, initialOpenAll }: { pathname: string; o
   );
 }
 
-function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   const list = useMemo(() => (q ? buscarModulos(q) : ALL_NAV_ITEMS.slice(0, 8)), [q]);
 
-  useEffect(() => { if (!open) setQ(""); }, [open]);
+  useEffect(() => {
+    if (!open) setQ("");
+  }, [open]);
 
   const go = (to: string) => {
     onOpenChange(false);
@@ -117,13 +162,17 @@ function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && list[0]) go(list[0].to); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && list[0]) go(list[0].to);
+            }}
             placeholder="Buscar módulo, função ou atalho…"
             className="flex-1 bg-transparent py-3.5 text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
         <div className="max-h-[55vh] overflow-y-auto p-2">
-          {list.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Nada encontrado.</p>}
+          {list.length === 0 && (
+            <p className="p-6 text-center text-sm text-muted-foreground">Nada encontrado.</p>
+          )}
           {list.map((it) => {
             const Icon = it.icon;
             return (
@@ -163,10 +212,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/"));
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
   const atual = ALL_NAV_ITEMS.find((i) => i.to !== "/" && isActive(i.to));
-  const titulo = atual?.label ?? (pathname.startsWith("/modulos") ? "Módulos" : (fazendaNome ?? "Aviário Pro"));
-  const subtitulo = titulo === fazendaNome ? (operador || codigo || "") : (fazendaNome ?? operador ?? codigo ?? "");
+  const titulo =
+    atual?.label ?? (pathname.startsWith("/modulos") ? "Módulos" : (fazendaNome ?? "Aviário Pro"));
+  const subtitulo =
+    titulo === fazendaNome ? operador || codigo || "" : (fazendaNome ?? operador ?? codigo ?? "");
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
@@ -178,13 +230,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="p-4 border-b border-sidebar-border">
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative shrink-0">
-              <img src={logoUrl} alt="Aviário Pro" width={40} height={40} className="h-10 w-10 object-contain relative" />
+              <img
+                src={logoUrl}
+                alt="Aviário Pro"
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain relative"
+              />
             </div>
             <div className="min-w-0">
               <div className="font-display text-2xl leading-none tracking-wide">
                 AVIÁRIO <span className="text-primary">PRO</span>
               </div>
-              <div className="text-[11px] text-muted-foreground truncate mt-1">{fazendaNome ?? "Frango de corte"}</div>
+              <div className="text-[11px] text-muted-foreground truncate mt-1">
+                {fazendaNome ?? "Frango de corte"}
+              </div>
             </div>
           </Link>
         </div>
@@ -200,11 +260,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="w-full flex items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/30 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <Search className="h-3.5 w-3.5" /> Busca rápida
-            <kbd className="ml-auto rounded border border-border px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+            <kbd className="ml-auto rounded border border-border px-1.5 py-0.5 text-[10px]">
+              Ctrl K
+            </kbd>
           </button>
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex items-center gap-2">
-               <div className="h-8 w-8 rounded-full grid place-items-center text-[11px] font-bold shrink-0 bg-primary text-primary-foreground">
+              <div className="h-8 w-8 rounded-full grid place-items-center text-[11px] font-bold shrink-0 bg-primary text-primary-foreground">
                 {(operador || "?").slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -212,14 +274,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="text-[10px] text-muted-foreground truncate">{codigo}</div>
               </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={sair} aria-label="Sair da fazenda" className="h-8 w-8 shrink-0"><LogOut className="h-4 w-4" /></Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={sair}
+              aria-label="Sair da fazenda"
+              className="h-8 w-8 shrink-0"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </aside>
 
       <header className="md:hidden grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 border-b border-sidebar-border bg-sidebar sticky top-0 z-30 shadow-[0_1px_0_var(--color-sidebar-border)] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <Link to="/" className="flex items-center gap-2.5 min-w-0">
-          <img src={logoUrl} alt="Aviário Pro" width={36} height={36} className="h-9 w-9 object-contain shrink-0" />
+          <img
+            src={logoUrl}
+            alt="Aviário Pro"
+            width={36}
+            height={36}
+            className="h-9 w-9 object-contain shrink-0"
+          />
           <div className="leading-tight min-w-0">
             <div className="font-display font-bold text-sm truncate tracking-tight">{titulo}</div>
             <div className="text-[10px] text-muted-foreground truncate">{subtitulo}</div>
@@ -227,19 +303,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <div className="flex items-center gap-1 shrink-0">
           <StatusConexao />
-          <Button variant="ghost" size="icon" aria-label="Buscar" className="h-9 w-9" onClick={() => setPalette(true)}><Search className="h-5 w-5" /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Buscar"
+            className="h-9 w-9"
+            onClick={() => setPalette(true)}
+          >
+            <Search className="h-5 w-5" />
+          </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Abrir menu" className="h-9 w-9"><Menu className="h-5 w-5" /></Button>
+              <Button variant="ghost" size="icon" aria-label="Abrir menu" className="h-9 w-9">
+                <Menu className="h-5 w-5" />
+              </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[88vw] sm:w-[380px] overflow-y-auto p-0 bg-sidebar">
+            <SheetContent
+              side="right"
+              className="w-[88vw] sm:w-[380px] overflow-y-auto p-0 bg-sidebar"
+            >
               <SheetHeader className="p-5 border-b border-sidebar-border text-left">
-                <SheetTitle className="font-display tracking-tight">{fazendaNome ?? "Aviário Pro"}</SheetTitle>
-                <p className="text-xs text-muted-foreground">{operador ? `${operador} · ` : ""}{codigo}</p>
+                <SheetTitle className="font-display tracking-tight">
+                  {fazendaNome ?? "Aviário Pro"}
+                </SheetTitle>
+                <p className="text-xs text-muted-foreground">
+                  {operador ? `${operador} · ` : ""}
+                  {codigo}
+                </p>
               </SheetHeader>
               <nav className="p-3">
                 <NavTree pathname={pathname} onNavigate={() => setOpen(false)} />
-                <Button variant="outline" className="w-full mt-4" onClick={() => { setOpen(false); sair(); }}>
+                <Button
+                  variant="outline"
+                  className="w-full mt-4"
+                  onClick={() => {
+                    setOpen(false);
+                    sair();
+                  }}
+                >
                   <LogOut className="h-4 w-4 mr-2" /> Sair da fazenda
                 </Button>
               </nav>
@@ -249,9 +350,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1 min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
-        <div className="page-enter px-3 py-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">{children}</div>
+        <div className="page-enter px-3 py-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
+          {children}
+        </div>
 
-        <nav aria-label="Navegação principal" className="mobile-dock md:hidden fixed left-2 right-2 z-40 grid grid-cols-5 rounded-2xl bg-sidebar border border-primary/15 overflow-hidden">
+        <nav
+          aria-label="Navegação principal"
+          className="mobile-dock md:hidden fixed left-2 right-2 z-40 grid grid-cols-5 rounded-2xl bg-sidebar border border-primary/15 overflow-hidden"
+        >
           {MOBILE_BOTTOM.map((it) => {
             const active = isActive(it.to);
             const Icon = it.icon;
@@ -264,7 +370,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {active && <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-b bg-primary" />}
+                {active && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-b bg-primary" />
+                )}
                 <Icon className="h-5 w-5" />
                 {it.short ?? it.label}
               </Link>
@@ -277,7 +385,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               isActive("/modulos") ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {isActive("/modulos") && <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-b bg-primary" />}
+            {isActive("/modulos") && (
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-b bg-primary" />
+            )}
             <Grid3X3 className="h-5 w-5" />
             Mais
           </Link>

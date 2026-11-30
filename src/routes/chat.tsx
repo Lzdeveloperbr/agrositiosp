@@ -13,9 +13,16 @@ export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
       { title: "Chat da Equipe — Aviário Pro" },
-      { name: "description", content: "Converse em tempo real com toda a equipe da fazenda. Histórico permanente, sem apagar mensagens." },
+      {
+        name: "description",
+        content:
+          "Converse em tempo real com toda a equipe da fazenda. Histórico permanente, sem apagar mensagens.",
+      },
       { property: "og:title", content: "Chat da Equipe — Aviário Pro" },
-      { property: "og:description", content: "Converse em tempo real com toda a equipe da fazenda. Histórico permanente." },
+      {
+        property: "og:description",
+        content: "Converse em tempo real com toda a equipe da fazenda. Histórico permanente.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -59,7 +66,10 @@ function ChatPage() {
   useEffect(() => setNome(operador), [operador]);
 
   useEffect(() => {
-    if (!fazendaId) { setCarregando(false); return; }
+    if (!fazendaId) {
+      setCarregando(false);
+      return;
+    }
     let cancel = false;
     setCarregando(true);
 
@@ -80,14 +90,19 @@ function ChatPage() {
         .limit(500);
       if (cancel) return;
       if (inicial) setCarregando(false);
-      if (error) { console.error("[mensagens]", error); return; }
+      if (error) {
+        console.error("[mensagens]", error);
+        return;
+      }
       merge(((data as Mensagem[]) ?? []).slice().reverse());
     };
 
     void carregar(true);
 
     // Atualização automática (fallback confiável ao realtime)
-    const timer = setInterval(() => { void carregar(); }, 2000);
+    const timer = setInterval(() => {
+      void carregar();
+    }, 2000);
     const onFocus = () => void carregar();
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
@@ -96,7 +111,12 @@ function ChatPage() {
       .channel(`rt:mensagens:${fazendaId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "mensagens", filter: `fazenda_id=eq.${fazendaId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "mensagens",
+          filter: `fazenda_id=eq.${fazendaId}`,
+        },
         (payload) => merge([payload.new as Mensagem]),
       )
       .subscribe();
@@ -114,7 +134,9 @@ function ChatPage() {
     fimRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs.length]);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const participantes = useMemo(
     () => Array.from(new Set(msgs.map((m) => m.autor))).filter(Boolean),
@@ -126,14 +148,25 @@ function ChatPage() {
     const t = texto.trim();
     const autor = (nome || operador).trim();
     if (!t) return;
-    if (!autor) { toast.error("Informe seu nome antes de enviar."); return; }
-    if (t.length > 2000) { toast.error("Mensagem muito longa (máx. 2000 caracteres)."); return; }
-    if (!fazendaId) { toast.error("Entre em uma fazenda para usar o chat."); return; }
+    if (!autor) {
+      toast.error("Informe seu nome antes de enviar.");
+      return;
+    }
+    if (t.length > 2000) {
+      toast.error("Mensagem muito longa (máx. 2000 caracteres).");
+      return;
+    }
+    if (!fazendaId) {
+      toast.error("Entre em uma fazenda para usar o chat.");
+      return;
+    }
 
     if (autor !== operador) setOperador(autor);
     setEnviando(true);
     setTexto("");
-    const { error } = await client.from("mensagens").insert({ fazenda_id: fazendaId, autor, texto: t });
+    const { error } = await client
+      .from("mensagens")
+      .insert({ fazenda_id: fazendaId, autor, texto: t });
     setEnviando(false);
     if (error) {
       console.error("[mensagens] insert", error);
@@ -160,23 +193,31 @@ function ChatPage() {
           </div>
           {participantes.length > 0 && (
             <Badge variant="secondary" className="gap-1">
-              <Users className="size-3" /> {participantes.length} participante{participantes.length > 1 ? "s" : ""}
+              <Users className="size-3" /> {participantes.length} participante
+              {participantes.length > 1 ? "s" : ""}
             </Badge>
           )}
         </header>
 
         <Card className="flex h-[calc(100dvh-16rem)] min-h-[420px] flex-col overflow-hidden">
           <div className="flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
-            {carregando && <p className="py-8 text-center text-sm text-muted-foreground">Carregando mensagens…</p>}
+            {carregando && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Carregando mensagens…
+              </p>
+            )}
             {!carregando && msgs.length === 0 && (
               <div className="py-12 text-center">
                 <MessagesSquare className="mx-auto mb-3 size-8 text-muted-foreground/50" />
-                <p className="text-sm text-muted-foreground">Nenhuma mensagem ainda. Comece a conversa!</p>
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma mensagem ainda. Comece a conversa!
+                </p>
               </div>
             )}
             {msgs.map((m, i) => {
               const meu = m.autor === (nome || operador);
-              const novoDia = i === 0 || diaLabel(msgs[i - 1].created_at) !== diaLabel(m.created_at);
+              const novoDia =
+                i === 0 || diaLabel(msgs[i - 1].created_at) !== diaLabel(m.created_at);
               const mesmoAutor = !novoDia && i > 0 && msgs[i - 1].autor === m.autor;
               return (
                 <div key={m.id}>
@@ -199,7 +240,9 @@ function ChatPage() {
                     </div>
                     <div className={`max-w-[78%] ${meu ? "text-right" : ""}`}>
                       {!mesmoAutor && (
-                        <p className="mb-1 px-1 text-[11px] font-semibold text-muted-foreground">{m.autor}</p>
+                        <p className="mb-1 px-1 text-[11px] font-semibold text-muted-foreground">
+                          {m.autor}
+                        </p>
                       )}
                       <div
                         className={`inline-block whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
@@ -211,7 +254,10 @@ function ChatPage() {
                         {m.texto}
                       </div>
                       <p className="mt-1 px-1 text-[10px] text-muted-foreground">
-                        {new Date(m.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(m.created_at).toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </p>
                     </div>
                   </div>
@@ -238,7 +284,12 @@ function ChatPage() {
                 maxLength={2000}
                 className="flex-1"
               />
-              <Button type="submit" size="icon" disabled={enviando || !texto.trim()} aria-label="Enviar mensagem">
+              <Button
+                type="submit"
+                size="icon"
+                disabled={enviando || !texto.trim()}
+                aria-label="Enviar mensagem"
+              >
                 <Send className="size-4" />
               </Button>
             </div>

@@ -15,7 +15,8 @@ export type Alerta = {
 
 const hoje = () => hojeISO();
 const dias = (a: string, b: string) => diffDias(b, a);
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const brl = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 const ORDEM: Record<Severidade, number> = { critico: 0, atencao: 1, info: 2 };
 
@@ -27,7 +28,13 @@ export type DadosAlertas = {
   animais: Animal[];
 };
 
-export function gerarAlertas({ lotes, estoque, financeiro, tarefas, animais }: DadosAlertas): Alerta[] {
+export function gerarAlertas({
+  lotes,
+  estoque,
+  financeiro,
+  tarefas,
+  animais,
+}: DadosAlertas): Alerta[] {
   const out: Alerta[] = [];
   const hj = hoje();
 
@@ -38,7 +45,10 @@ export function gerarAlertas({ lotes, estoque, financeiro, tarefas, animais }: D
   // dois alertas com limites diferentes na mesma tela.
   if (!ativo && lotes.length > 0) {
     out.push({
-      id: "sem-lote", severidade: "info", modulo: "granja", to: "/granja",
+      id: "sem-lote",
+      severidade: "info",
+      modulo: "granja",
+      to: "/granja",
       titulo: "Nenhum lote ativo",
       detalhe: "Cadastre o próximo lote para acompanhar o alojamento desde o dia 0.",
     });
@@ -48,27 +58,42 @@ export function gerarAlertas({ lotes, estoque, financeiro, tarefas, animais }: D
   estoque
     .filter((i) => i.minimo != null && i.quantidade <= (i.minimo ?? 0))
     .slice(0, 5)
-    .forEach((i) => out.push({
-      id: `estoque-${i.id}`, severidade: i.quantidade <= 0 ? "critico" : "atencao", modulo: "estoque", to: "/estoque",
-      titulo: `${i.nome} ${i.quantidade <= 0 ? "zerado" : "abaixo do mínimo"}`,
-      detalhe: `${i.quantidade.toLocaleString("pt-BR")} ${i.unidade} em estoque (mínimo ${i.minimo} ${i.unidade}).`,
-    }));
+    .forEach((i) =>
+      out.push({
+        id: `estoque-${i.id}`,
+        severidade: i.quantidade <= 0 ? "critico" : "atencao",
+        modulo: "estoque",
+        to: "/estoque",
+        titulo: `${i.nome} ${i.quantidade <= 0 ? "zerado" : "abaixo do mínimo"}`,
+        detalhe: `${i.quantidade.toLocaleString("pt-BR")} ${i.unidade} em estoque (mínimo ${i.minimo} ${i.unidade}).`,
+      }),
+    );
 
   // ===== Financeiro =====
-  const atrasadas = financeiro.filter((l) => l.status !== "pago" && l.vencimento && l.vencimento < hj);
+  const atrasadas = financeiro.filter(
+    (l) => l.status !== "pago" && l.vencimento && l.vencimento < hj,
+  );
   if (atrasadas.length) {
     const total = atrasadas.reduce((s, l) => s + (l.tipo === "despesa" ? l.valor : 0), 0);
     out.push({
-      id: "contas-atrasadas", severidade: "critico", modulo: "financeiro", to: "/financeiro",
+      id: "contas-atrasadas",
+      severidade: "critico",
+      modulo: "financeiro",
+      to: "/financeiro",
       titulo: `${atrasadas.length} conta(s) atrasada(s)`,
       detalhe: `${brl(total)} vencidos. Regularize para evitar juros.`,
     });
   }
   const em7 = isoLocal(new Date(Date.now() + 7 * 86400000));
-  const aVencer = financeiro.filter((l) => l.status !== "pago" && l.vencimento && l.vencimento >= hj && l.vencimento <= em7);
+  const aVencer = financeiro.filter(
+    (l) => l.status !== "pago" && l.vencimento && l.vencimento >= hj && l.vencimento <= em7,
+  );
   if (aVencer.length) {
     out.push({
-      id: "contas-vencendo", severidade: "atencao", modulo: "financeiro", to: "/financeiro",
+      id: "contas-vencendo",
+      severidade: "atencao",
+      modulo: "financeiro",
+      to: "/financeiro",
       titulo: `${aVencer.length} conta(s) vencem em 7 dias`,
       detalhe: `Total de ${brl(aVencer.reduce((s, l) => s + l.valor, 0))} programado.`,
     });
@@ -76,12 +101,14 @@ export function gerarAlertas({ lotes, estoque, financeiro, tarefas, animais }: D
 
   void animais;
 
-
   // ===== Tarefas =====
   const atrasadasT = tarefas.filter((t) => !t.concluida && t.vencimento && t.vencimento < hj);
   if (atrasadasT.length) {
     out.push({
-      id: "tarefas-atrasadas", severidade: "atencao", modulo: "tarefas", to: "/tarefas",
+      id: "tarefas-atrasadas",
+      severidade: "atencao",
+      modulo: "tarefas",
+      to: "/tarefas",
       titulo: `${atrasadasT.length} tarefa(s) atrasada(s)`,
       detalhe: `Mais antiga: ${atrasadasT[0]!.titulo}.`,
     });

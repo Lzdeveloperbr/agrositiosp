@@ -194,7 +194,8 @@ export function SiloLiveGauge(p: Props) {
             </div>
             {p.estoqueKg > cap * 1.02 && (
               <p className="w-full rounded-lg border border-warning/50 bg-warning/10 px-3 py-2 text-xs">
-                O saldo calculado passa da capacidade do silo. Confira se alguma entrega foi lançada em dobro ou registre uma pesagem física do silo para recalibrar.
+                O saldo calculado passa da capacidade do silo. Confira se alguma entrega foi lançada
+                em dobro ou registre uma pesagem física do silo para recalibrar.
               </p>
             )}
             {p.faseAtual && (

@@ -128,7 +128,9 @@ export function planejarCarregamento(p: ParametrosCarregamento) {
   const horasNoGalpao = Math.max(0, p.jejumH - p.transporteEsperaH - duracaoH / 2);
   // Arredonda para baixo em múltiplos de 15 min: horário prático para a equipe.
   const q = 15 * 60_000;
-  const retiradaRacao = new Date(Math.floor((p.inicioApanha.getTime() - horasNoGalpao * h) / q) * q);
+  const retiradaRacao = new Date(
+    Math.floor((p.inicioApanha.getTime() - horasNoGalpao * h) / q) * q,
+  );
   const fimApanha = new Date(p.inicioApanha.getTime() + duracaoH * h);
   const etapas = [
     {

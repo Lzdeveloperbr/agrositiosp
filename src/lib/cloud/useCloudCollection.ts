@@ -6,17 +6,27 @@ import { useFazenda } from "./fazenda";
 
 export type WithId = { id: string };
 
-export function useCloudCollection<T extends WithId>(table: string, orderBy: { col: string; asc?: boolean } = { col: "created_at", asc: false }) {
+export function useCloudCollection<T extends WithId>(
+  table: string,
+  orderBy: { col: string; asc?: boolean } = { col: "created_at", asc: false },
+) {
   const { client, fazendaId, codigo } = useFazenda();
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Carregar
   useEffect(() => {
-    if (!fazendaId || !codigo) { setItems([]); setLoading(false); return; }
+    if (!fazendaId || !codigo) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
     let cancel = false;
     setLoading(true);
-    client.from(table).select("*").order(orderBy.col, { ascending: !!orderBy.asc })
+    client
+      .from(table)
+      .select("*")
+      .order(orderBy.col, { ascending: !!orderBy.asc })
       .then(({ data, error }) => {
         if (cancel) return;
         if (error) console.error(`[${table}] load`, error);
@@ -24,8 +34,11 @@ export function useCloudCollection<T extends WithId>(table: string, orderBy: { c
         setLoading(false);
       });
 
-    const ch = client.channel(`rt:${table}:${fazendaId}:${Math.random().toString(36).slice(2, 8)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table, filter: `fazenda_id=eq.${fazendaId}` },
+    const ch = client
+      .channel(`rt:${table}:${fazendaId}:${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table, filter: `fazenda_id=eq.${fazendaId}` },
         (payload) => {
           setItems((prev) => {
             if (payload.eventType === "INSERT") {
@@ -41,36 +54,68 @@ export function useCloudCollection<T extends WithId>(table: string, orderBy: { c
             }
             return prev;
           });
-        }).subscribe();
+        },
+      )
+      .subscribe();
 
-    return () => { cancel = true; client.removeChannel(ch); };
+    return () => {
+      cancel = true;
+      client.removeChannel(ch);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fazendaId, codigo, table]);
 
-  const add = useCallback(async (row: Partial<T>) => {
-    if (!fazendaId) return null;
-    const payload: any = { ...row, fazenda_id: fazendaId };
-    delete payload.id;
-    const { data, error } = await client.from(table).insert(payload).select().single();
-    if (error) { console.error(`[${table}] add`, error); return null; }
-    setItems((prev) => prev.some((i) => i.id === (data as T).id) ? prev : (orderBy.asc ? [...prev, data as T] : [data as T, ...prev]));
-    return data as T;
-  }, [client, fazendaId, table, orderBy.asc]);
+  const add = useCallback(
+    async (row: Partial<T>) => {
+      if (!fazendaId) return null;
+      const payload: any = { ...row, fazenda_id: fazendaId };
+      delete payload.id;
+      const { data, error } = await client.from(table).insert(payload).select().single();
+      if (error) {
+        console.error(`[${table}] add`, error);
+        return null;
+      }
+      setItems((prev) =>
+        prev.some((i) => i.id === (data as T).id)
+          ? prev
+          : orderBy.asc
+            ? [...prev, data as T]
+            : [data as T, ...prev],
+      );
+      return data as T;
+    },
+    [client, fazendaId, table, orderBy.asc],
+  );
 
-  const update = useCallback(async (id: string, patch: Partial<T>) => {
-    const clean: any = { ...patch }; delete clean.id; delete clean.fazenda_id; delete clean.created_at;
-    const { data, error } = await client.from(table).update(clean).eq("id", id).select().single();
-    if (error) { console.error(`[${table}] update`, error); return null; }
-    setItems((prev) => prev.map((i) => (i.id === id ? (data as T) : i)));
-    return data as T;
-  }, [client, table]);
+  const update = useCallback(
+    async (id: string, patch: Partial<T>) => {
+      const clean: any = { ...patch };
+      delete clean.id;
+      delete clean.fazenda_id;
+      delete clean.created_at;
+      const { data, error } = await client.from(table).update(clean).eq("id", id).select().single();
+      if (error) {
+        console.error(`[${table}] update`, error);
+        return null;
+      }
+      setItems((prev) => prev.map((i) => (i.id === id ? (data as T) : i)));
+      return data as T;
+    },
+    [client, table],
+  );
 
-  const remove = useCallback(async (id: string) => {
-    const { error } = await client.from(table).delete().eq("id", id);
-    if (error) { console.error(`[${table}] remove`, error); return false; }
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    return true;
-  }, [client, table]);
+  const remove = useCallback(
+    async (id: string) => {
+      const { error } = await client.from(table).delete().eq("id", id);
+      if (error) {
+        console.error(`[${table}] remove`, error);
+        return false;
+      }
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      return true;
+    },
+    [client, table],
+  );
 
   return { items, setItems, loading, add, update, remove };
 }

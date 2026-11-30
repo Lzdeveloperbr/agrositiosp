@@ -8,8 +8,16 @@ import { gerarAlertas, type Alerta, type Severidade } from "@/lib/alertas";
 import { useLotes, useEstoque, useFinanceiro, useTarefas } from "@/lib/state";
 
 const ESTILO: Record<Severidade, { cls: string; icon: any; label: string }> = {
-  critico: { cls: "border-destructive/40 bg-destructive/10 text-destructive", icon: AlertTriangle, label: "Crítico" },
-  atencao: { cls: "border-accent/40 bg-accent/10 text-accent", icon: TriangleAlert, label: "Atenção" },
+  critico: {
+    cls: "border-destructive/40 bg-destructive/10 text-destructive",
+    icon: AlertTriangle,
+    label: "Crítico",
+  },
+  atencao: {
+    cls: "border-accent/40 bg-accent/10 text-accent",
+    icon: TriangleAlert,
+    label: "Atenção",
+  },
   info: { cls: "border-border bg-muted/40 text-muted-foreground", icon: Info, label: "Info" },
 };
 
@@ -21,7 +29,16 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
   const [tudo, setTudo] = useState(false);
 
   const alertas: Alerta[] = useMemo(
-    () => gerarAlertas({ lotes, estoque, financeiro: financeiro.filter(l => !l.modulo || l.modulo === "granja" || l.modulo === "geral"), tarefas: tarefas.filter(t => t.categoria === "granja" || t.categoria === "geral"), animais: [] }),
+    () =>
+      gerarAlertas({
+        lotes,
+        estoque,
+        financeiro: financeiro.filter(
+          (l) => !l.modulo || l.modulo === "granja" || l.modulo === "geral",
+        ),
+        tarefas: tarefas.filter((t) => t.categoria === "granja" || t.categoria === "geral"),
+        animais: [],
+      }),
     [lotes, estoque, financeiro, tarefas],
   );
 
@@ -56,8 +73,13 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
                 <Icon className="h-4 w-4 mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground leading-snug">{a.titulo}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{a.detalhe}</p>
-                  <Link to={a.to} className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1.5">
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    {a.detalhe}
+                  </p>
+                  <Link
+                    to={a.to}
+                    className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1.5"
+                  >
                     Resolver <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>

@@ -70,7 +70,10 @@ async function drivePath(sufixo: string) {
 async function fazendaPorCodigo(codigo: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
-    .from("fazendas").select("id, nome").eq("codigo_acesso", codigo.trim().toUpperCase()).maybeSingle();
+    .from("fazendas")
+    .select("id, nome")
+    .eq("codigo_acesso", codigo.trim().toUpperCase())
+    .maybeSingle();
   if (error || !data) throw new Error("Código de fazenda inválido");
   return data as { id: string; nome: string };
 }
@@ -78,11 +81,20 @@ async function fazendaPorCodigo(codigo: string) {
 /** Status da conexão OneDrive. */
 export const onedriveStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { ok } = creds();
-  if (!ok) return { conectado: false, conta: null as string | null, erro: "Conector do OneDrive não está ligado." };
+  if (!ok)
+    return {
+      conectado: false,
+      conta: null as string | null,
+      erro: "Conector do OneDrive não está ligado.",
+    };
   try {
     const me = await graphJson("/me/drive");
     driveIdCache = me?.id ?? null;
-    return { conectado: true, conta: me?.owner?.user?.email ?? me?.owner?.user?.displayName ?? "OneDrive", erro: null as string | null };
+    return {
+      conectado: true,
+      conta: me?.owner?.user?.email ?? me?.owner?.user?.displayName ?? "OneDrive",
+      erro: null as string | null,
+    };
   } catch (e: any) {
     return { conectado: false, conta: null, erro: String(e?.message ?? e) };
   }
@@ -93,7 +105,9 @@ export const onedriveListar = createServerFn({ method: "POST" })
   .inputValidator((d: { pastaId?: string | null }) => ({ pastaId: d?.pastaId ?? null }))
   .handler(async ({ data }) => {
     if (!creds().ok) throw new Error("Conector do OneDrive não está ligado.");
-    const path = await drivePath(data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`);
+    const path = await drivePath(
+      data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`,
+    );
     const json = await graphJson(path);
     return { itens: (json.value ?? []).map(mapItem) as ArquivoOneDrive[] };
   });
@@ -119,16 +133,24 @@ Formato de cada registro conforme o destino:
 
 Regras: valores em reais sem símbolo; datas sempre AAAA-MM-DD; se não tiver certeza do destino ou não houver dados úteis, use "ignorar" com registros vazios; nunca invente números que não estão no arquivo.`;
 
-async function classificar(nome: string, mime: string, conteudo: { texto?: string; base64?: string }) {
+async function classificar(
+  nome: string,
+  mime: string,
+  conteudo: { texto?: string; base64?: string },
+) {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("IA indisponível");
   const hoje = hojeISO();
   const content: any[] = [{ type: "text", text: `Arquivo: ${nome}\nData de hoje: ${hoje}` }];
-  if (conteudo.texto) content.push({ type: "text", text: `Conteúdo:\n${conteudo.texto.slice(0, 60000)}` });
+  if (conteudo.texto)
+    content.push({ type: "text", text: `Conteúdo:\n${conteudo.texto.slice(0, 60000)}` });
   if (conteudo.base64) {
     content.push(
       mime === "application/pdf"
-        ? { type: "file", file: { filename: nome, file_data: `data:application/pdf;base64,${conteudo.base64}` } }
+        ? {
+            type: "file",
+            file: { filename: nome, file_data: `data:application/pdf;base64,${conteudo.base64}` },
+          }
         : { type: "image_url", image_url: { url: `data:${mime};base64,${conteudo.base64}` } },
     );
   }
@@ -138,7 +160,10 @@ async function classificar(nome: string, mime: string, conteudo: { texto?: strin
     headers: { "Content-Type": "application/json", "Lovable-API-Key": key },
     body: JSON.stringify({
       model: MODEL,
-      messages: [{ role: "system", content: SCHEMA_PROMPT }, { role: "user", content }],
+      messages: [
+        { role: "system", content: SCHEMA_PROMPT },
+        { role: "user", content },
+      ],
       response_format: { type: "json_object" },
     }),
   });
@@ -146,8 +171,16 @@ async function classificar(nome: string, mime: string, conteudo: { texto?: strin
   if (!res.ok) throw new Error(`IA [${res.status}]: ${body.slice(0, 300)}`);
   const json = JSON.parse(body);
   const raw = json?.choices?.[0]?.message?.content ?? "{}";
-  const limpo = String(raw).replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-  return JSON.parse(limpo) as { destino: string; confianca: number; resumo: string; registros: any[] };
+  const limpo = String(raw)
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/, "")
+    .trim();
+  return JSON.parse(limpo) as {
+    destino: string;
+    confianca: number;
+    resumo: string;
+    registros: any[];
+  };
 }
 
 const TEXTO_EXT = /\.(csv|txt|md|json|tsv|log)$/i;
@@ -158,7 +191,8 @@ const DOC_EXT = /\.(xlsx|xls|docx|doc|pptx|ppt|odt|ods)$/i;
 function b64(buf: ArrayBuffer) {
   const bytes = new Uint8Array(buf);
   let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
 
@@ -189,7 +223,13 @@ async function baixarConteudo(item: ArquivoOneDrive) {
 
 // ---------- aplicação nos módulos ----------
 
-async function aplicar(admin: any, fazendaId: string, destino: string, registros: any[], arquivoNome: string) {
+async function aplicar(
+  admin: any,
+  fazendaId: string,
+  destino: string,
+  registros: any[],
+  arquivoNome: string,
+) {
   const criados: { tabela: string; id: string; dados: any }[] = [];
   const hojeMes = new Date().toISOString().slice(0, 7);
 
@@ -199,34 +239,64 @@ async function aplicar(admin: any, fazendaId: string, destino: string, registros
     if (destino === "prioridades") {
       tabela = "prioridades";
       row = {
-        fazenda_id: fazendaId, mes: r.mes || hojeMes, titulo: r.titulo, descricao: r.descricao ?? null,
-        categoria: r.categoria ?? "geral", prioridade: r.prioridade ?? "media", status: "pendente",
-        responsavel: r.responsavel ?? null, prazo: r.prazo ?? null,
-        custo_estimado: r.custo_estimado ?? null, fonte_arquivo: arquivoNome, autor: "IA OneDrive",
+        fazenda_id: fazendaId,
+        mes: r.mes || hojeMes,
+        titulo: r.titulo,
+        descricao: r.descricao ?? null,
+        categoria: r.categoria ?? "geral",
+        prioridade: r.prioridade ?? "media",
+        status: "pendente",
+        responsavel: r.responsavel ?? null,
+        prazo: r.prazo ?? null,
+        custo_estimado: r.custo_estimado ?? null,
+        fonte_arquivo: arquivoNome,
+        autor: "IA OneDrive",
       };
     } else if (destino === "financeiro") {
       tabela = "financeiro";
       row = {
-        fazenda_id: fazendaId, data: r.data, tipo: r.tipo, categoria: r.categoria ?? "geral",
-        descricao: r.descricao ?? arquivoNome, valor: Number(r.valor),
-        vencimento: r.vencimento ?? null, status: r.status ?? "pendente", autor: "IA OneDrive",
+        fazenda_id: fazendaId,
+        data: r.data,
+        tipo: r.tipo,
+        categoria: r.categoria ?? "geral",
+        descricao: r.descricao ?? arquivoNome,
+        valor: Number(r.valor),
+        vencimento: r.vencimento ?? null,
+        status: r.status ?? "pendente",
+        autor: "IA OneDrive",
       };
     } else if (destino === "estoque") {
       tabela = "estoque";
       row = {
-        fazenda_id: fazendaId, nome: r.nome, categoria: r.categoria ?? "outro", unidade: r.unidade ?? "un",
-        quantidade: Number(r.quantidade) || 0, minimo: r.minimo ?? null, movimentacoes: [],
+        fazenda_id: fazendaId,
+        nome: r.nome,
+        categoria: r.categoria ?? "outro",
+        unidade: r.unidade ?? "un",
+        quantidade: Number(r.quantidade) || 0,
+        minimo: r.minimo ?? null,
+        movimentacoes: [],
         observacoes: `Importado de ${arquivoNome}`,
       };
     } else if (destino === "chuvas") {
       tabela = "chuvas";
-      row = { fazenda_id: fazendaId, data: r.data, mm: Number(r.mm) || 0, local: r.local ?? null, autor: "IA OneDrive" };
+      row = {
+        fazenda_id: fazendaId,
+        data: r.data,
+        mm: Number(r.mm) || 0,
+        local: r.local ?? null,
+        autor: "IA OneDrive",
+      };
     } else if (destino === "tarefas") {
       tabela = "tarefas";
       row = {
-        fazenda_id: fazendaId, titulo: r.titulo, descricao: r.descricao ?? null,
-        prioridade: r.prioridade ?? "media", categoria: r.categoria ?? "geral",
-        vencimento: r.vencimento ?? null, concluida: false, autor: "IA OneDrive",
+        fazenda_id: fazendaId,
+        titulo: r.titulo,
+        descricao: r.descricao ?? null,
+        prioridade: r.prioridade ?? "media",
+        categoria: r.categoria ?? "geral",
+        vencimento: r.vencimento ?? null,
+        concluida: false,
+        autor: "IA OneDrive",
       };
     } else continue;
 
@@ -251,28 +321,53 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
     const fazenda = await fazendaPorCodigo(data.codigo);
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
 
-    const path = await drivePath(data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`);
+    const path = await drivePath(
+      data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`,
+    );
     const json = await graphJson(path);
-    const itens = (json.value ?? []).map(mapItem).filter((i: ArquivoOneDrive) => !i.pasta && !!i.mime);
+    const itens = (json.value ?? [])
+      .map(mapItem)
+      .filter((i: ArquivoOneDrive) => !i.pasta && !!i.mime);
 
     const { data: jaVistos } = await admin
-      .from("onedrive_arquivos").select("id, item_id, versao, status").eq("fazenda_id", fazenda.id);
+      .from("onedrive_arquivos")
+      .select("id, item_id, versao, status")
+      .eq("fazenda_id", fazenda.id);
     const mapa = new Map((jaVistos ?? []).map((r: any) => [r.item_id, r]));
 
-    let novos = 0, processados = 0, registrosTotal = 0, erros = 0;
+    let novos = 0,
+      processados = 0,
+      registrosTotal = 0,
+      erros = 0;
 
     for (const it of itens) {
       const anterior = mapa.get(it.id) as any;
       const versao = `${it.modificado ?? ""}|${it.tamanho}`;
-      if (anterior && anterior.versao === versao && (anterior.status === "processado" || anterior.status === "ignorado")) continue;
+      if (
+        anterior &&
+        anterior.versao === versao &&
+        (anterior.status === "processado" || anterior.status === "ignorado")
+      )
+        continue;
 
       let linhaId = anterior?.id as string | undefined;
       const base = {
-        fazenda_id: fazenda.id, item_id: it.id, nome: it.nome, caminho: it.caminho,
-        mime: it.mime, tamanho: it.tamanho, versao, modificado_em: it.modificado, status: "pendente",
+        fazenda_id: fazenda.id,
+        item_id: it.id,
+        nome: it.nome,
+        caminho: it.caminho,
+        mime: it.mime,
+        tamanho: it.tamanho,
+        versao,
+        modificado_em: it.modificado,
+        status: "pendente",
       };
       if (!linhaId) {
-        const { data: ins } = await admin.from("onedrive_arquivos").insert(base).select("id").single();
+        const { data: ins } = await admin
+          .from("onedrive_arquivos")
+          .insert(base)
+          .select("id")
+          .single();
         linhaId = ins?.id;
         novos++;
       } else {
@@ -285,52 +380,84 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
         const conteudo = await baixarConteudo(it);
         const r = await classificar(it.nome, conteudo.mime, conteudo);
         const destino = String(r?.destino ?? "ignorar");
-        const criados = destino === "ignorar" ? [] : await aplicar(admin, fazenda.id, destino, r.registros ?? [], it.nome);
+        const criados =
+          destino === "ignorar"
+            ? []
+            : await aplicar(admin, fazenda.id, destino, r.registros ?? [], it.nome);
         registrosTotal += criados.length;
         processados++;
 
         if (criados.length) {
-          await admin.from("importacoes_ia").insert(criados.map((c) => ({
-            fazenda_id: fazenda.id, arquivo_id: linhaId, arquivo_nome: it.nome,
-            tabela: c.tabela, registro_id: c.id, acao: "inserido",
-            confianca: r.confianca ?? null, dados: c.dados,
-          })));
+          await admin.from("importacoes_ia").insert(
+            criados.map((c) => ({
+              fazenda_id: fazenda.id,
+              arquivo_id: linhaId,
+              arquivo_nome: it.nome,
+              tabela: c.tabela,
+              registro_id: c.id,
+              acao: "inserido",
+              confianca: r.confianca ?? null,
+              dados: c.dados,
+            })),
+          );
         }
-        await admin.from("onedrive_arquivos").update({
-          status: destino === "ignorar" ? "ignorado" : "processado",
-          destino, confianca: r.confianca ?? null, resumo: r.resumo ?? null,
-          registros: criados.length, erro: null, processado_em: new Date().toISOString(),
-        }).eq("id", linhaId);
+        await admin
+          .from("onedrive_arquivos")
+          .update({
+            status: destino === "ignorar" ? "ignorado" : "processado",
+            destino,
+            confianca: r.confianca ?? null,
+            resumo: r.resumo ?? null,
+            registros: criados.length,
+            erro: null,
+            processado_em: new Date().toISOString(),
+          })
+          .eq("id", linhaId);
       } catch (e: any) {
         erros++;
-        await admin.from("onedrive_arquivos").update({
-          status: "erro", erro: String(e?.message ?? e).slice(0, 500), processado_em: new Date().toISOString(),
-        }).eq("id", linhaId);
+        await admin
+          .from("onedrive_arquivos")
+          .update({
+            status: "erro",
+            erro: String(e?.message ?? e).slice(0, 500),
+            processado_em: new Date().toISOString(),
+          })
+          .eq("id", linhaId);
       }
     }
 
     // Limpa registros de arquivos que não estão mais na pasta monitorada.
     const idsAtuais = itens.map((i: ArquivoOneDrive) => i.id);
-    const obsoletos = (jaVistos ?? []).filter((r: any) => !idsAtuais.includes(r.item_id)).map((r: any) => r.id);
+    const obsoletos = (jaVistos ?? [])
+      .filter((r: any) => !idsAtuais.includes(r.item_id))
+      .map((r: any) => r.id);
     if (obsoletos.length) await admin.from("onedrive_arquivos").delete().in("id", obsoletos);
 
-    await admin.from("onedrive_config").upsert({
-
-      fazenda_id: fazenda.id,
-      pasta_id: data.pastaId,
-      ultima_verificacao: new Date().toISOString(),
-    }, { onConflict: "fazenda_id" });
+    await admin.from("onedrive_config").upsert(
+      {
+        fazenda_id: fazenda.id,
+        pasta_id: data.pastaId,
+        ultima_verificacao: new Date().toISOString(),
+      },
+      { onConflict: "fazenda_id" },
+    );
 
     return { arquivos: itens.length, novos, processados, registros: registrosTotal, erros };
   });
 
 /** Reprocessa um arquivo específico (após corrigir a planilha, por exemplo). */
 export const onedriveReprocessar = createServerFn({ method: "POST" })
-  .inputValidator((d: { codigo: string; arquivoId: string }) => ({ codigo: String(d.codigo), arquivoId: String(d.arquivoId) }))
+  .inputValidator((d: { codigo: string; arquivoId: string }) => ({
+    codigo: String(d.codigo),
+    arquivoId: String(d.arquivoId),
+  }))
   .handler(async ({ data }) => {
     const fazenda = await fazendaPorCodigo(data.codigo);
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-    await admin.from("onedrive_arquivos").update({ status: "pendente", versao: null })
-      .eq("id", data.arquivoId).eq("fazenda_id", fazenda.id);
+    await admin
+      .from("onedrive_arquivos")
+      .update({ status: "pendente", versao: null })
+      .eq("id", data.arquivoId)
+      .eq("fazenda_id", fazenda.id);
     return { ok: true };
   });

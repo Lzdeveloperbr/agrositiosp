@@ -23,7 +23,9 @@ type FazendaCtx = {
 const Ctx = createContext<FazendaCtx | null>(null);
 
 function persist(k: string, v: string | null) {
-  try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {}
+  try {
+    v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  } catch {}
 }
 
 export function FazendaProvider({ children }: { children: ReactNode }) {
@@ -41,30 +43,60 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
       const n = localStorage.getItem("fazenda:nome");
       const op = localStorage.getItem("fazenda:operador") || "";
       const co = localStorage.getItem("fazenda:coords");
-      if (c && id) { setCodigo(c); setFazendaId(id); setFazendaNome(n); }
+      if (c && id) {
+        setCodigo(c);
+        setFazendaId(id);
+        setFazendaNome(n);
+      }
       setOperadorState(op);
       if (co) setCoordsState(JSON.parse(co));
     } catch {}
     setPronto(true);
   }, []);
 
-  const setOperador = (s: string) => { setOperadorState(s); persist("fazenda:operador", s); };
+  const setOperador = (s: string) => {
+    setOperadorState(s);
+    persist("fazenda:operador", s);
+  };
 
-  const setCoords = useCallback(async (c: Coords) => {
-    setCoordsState(c);
-    persist("fazenda:coords", JSON.stringify(c));
-    if (codigo) {
-      await publicClient.rpc("atualizar_coords_fazenda", {
-        p_codigo: codigo, p_lat: c.lat, p_lon: c.lon, p_cidade: c.cidade ?? null,
-      });
-    }
-  }, [codigo]);
+  const setCoords = useCallback(
+    async (c: Coords) => {
+      setCoordsState(c);
+      persist("fazenda:coords", JSON.stringify(c));
+      if (codigo) {
+        await publicClient.rpc("atualizar_coords_fazenda", {
+          p_codigo: codigo,
+          p_lat: c.lat,
+          p_lon: c.lon,
+          p_cidade: c.cidade ?? null,
+        });
+      }
+    },
+    [codigo],
+  );
 
-  const applyAccess = (cod: string, row: { id: string; nome: string; latitude?: number | null; longitude?: number | null; cidade?: string | null }) => {
-    setCodigo(cod); setFazendaId(row.id); setFazendaNome(row.nome);
-    persist("fazenda:codigo", cod); persist("fazenda:id", row.id); persist("fazenda:nome", row.nome);
+  const applyAccess = (
+    cod: string,
+    row: {
+      id: string;
+      nome: string;
+      latitude?: number | null;
+      longitude?: number | null;
+      cidade?: string | null;
+    },
+  ) => {
+    setCodigo(cod);
+    setFazendaId(row.id);
+    setFazendaNome(row.nome);
+    persist("fazenda:codigo", cod);
+    persist("fazenda:id", row.id);
+    persist("fazenda:nome", row.nome);
     if (row.latitude != null && row.longitude != null) {
-      const c: Coords = { lat: Number(row.latitude), lon: Number(row.longitude), cidade: row.cidade ?? undefined };
+      const c: Coords = {
+        lat: Number(row.latitude),
+        lon: Number(row.longitude),
+        cidade: row.cidade ?? undefined,
+      };
       setCoordsState(c);
       persist("fazenda:coords", JSON.stringify(c));
     }
@@ -82,7 +114,10 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
 
   const criar = async (nome: string, cod: string) => {
     const code = cod.trim().toUpperCase();
-    const { data, error } = await publicClient.rpc("criar_fazenda", { p_nome: nome.trim(), p_codigo: code });
+    const { data, error } = await publicClient.rpc("criar_fazenda", {
+      p_nome: nome.trim(),
+      p_codigo: code,
+    });
     if (error) return { ok: false, erro: error.message };
     const row = (data as any[])?.[0];
     if (!row) return { ok: false, erro: "Não foi possível criar" };
@@ -91,14 +126,35 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
   };
 
   const sair = () => {
-    setCodigo(null); setFazendaId(null); setFazendaNome(null); setCoordsState(null);
-    persist("fazenda:codigo", null); persist("fazenda:id", null); persist("fazenda:nome", null); persist("fazenda:coords", null);
+    setCodigo(null);
+    setFazendaId(null);
+    setFazendaNome(null);
+    setCoordsState(null);
+    persist("fazenda:codigo", null);
+    persist("fazenda:id", null);
+    persist("fazenda:nome", null);
+    persist("fazenda:coords", null);
   };
 
   const client = getCloudClient(codigo);
 
   return (
-    <Ctx.Provider value={{ fazendaId, fazendaNome, codigo, operador, coords, setOperador, setCoords, entrar, criar, sair, client, pronto }}>
+    <Ctx.Provider
+      value={{
+        fazendaId,
+        fazendaNome,
+        codigo,
+        operador,
+        coords,
+        setOperador,
+        setCoords,
+        entrar,
+        criar,
+        sair,
+        client,
+        pronto,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

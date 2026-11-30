@@ -13,7 +13,10 @@ const FEEDS: { fonte: string; url: string }[] = [
   { fonte: "Notícias Agrícolas", url: "https://www.noticiasagricolas.com.br/rss/ultimas" },
   { fonte: "Canal Rural", url: "https://www.canalrural.com.br/feed/" },
   { fonte: "Globo Rural", url: "https://revistagloborural.globo.com/rss/ultimas-noticias/" },
-  { fonte: "Ministério da Agricultura", url: "https://www.gov.br/agricultura/pt-br/assuntos/noticias/RSS" },
+  {
+    fonte: "Ministério da Agricultura",
+    url: "https://www.gov.br/agricultura/pt-br/assuntos/noticias/RSS",
+  },
 ];
 
 function pick(xml: string, tag: string): string | null {
@@ -24,9 +27,16 @@ function pick(xml: string, tag: string): string | null {
 }
 
 function stripHtml(s: string): string {
-  return s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  return s
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
 }
 
 function findImg(item: string, desc: string): string | null {
@@ -56,22 +66,28 @@ async function parseFeed(fonte: string, url: string, signal: AbortSignal): Promi
     });
     if (!r.ok) return [];
     const xml = await r.text();
-    const items = xml.split(/<item[\s>]/i).slice(1).map((c) => c.split(/<\/item>/i)[0]);
-    return items.slice(0, 12).map((it) => {
-      const titulo = stripHtml(pick(it, "title") || "");
-      const link = (pick(it, "link") || "").trim();
-      const desc = pick(it, "description") || pick(it, "content:encoded") || "";
-      const pub = pick(it, "pubDate") || pick(it, "dc:date") || pick(it, "published");
-      const imagem = findImg(it, desc);
-      return {
-        titulo,
-        resumo: stripHtml(desc).slice(0, 220),
-        link,
-        data: pub ? new Date(pub).toISOString() : null,
-        imagem,
-        fonte,
-      };
-    }).filter((n) => n.titulo && n.link);
+    const items = xml
+      .split(/<item[\s>]/i)
+      .slice(1)
+      .map((c) => c.split(/<\/item>/i)[0]);
+    return items
+      .slice(0, 12)
+      .map((it) => {
+        const titulo = stripHtml(pick(it, "title") || "");
+        const link = (pick(it, "link") || "").trim();
+        const desc = pick(it, "description") || pick(it, "content:encoded") || "";
+        const pub = pick(it, "pubDate") || pick(it, "dc:date") || pick(it, "published");
+        const imagem = findImg(it, desc);
+        return {
+          titulo,
+          resumo: stripHtml(desc).slice(0, 220),
+          link,
+          data: pub ? new Date(pub).toISOString() : null,
+          imagem,
+          fonte,
+        };
+      })
+      .filter((n) => n.titulo && n.link);
   } catch {
     return [];
   }

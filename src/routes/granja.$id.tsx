@@ -218,9 +218,9 @@ function LoteDetalhe() {
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Padrão{" "}
-                  {Math.round(refPesoG(dias + avanco, lote.linhagem ?? "ross_ap95", lote.sexo ?? "misto")).toLocaleString(
-                    "pt-BR",
-                  )}{" "}
+                  {Math.round(
+                    refPesoG(dias + avanco, lote.linhagem ?? "ross_ap95", lote.sexo ?? "misto"),
+                  ).toLocaleString("pt-BR")}{" "}
                   g
                 </p>
               </div>

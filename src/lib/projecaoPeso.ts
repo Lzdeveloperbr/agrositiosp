@@ -4,7 +4,9 @@ export type PesagemPeso = { idade: number; pesoG: number };
 
 export function criarProjecaoPeso(pesagens: PesagemPeso[], referencia: (idade: number) => number) {
   const validas = pesagens
-    .filter((p) => Number.isFinite(p.idade) && p.idade >= 0 && Number.isFinite(p.pesoG) && p.pesoG > 0)
+    .filter(
+      (p) => Number.isFinite(p.idade) && p.idade >= 0 && Number.isFinite(p.pesoG) && p.pesoG > 0,
+    )
     .sort((a, b) => a.idade - b.idade);
 
   return (idade: number): number => {

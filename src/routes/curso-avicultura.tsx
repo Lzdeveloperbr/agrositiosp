@@ -9,10 +9,15 @@ const PLAYLIST_URL = "https://www.youtube.com/playlist?list=" + PLAYLIST_ID;
 const EMBED_URL = "https://www.youtube.com/embed/videoseries?list=" + PLAYLIST_ID;
 
 export const Route = createFileRoute("/curso-avicultura")({
-  head: () => ({ meta: [
-    { title: "Curso Avicultura na Prática — Academia Avícola | Agro Sítio SP" },
-    { name: "description", content: "Assista às videoaulas da playlist Curso Avicultura na Prática em sequência." },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Curso Avicultura na Prática — Academia Avícola | Agro Sítio SP" },
+      {
+        name: "description",
+        content: "Assista às videoaulas da playlist Curso Avicultura na Prática em sequência.",
+      },
+    ],
+  }),
   component: CursoAviculturaPage,
 });
 
@@ -25,8 +30,13 @@ function CursoAviculturaPage() {
             <PlayCircle className="h-5 w-5 text-primary" />
             Academia Avícola
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Curso Avicultura na Prática</h1>
-          <p className="text-sm text-muted-foreground">Assista aos vídeos da playlist em ordem. Ao terminar uma aula, escolha a próxima no próprio player.</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Curso Avicultura na Prática
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Assista aos vídeos da playlist em ordem. Ao terminar uma aula, escolha a próxima no
+            próprio player.
+          </p>
         </header>
 
         <Card className="overflow-hidden">
@@ -44,7 +54,10 @@ function CursoAviculturaPage() {
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">Playlist completa do YouTube</p>
-              <p className="text-sm text-muted-foreground">Os vídeos são reproduzidos diretamente pelo YouTube, sem aulas de outros canais misturadas.</p>
+              <p className="text-sm text-muted-foreground">
+                Os vídeos são reproduzidos diretamente pelo YouTube, sem aulas de outros canais
+                misturadas.
+              </p>
             </div>
             <Button asChild className="w-full sm:w-auto">
               <a href={PLAYLIST_URL} target="_blank" rel="noreferrer">

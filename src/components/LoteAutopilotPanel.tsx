@@ -411,7 +411,11 @@ function Historico({
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="text-[11px] font-semibold uppercase text-muted-foreground">
-        Você × {mort.lotesComparados === 1 ? "seu lote anterior" : `seus ${mort.lotesComparados} lotes anteriores`} na mesma idade
+        Você ×{" "}
+        {mort.lotesComparados === 1
+          ? "seu lote anterior"
+          : `seus ${mort.lotesComparados} lotes anteriores`}{" "}
+        na mesma idade
       </p>
       <ul className="mt-2 space-y-1.5">
         {linhas.map((l) => (

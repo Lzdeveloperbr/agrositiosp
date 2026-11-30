@@ -76,17 +76,36 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
   const [loading, setLoading] = useState(true);
 
   const carregar = useCallback(async () => {
-    if (!fazendaId || !codigo) { setResumo(RESUMO_VAZIO); setLoading(false); return; }
+    if (!fazendaId || !codigo) {
+      setResumo(RESUMO_VAZIO);
+      setLoading(false);
+      return;
+    }
     const d0 = inicioMes();
     const [prod, vacas, lotesEng, animEng, pesEng, fin, cot, lotes] = await Promise.all([
       client.from("leite_producao").select("data,total").gte("data", d0),
       client.from("leite_animais").select("categoria,status"),
-      client.from("engorda_lotes").select("id,quantidade,peso_medio_inicial_kg,data_entrada,meta_gmd,encerrado"),
+      client
+        .from("engorda_lotes")
+        .select("id,quantidade,peso_medio_inicial_kg,data_entrada,meta_gmd,encerrado"),
       client.from("engorda_animais").select("id,status,peso_entrada_kg"),
-      client.from("engorda_pesagens").select("data,peso_medio_kg,quantidade").order("data", { ascending: false }).limit(50),
+      client
+        .from("engorda_pesagens")
+        .select("data,peso_medio_kg,quantidade")
+        .order("data", { ascending: false })
+        .limit(50),
       client.from("financeiro").select("tipo,valor,data").gte("data", d0),
-      client.from("cotacoes").select("produto,valor,data").order("data", { ascending: false }).limit(50),
-      client.from("lotes").select("*").eq("encerrado", false).order("data_entrada", { ascending: false }).limit(1),
+      client
+        .from("cotacoes")
+        .select("produto,valor,data")
+        .order("data", { ascending: false })
+        .limit(50),
+      client
+        .from("lotes")
+        .select("*")
+        .eq("encerrado", false)
+        .order("data_entrada", { ascending: false })
+        .limit(1),
     ]);
 
     const r: ResumoPropriedade = JSON.parse(JSON.stringify(RESUMO_VAZIO));
@@ -94,10 +113,14 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     // Leite
     const linhasProd = (prod.data as any[]) ?? [];
     r.leite.litrosMes = linhasProd.reduce((s, l) => s + num(l.total), 0);
-    r.leite.litrosHoje = linhasProd.filter((l) => l.data === hoje()).reduce((s, l) => s + num(l.total), 0);
+    r.leite.litrosHoje = linhasProd
+      .filter((l) => l.data === hoje())
+      .reduce((s, l) => s + num(l.total), 0);
     const rebanho = ((vacas.data as any[]) ?? []).filter((a) => a.status === "ativo");
     r.leite.rebanho = rebanho.length;
-    r.leite.vacasLactacao = rebanho.filter((a) => String(a.categoria).toLowerCase().includes("lacta")).length;
+    r.leite.vacasLactacao = rebanho.filter((a) =>
+      String(a.categoria).toLowerCase().includes("lacta"),
+    ).length;
     r.leite.mediaVaca = r.leite.vacasLactacao ? r.leite.litrosHoje / r.leite.vacasLactacao : 0;
 
     // Engorda
@@ -110,13 +133,15 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     const entradas = animais.map((a) => num(a.peso_entrada_kg)).filter(Boolean);
     r.engorda.pesoEntrada = entradas.length
       ? entradas.reduce((s, v) => s + v, 0) / entradas.length
-      : (lotesE.length ? lotesE.reduce((s, l) => s + num(l.peso_medio_inicial_kg), 0) / lotesE.length : 0);
+      : lotesE.length
+        ? lotesE.reduce((s, l) => s + num(l.peso_medio_inicial_kg), 0) / lotesE.length
+        : 0;
     const loteRef = lotesE[0];
     if (loteRef && r.engorda.pesoMedio && r.engorda.pesoEntrada) {
       const dias = Math.max(1, diffDias(loteRef.data_entrada));
       r.engorda.gmd = (r.engorda.pesoMedio - r.engorda.pesoEntrada) / dias;
     }
-    r.engorda.arrobasTotais = (r.engorda.pesoMedio * 0.52 / 15) * r.engorda.cabecas;
+    r.engorda.arrobasTotais = ((r.engorda.pesoMedio * 0.52) / 15) * r.engorda.cabecas;
 
     // Granja (lote ativo)
     const lote = ((lotes.data as any[]) ?? [])[0];
@@ -127,22 +152,25 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
       r.granja.alojadas = num(lote.quantidade_inicial);
       r.granja.vivas = Math.max(0, r.granja.alojadas - mortos);
       r.granja.dias = Math.max(0, diffDias(lote.data_entrada));
-      const comPeso = entries.filter((e) => num(e.pesoMedioG) > 0).sort((a, b) => (a.date < b.date ? 1 : -1));
+      const comPeso = entries
+        .filter((e) => num(e.pesoMedioG) > 0)
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
       r.granja.pesoMedio = comPeso.length ? num(comPeso[0].pesoMedioG) / 1000 : 0;
       r.granja.mortalidadePct = r.granja.alojadas ? (mortos / r.granja.alojadas) * 100 : 0;
     }
 
     // Financeiro
-    for (const l of ((fin.data as any[]) ?? [])) {
+    for (const l of (fin.data as any[]) ?? []) {
       if (l.tipo === "receita") r.financeiro.receitasMes += num(l.valor);
       else r.financeiro.despesasMes += num(l.valor);
     }
     r.financeiro.saldoMes = r.financeiro.receitasMes - r.financeiro.despesasMes;
 
     // Mercado
-    for (const c of ((cot.data as any[]) ?? [])) {
+    for (const c of (cot.data as any[]) ?? []) {
       const p = String(c.produto).toLowerCase();
-      if (!r.mercado.arroba && (p.includes("boi") || p.includes("arroba"))) r.mercado.arroba = num(c.valor);
+      if (!r.mercado.arroba && (p.includes("boi") || p.includes("arroba")))
+        r.mercado.arroba = num(c.valor);
       if (!r.mercado.leite && p.includes("leite")) r.mercado.leite = num(c.valor);
     }
 

@@ -26,19 +26,24 @@ Seja direto, sem rodeios, use números reais do contexto. Responda em Markdown l
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${key}`,
+        Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: prompt },
-          { role: "user", content: `Resumo da fazenda:\n${data.context}\n\n${data.question ?? ""}` },
+          {
+            role: "user",
+            content: `Resumo da fazenda:\n${data.context}\n\n${data.question ?? ""}`,
+          },
         ],
       }),
     });
 
-    if (res.status === 429) throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
-    if (res.status === 402) throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
+    if (res.status === 429)
+      throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
+    if (res.status === 402)
+      throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
     if (!res.ok) throw new Error(`Falha IA (${res.status})`);
 
     const j: any = await res.json();
@@ -48,9 +53,9 @@ Seja direto, sem rodeios, use números reais do contexto. Responda em Markdown l
 
 // ===== Relatório diário com imagens (multimodal) =====
 export type RelatorioDiarioInput = {
-  context: string;          // JSON string com respostas, clima, energia, etc
-  fotos: string[];          // dataUrls (jpeg/png base64) — máx 6
-  instrucoes?: string;      // override do prompt do usuário
+  context: string; // JSON string com respostas, clima, energia, etc
+  fotos: string[]; // dataUrls (jpeg/png base64) — máx 6
+  instrucoes?: string; // override do prompt do usuário
 };
 
 export const gerarRelatorioDiarioIA = createServerFn({ method: "POST" })
@@ -61,7 +66,8 @@ export const gerarRelatorioDiarioIA = createServerFn({ method: "POST" })
     if (d.fotos.length > 6) throw new Error("máximo 6 fotos por relatório");
     for (const f of d.fotos) {
       if (typeof f !== "string" || !f.startsWith("data:image/")) throw new Error("foto inválida");
-      if (f.length > 2_500_000) throw new Error("foto grande demais (>2MB) — comprima antes de enviar");
+      if (f.length > 2_500_000)
+        throw new Error("foto grande demais (>2MB) — comprima antes de enviar");
     }
     return d;
   })
@@ -90,13 +96,20 @@ Escreva um RELATÓRIO em PORTUGUÊS, em Markdown limpo (use **negrito** e listas
 Seja técnico, direto, sem encheção. Não invente dados que não estão no contexto ou nas fotos. Cite números reais quando houver.`;
 
     const userParts: any[] = [
-      { type: "text", text: `Contexto do dia (JSON):\n${data.context}\n\n${data.instrucoes ?? "Gere o relatório completo conforme as instruções."}` },
-      ...data.fotos.map((url, i) => ({ type: "image_url", image_url: { url }, _label: `Foto ${i + 1}` })),
+      {
+        type: "text",
+        text: `Contexto do dia (JSON):\n${data.context}\n\n${data.instrucoes ?? "Gere o relatório completo conforme as instruções."}`,
+      },
+      ...data.fotos.map((url, i) => ({
+        type: "image_url",
+        image_url: { url },
+        _label: `Foto ${i + 1}`,
+      })),
     ];
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
@@ -106,8 +119,10 @@ Seja técnico, direto, sem encheção. Não invente dados que não estão no con
       }),
     });
 
-    if (res.status === 429) throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
-    if (res.status === 402) throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
+    if (res.status === 429)
+      throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
+    if (res.status === 402)
+      throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
     if (!res.ok) {
       const t = await res.text().catch(() => "");
       throw new Error(`Falha IA (${res.status}) ${t.slice(0, 120)}`);
@@ -117,11 +132,10 @@ Seja técnico, direto, sem encheção. Não invente dados que não estão no con
     return { texto };
   });
 
-
 // ===== Análise veterinária de aves por foto =====
 export type AnaliseAvesInput = {
-  context: string;   // JSON: idade, linhagem, sexo, qtd, mortalidade, peso médio, observações
-  fotos: string[];   // dataUrls (jpeg/png base64) — máx 8
+  context: string; // JSON: idade, linhagem, sexo, qtd, mortalidade, peso médio, observações
+  fotos: string[]; // dataUrls (jpeg/png base64) — máx 8
 };
 
 export const analisarAvesFoto = createServerFn({ method: "POST" })
@@ -132,7 +146,8 @@ export const analisarAvesFoto = createServerFn({ method: "POST" })
     if (d.fotos.length > 8) throw new Error("máximo 8 fotos");
     for (const f of d.fotos) {
       if (typeof f !== "string" || !f.startsWith("data:image/")) throw new Error("foto inválida");
-      if (f.length > 3_000_000) throw new Error("foto grande demais (>3MB) — comprima antes de enviar");
+      if (f.length > 3_000_000)
+        throw new Error("foto grande demais (>3MB) — comprima antes de enviar");
     }
     return d;
   })
@@ -194,13 +209,16 @@ Escreva em PORTUGUÊS, Markdown limpo (use **negrito** e listas, sem H1), EXATAM
 Seja técnico, direto, use TERMOS TÉCNICOS corretos (CA, GPD, viabilidade, refugagem, pododermatite, ascite, etc). Cite números reais quando houver. NUNCA invente patologia sem evidência visual. Se a foto não permitir afirmar algo, diga "Não é possível avaliar com base na foto".`;
 
     const userParts: any[] = [
-      { type: "text", text: `Dados do lote (JSON):\n${data.context}\n\nAnalise as ${data.fotos.length} foto(s) abaixo e gere o laudo completo conforme as instruções.` },
+      {
+        type: "text",
+        text: `Dados do lote (JSON):\n${data.context}\n\nAnalise as ${data.fotos.length} foto(s) abaixo e gere o laudo completo conforme as instruções.`,
+      },
       ...data.fotos.map((url) => ({ type: "image_url", image_url: { url } })),
     ];
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: "google/gemini-2.5-pro",
         messages: [
@@ -210,8 +228,10 @@ Seja técnico, direto, use TERMOS TÉCNICOS corretos (CA, GPD, viabilidade, refu
       }),
     });
 
-    if (res.status === 429) throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
-    if (res.status === 402) throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
+    if (res.status === 429)
+      throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
+    if (res.status === 402)
+      throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
     if (!res.ok) {
       const t = await res.text().catch(() => "");
       throw new Error(`Falha IA (${res.status}) ${t.slice(0, 120)}`);

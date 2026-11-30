@@ -50,7 +50,8 @@ Regras:
       }),
     });
 
-    if (res.status === 429) throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
+    if (res.status === 429)
+      throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
     if (res.status === 402) throw new Error("Créditos de IA esgotados.");
     if (!res.ok) throw new Error(`Falha OCR (${res.status})`);
 

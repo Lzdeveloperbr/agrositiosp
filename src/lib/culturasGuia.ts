@@ -70,7 +70,11 @@ export const CULTURAS_GUIA: CulturaGuia[] = [
         "Esp\u00e1tica caindo (planta acamando palha)",
       ],
       umidadeIdeal: "18-22% (colheita mec.) · armazenamento 13-14%",
-      sinais: ["Unhada no gr\u00e3o n\u00e3o marca", "Sabugo seco", "120+ dias ap\u00f3s emerg\u00eancia"],
+      sinais: [
+        "Unhada no gr\u00e3o n\u00e3o marca",
+        "Sabugo seco",
+        "120+ dias ap\u00f3s emerg\u00eancia",
+      ],
     },
   },
   {
@@ -141,10 +145,7 @@ export const CULTURAS_GUIA: CulturaGuia[] = [
     tratos: ["Cobertura N aos 25 DAE", "Irriga\u00e7\u00e3o cr\u00edtica em floração e enchimento"],
     pragas: ["Mosca-branca", "Vaquinha", "Cigarrinha-verde", "Antracnose"],
     colheita: {
-      pontoIdeal: [
-        "90% das vagens secas e marrons",
-        "Folhas amarelecidas e caindo",
-      ],
+      pontoIdeal: ["90% das vagens secas e marrons", "Folhas amarelecidas e caindo"],
       umidadeIdeal: "15-18% (arranquio) · 13% armazenamento",
       sinais: ["Vagens estalantes", "Sementes duras"],
     },
@@ -230,16 +231,9 @@ export const CULTURAS_GUIA: CulturaGuia[] = [
     espacamento: "1,4 a 1,5 m entre sulcos",
     populacao: "12-18 gemas/m",
     sementesPorHa: "10-15 t/ha de toletes",
-    preparoSolo: [
-      "Subsolagem 40-50 cm",
-      "1 ara\u00e7\u00e3o + 2 gradagens",
-      "Sulcação 25-30 cm",
-    ],
+    preparoSolo: ["Subsolagem 40-50 cm", "1 ara\u00e7\u00e3o + 2 gradagens", "Sulcação 25-30 cm"],
     plantio: ["Toletes com 2-3 gemas", "Cobrir com 5-8 cm de terra"],
-    tratos: [
-      "Cultivo entre linhas no perfilhamento",
-      "Maturadores 45-60 dias antes da colheita",
-    ],
+    tratos: ["Cultivo entre linhas no perfilhamento", "Maturadores 45-60 dias antes da colheita"],
     pragas: ["Broca-da-cana", "Cigarrinha", "Migdolus", "Ferrugem"],
     colheita: {
       pontoIdeal: [
