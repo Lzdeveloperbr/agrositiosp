@@ -2,8 +2,8 @@
 // O AgroSítio monta o contexto do lote ativo (idade, aves, peso, clima, galpão)
 // e abre o AVI Smart já com todos os parâmetros preenchidos via query string.
 import type { Lote } from "./types";
-import { diffDias } from "./data";
-import { metaPeso, LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
+import { LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
+import { calcularResumoLote } from "./granja";
 
 export const AVI_SMART_URL = "https://avi-smart-config.lovable.app";
 
@@ -12,7 +12,9 @@ export type AviContexto = {
   idadeDias: number;
   avesVivas: number;
   pesoMedioG: number;
-  pesoFonte: "pesagem" | "curva";
+  pesoFonte: "pesagem" | "previsao" | "curva";
+  /** "interna" = medição do galpão hoje; "externa" = clima da região (não é o galpão). */
+  tempFonte?: "interna" | "externa";
   linhagem: Linhagem;
   larguraM: number;
   comprimentoM: number;
@@ -35,7 +37,13 @@ export type GalpaoCfg = {
 export const AMBIENCIA_CFG_KEY = "agro:ambiencia:cfg";
 
 export function lerGalpaoCfg(): GalpaoCfg {
-  const fallback: GalpaoCfg = { larguraM: 14, comprimentoM: 120, alturaM: 3, totalExaustores: 10, linhagem: "ross_ap95" };
+  const fallback: GalpaoCfg = {
+    larguraM: 14,
+    comprimentoM: 120,
+    alturaM: 3,
+    totalExaustores: 10,
+    linhagem: "ross_ap95",
+  };
   try {
     const raw = localStorage.getItem(AMBIENCIA_CFG_KEY);
     if (!raw) return fallback;
@@ -49,26 +57,45 @@ export function montarContexto(
   lote: Lote,
   cfg: GalpaoCfg,
   clima?: { tempC: number; umidade: number; vento: number; cidade?: string },
+  interno?: { tempC: number; umidade: number | null } | null,
 ): AviContexto {
-  const idade = Math.max(0, diffDias(lote.dataEntrada));
   const linhagem = resolveLinhagem(lote.linhagem ?? cfg.linhagem);
-  const mortas = lote.entries.reduce((s, e) => s + e.mortalidade + (e.eliminados ?? 0), 0);
-  const ultPeso = [...lote.entries].reverse().find((e) => e.pesoMedioG)?.pesoMedioG;
+  // Mesmo motor da granja: peso de hoje previsto a partir da última pesagem, linhagem e sexo do lote.
+  const r = calcularResumoLote(lote, linhagem, lote.sexo ?? "misto");
+  const idade = r.idade;
+  const pesadoHoje = r.ultimaPesagem?.idade === idade;
+  // Medição interna do galpão tem prioridade; clima externo só como referência rotulada.
+  const temp = interno
+    ? {
+        tempC: interno.tempC,
+        umidade: interno.umidade ?? undefined,
+        vento: undefined,
+        fonte: "interna" as const,
+      }
+    : clima
+      ? {
+          tempC: clima.tempC,
+          umidade: clima.umidade,
+          vento: clima.vento,
+          fonte: "externa" as const,
+        }
+      : null;
   return {
     loteNumero: lote.numero,
     idadeDias: idade,
-    avesVivas: Math.max(0, lote.quantidadeInicial - mortas),
-    pesoMedioG: ultPeso ?? metaPeso(linhagem, idade),
-    pesoFonte: ultPeso ? "pesagem" : "curva",
+    avesVivas: r.vivas,
+    pesoMedioG: pesadoHoje ? r.ultimaPesagem!.pesoG : r.pesoProjetadoHojeG,
+    pesoFonte: pesadoHoje ? "pesagem" : r.ultimaPesagem ? "previsao" : "curva",
     linhagem,
     larguraM: cfg.larguraM,
     comprimentoM: cfg.comprimentoM,
     alturaM: cfg.alturaM,
     exaustores: cfg.totalExaustores,
-    tempC: clima?.tempC,
-    umidade: clima?.umidade,
-    ventoMs: clima?.vento,
-    cidade: clima?.cidade,
+    tempC: temp?.tempC,
+    umidade: temp?.umidade,
+    ventoMs: temp?.vento,
+    tempFonte: temp?.fonte,
+    cidade: temp?.fonte === "externa" ? clima?.cidade : undefined,
   };
 }
 
@@ -88,6 +115,7 @@ export function aviSmartUrl(ctx: AviContexto): string {
   if (ctx.tempC !== undefined) p.set("temp", String(ctx.tempC));
   if (ctx.umidade !== undefined) p.set("umidade", String(ctx.umidade));
   if (ctx.ventoMs !== undefined) p.set("vento", String(ctx.ventoMs));
+  if (ctx.tempFonte) p.set("temp_fonte", ctx.tempFonte);
   if (ctx.cidade) p.set("cidade", ctx.cidade);
   return u.toString();
 }
@@ -98,9 +126,15 @@ export function resumoTexto(ctx: AviContexto): string {
     `Lote ${ctx.loteNumero} — ${ctx.idadeDias} dias de idade`,
     `Linhagem: ${LINHAGEM_LABEL[ctx.linhagem]}`,
     `Aves vivas: ${ctx.avesVivas.toLocaleString("pt-BR")}`,
-    `Peso médio: ${Math.round(ctx.pesoMedioG)} g (${ctx.pesoFonte === "pesagem" ? "pesagem real" : "estimado pela curva"})`,
+    `Peso médio: ${Math.round(ctx.pesoMedioG)} g (${ctx.pesoFonte === "pesagem" ? "pesagem real de hoje" : ctx.pesoFonte === "previsao" ? "previsto a partir da última pesagem" : "referência da linhagem, sem pesagem"})`,
     `Galpão: ${ctx.larguraM} x ${ctx.comprimentoM} x ${ctx.alturaM} m · ${ctx.exaustores} exaustores`,
-    ctx.tempC !== undefined ? `Clima agora: ${ctx.tempC}ºC · ${ctx.umidade}% UR · vento ${ctx.ventoMs} m/s${ctx.cidade ? ` (${ctx.cidade})` : ""}` : "",
+    ctx.tempC === undefined
+      ? "Temperatura interna: não medida hoje"
+      : ctx.tempFonte === "interna"
+        ? `Dentro do galpão (medido hoje): ${ctx.tempC}ºC${ctx.umidade !== undefined ? ` · ${ctx.umidade}% UR` : ""}`
+        : `Clima externo da região (NÃO é o galpão): ${ctx.tempC}ºC · ${ctx.umidade}% UR · vento ${ctx.ventoMs} m/s${ctx.cidade ? ` (${ctx.cidade})` : ""}`,
     "Gerar a melhor configuração do SMAAI-03 para esta condição.",
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
