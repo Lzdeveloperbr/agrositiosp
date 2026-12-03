@@ -23,14 +23,20 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "primary" }: P
       <div className="relative flex items-start justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           <p className="eyebrow truncate">{label}</p>
-           <p className="text-2xl md:text-[2rem] font-display font-bold tabular-nums leading-none">{value}</p>
+          <p className="text-2xl md:text-[2rem] font-display font-bold tabular-nums leading-none">
+            {value}
+          </p>
           {hint && <p className="text-xs leading-relaxed text-muted-foreground truncate">{hint}</p>}
         </div>
-         <div className={cn("h-10 w-10 shrink-0 rounded-md border flex items-center justify-center transition-transform duration-300 group-hover:scale-105", toneClass)}>
+        <div
+          className={cn(
+            "h-10 w-10 shrink-0 rounded-md border flex items-center justify-center transition-transform duration-300 group-hover:scale-105",
+            toneClass,
+          )}
+        >
           <Icon className="h-5 w-5" />
         </div>
       </div>
     </Card>
   );
 }
-

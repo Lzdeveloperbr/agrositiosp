@@ -1,5 +1,16 @@
 # Roadmap
 
+- [x] Assistente IA com plano do piloto automático, fases de ração, diagnóstico de conversão e dia de maior IEP; notificações de lote vindas do plano do dia (teste do contexto com nuvem simulada).
+- [ ] Validar respostas do assistente com dados reais. Bloqueado: sem código de granja na sessão de teste.
+
+- [x] Lançamentos sem sinal: fila no aparelho com envio automático e controle de conflito, indicador de conexão e pendências (4 testes novos, fluxo offline → online verificado no navegador).
+
+- [x] Lançamento rápido do dia (baixas, peso e medições do galpão gravadas no app), alerta de queda de água, gravação duplicada na nuvem corrigida (6 testes novos, fluxo verificado no navegador).
+
+- [x] Silo ao vivo: silo animado, saldo em tempo real, contagens para pedido e ruptura, pedido por WhatsApp, fases de ração com troca e sobra, diagnóstico de conversão e peso com custo da CA; cores dos gráficos corrigidas (5 testes novos, compilação OK).
+
+- [x] Planejamento de abate: dia ótimo por margem/dia e IEP com limite de densidade, cronograma de jejum, caixas e caminhões, dimensionamento do galpão (4 testes, compilação OK).
+
 - [x] Adicionar gêmeo digital 3D do galpão, índice do lote, IEP projetado e plano de ação automático na central (6 testes do motor, compilação OK, cena 3D verificada com dados de exemplo).
 - [ ] Validar o piloto automático com dados reais da granja. Bloqueado: sem código de granja na sessão de teste.
 

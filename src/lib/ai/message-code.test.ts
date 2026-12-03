@@ -13,11 +13,14 @@ describe("lightweight message highlighting", () => {
   it("highlights code and preserves unsupported code as text", async () => {
     for (const language of ["javascript", "cobol"] as const) {
       const result = await new Promise<unknown>((resolve) => {
-        messageCode.highlight({
-          code: "const weight = 1500;",
-          language,
-          themes: messageCode.getThemes(),
-        }, resolve);
+        messageCode.highlight(
+          {
+            code: "const weight = 1500;",
+            language,
+            themes: messageCode.getThemes(),
+          },
+          resolve,
+        );
       });
       expect(result).toHaveProperty("tokens");
     }

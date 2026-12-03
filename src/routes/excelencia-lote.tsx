@@ -8,11 +8,37 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useLotes } from "@/lib/state";
-import { CURVAS, metaPeso, resolveLinhagem, type Linhagem } from "@/lib/linhagens";
-import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
-import { Trophy, ShieldCheck, Syringe, Scale, TrendingUp, Truck, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
+import { calcularResumoLote } from "@/lib/granja";
+import { refCA, refPesoG } from "@/lib/silo";
+import {
+  LineChart,
+  Line,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
+import {
+  Trophy,
+  ShieldCheck,
+  Syringe,
+  Scale,
+  TrendingUp,
+  Truck,
+  AlertTriangle,
+  CheckCircle2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { diffDias } from "@/lib/data";
 
@@ -20,11 +46,19 @@ export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
     meta: [
       { property: "og:title", content: "Excelência do Lote — Aviário Pro" },
-      { property: "og:description", content: "Ferramentas profissionais: biossegurança, plano sanitário, uniformidade, performance e pré-abate." },
+      {
+        property: "og:description",
+        content:
+          "Ferramentas profissionais: biossegurança, plano sanitário, uniformidade, performance e pré-abate.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Excelência do Lote — Aviário Pro" },
-      { name: "description", content: "Ferramentas profissionais: biossegurança, plano sanitário, uniformidade, performance e pré-abate." },
+      {
+        name: "description",
+        content:
+          "Ferramentas profissionais: biossegurança, plano sanitário, uniformidade, performance e pré-abate.",
+      },
     ],
   }),
   component: ExcelenciaLote,
@@ -58,12 +92,42 @@ function classifCV(cv: number): { label: string; cor: string } {
 
 // ===== Plano Sanitário padrão (frango de corte) =====
 const PLANO_SANITARIO = [
-  { dia: 1, vacina: "Marek + Bronquite (incubatório)", via: "Spray/SC", obs: "Já aplicada no nascedouro." },
-  { dia: 7, vacina: "Newcastle + Bronquite (reforço)", via: "Água/Spray", obs: "Jejum hídrico 1h antes. Leite em pó 2g/L." },
-  { dia: 10, vacina: "Gumboro (1ª dose)", via: "Água", obs: "Cepa intermediária. Sem cloro na água." },
-  { dia: 14, vacina: "Newcastle (B1/La Sota)", via: "Água/Spray", obs: "Confirmar título sorológico anterior." },
-  { dia: 18, vacina: "Gumboro (2ª dose)", via: "Água", obs: "Janela Deventer. Conferir tempo de consumo (<2h)." },
-  { dia: 21, vacina: "Coccidiose (reforço — se aplicável)", via: "Água", obs: "Conforme programa da integradora." },
+  {
+    dia: 1,
+    vacina: "Marek + Bronquite (incubatório)",
+    via: "Spray/SC",
+    obs: "Já aplicada no nascedouro.",
+  },
+  {
+    dia: 7,
+    vacina: "Newcastle + Bronquite (reforço)",
+    via: "Água/Spray",
+    obs: "Jejum hídrico 1h antes. Leite em pó 2g/L.",
+  },
+  {
+    dia: 10,
+    vacina: "Gumboro (1ª dose)",
+    via: "Água",
+    obs: "Cepa intermediária. Sem cloro na água.",
+  },
+  {
+    dia: 14,
+    vacina: "Newcastle (B1/La Sota)",
+    via: "Água/Spray",
+    obs: "Confirmar título sorológico anterior.",
+  },
+  {
+    dia: 18,
+    vacina: "Gumboro (2ª dose)",
+    via: "Água",
+    obs: "Janela Deventer. Conferir tempo de consumo (<2h).",
+  },
+  {
+    dia: 21,
+    vacina: "Coccidiose (reforço — se aplicável)",
+    via: "Água",
+    obs: "Conforme programa da integradora.",
+  },
 ];
 
 const BIOSSEGURANCA = [
@@ -131,30 +195,51 @@ function ExcelenciaLote() {
   // Performance vs meta
   const performance = useMemo(() => {
     if (!lote) return null;
-    const idade = idadeDias(lote.dataEntrada);
-    const totalMort = lote.entries.reduce((s, e) => s + (e.mortalidade || 0), 0);
-    const totalElim = lote.entries.reduce((s, e) => s + (e.eliminados || 0), 0);
-    const vivas = lote.quantidadeInicial - totalMort - totalElim;
-    const viab = (vivas / lote.quantidadeInicial) * 100;
-    const ultPeso = [...lote.entries].reverse().find((e) => e.pesoMedioG)?.pesoMedioG ?? 0;
-    const meta = metaPeso(linhagem, idade);
-    const pesoKg = ultPeso / 1000;
-    const gpd = idade > 0 && ultPeso > 0 ? Math.round(ultPeso / idade) : 0;
-    const gpdMeta = idade > 0 ? Math.round(meta / idade) : 0;
-    // CA estimada pela curva (sem dados reais de ração aqui)
-    const caCurva = CURVAS[linhagem].reduce((acc, p) => Math.abs(p.dia - idade) < Math.abs(acc.dia - idade) ? p : acc).ca;
+    // Mesmos motores da granja/silo: linhagem e sexo do lote, pesagem comparada à referência da SUA idade.
+    const sexo = lote.sexo ?? "misto";
+    const r = calcularResumoLote(lote, linhagem, sexo);
+    const idade = r.idade;
+    const vivas = r.vivas;
+    const viab = lote.quantidadeInicial > 0 ? (vivas / lote.quantidadeInicial) * 100 : 0;
+    const ultPeso = r.ultimaPesagem?.pesoG ?? 0;
+    const idadePesagem = r.ultimaPesagem?.idade ?? idade;
+    const meta = Math.round(refPesoG(idadePesagem, linhagem, sexo));
+    const gpd = Math.round(
+      r.gpdRecente ?? (ultPeso > 0 && idadePesagem > 0 ? ultPeso / idadePesagem : 0),
+    );
+    const gpdMeta = Math.round(
+      (refPesoG(idadePesagem, linhagem, sexo) -
+        refPesoG(Math.max(0, idadePesagem - 7), linhagem, sexo)) /
+        7,
+    );
+    const caCurva = refCA(idade, linhagem, sexo);
+    // IEP de hoje com o peso previsto (ancorado na última pesagem) e a CA de referência.
+    const pesoKg = r.pesoProjetadoHojeG / 1000;
     const iep = calcIEP(viab, pesoKg, idade, caCurva);
-    // Curva chart
-    const chart = CURVAS[linhagem].map((p) => ({
-      dia: p.dia,
-      meta: p.peso,
-      real: p.dia === idade && ultPeso > 0 ? ultPeso : undefined,
-    }));
-    if (ultPeso > 0 && !chart.find((c) => c.dia === idade)) {
-      chart.push({ dia: idade, meta: meta, real: ultPeso });
-      chart.sort((a, b) => a.dia - b.dia);
-    }
-    return { idade, vivas, viab, ultPeso, meta, pesoKg, gpd, gpdMeta, caCurva, iep, chart, diff: ultPeso - meta };
+    const ate = Math.max(42, idade + 3);
+    const chart = Array.from({ length: ate + 1 }, (_, d) => d)
+      .filter((d) => d % 3 === 0 || r.pesagens.some((p) => p.idade === d))
+      .map((d) => ({
+        dia: d,
+        meta: Math.round(refPesoG(d, linhagem, sexo)),
+        previsto: d >= idadePesagem ? Math.round(r.projetarPesoG(d)) : undefined,
+        real: r.pesagens.find((p) => p.idade === d)?.pesoG,
+      }));
+    return {
+      idade,
+      idadePesagem,
+      vivas,
+      viab,
+      ultPeso,
+      meta,
+      pesoKg,
+      gpd,
+      gpdMeta,
+      caCurva,
+      iep,
+      chart,
+      diff: ultPeso ? Math.round(ultPeso - meta) : 0,
+    };
   }, [lote, linhagem]);
 
   return (
@@ -173,10 +258,14 @@ function ExcelenciaLote() {
           <div className="flex-1">
             <Label>Lote</Label>
             <Select value={loteId} onValueChange={setLoteId}>
-              <SelectTrigger><SelectValue placeholder="Selecionar lote" /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecionar lote" />
+              </SelectTrigger>
               <SelectContent>
                 {ativos.map((l) => (
-                  <SelectItem key={l.id} value={l.id}>Lote {l.numero} — {l.integradora}</SelectItem>
+                  <SelectItem key={l.id} value={l.id}>
+                    Lote {l.numero} — {l.integradora}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -184,7 +273,9 @@ function ExcelenciaLote() {
           <div className="flex-1">
             <Label>Linhagem</Label>
             <Select value={linhagem} disabled>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ross_ap95">Ross AP95 (Ross 308 AP)</SelectItem>
                 <SelectItem value="ross308">Ross 308</SelectItem>
@@ -194,19 +285,34 @@ function ExcelenciaLote() {
           </div>
           {lote && performance && (
             <div className="text-xs text-muted-foreground sm:text-right">
-              <div>Idade: <b className="text-foreground">D{performance.idade}</b></div>
-              <div>Vivas: <b className="text-foreground">{performance.vivas.toLocaleString("pt-BR")}</b></div>
+              <div>
+                Idade: <b className="text-foreground">D{performance.idade}</b>
+              </div>
+              <div>
+                Vivas:{" "}
+                <b className="text-foreground">{performance.vivas.toLocaleString("pt-BR")}</b>
+              </div>
             </div>
           )}
         </Card>
 
         <Tabs defaultValue="perf" className="space-y-4">
           <TabsList className="flex flex-wrap h-auto">
-            <TabsTrigger value="perf"><TrendingUp className="h-4 w-4 mr-1" /> Performance</TabsTrigger>
-            <TabsTrigger value="unif"><Scale className="h-4 w-4 mr-1" /> Uniformidade</TabsTrigger>
-            <TabsTrigger value="bios"><ShieldCheck className="h-4 w-4 mr-1" /> Biossegurança</TabsTrigger>
-            <TabsTrigger value="san"><Syringe className="h-4 w-4 mr-1" /> Sanitário</TabsTrigger>
-            <TabsTrigger value="abate"><Truck className="h-4 w-4 mr-1" /> Pré-Abate</TabsTrigger>
+            <TabsTrigger value="perf">
+              <TrendingUp className="h-4 w-4 mr-1" /> Performance
+            </TabsTrigger>
+            <TabsTrigger value="unif">
+              <Scale className="h-4 w-4 mr-1" /> Uniformidade
+            </TabsTrigger>
+            <TabsTrigger value="bios">
+              <ShieldCheck className="h-4 w-4 mr-1" /> Biossegurança
+            </TabsTrigger>
+            <TabsTrigger value="san">
+              <Syringe className="h-4 w-4 mr-1" /> Sanitário
+            </TabsTrigger>
+            <TabsTrigger value="abate">
+              <Truck className="h-4 w-4 mr-1" /> Pré-Abate
+            </TabsTrigger>
           </TabsList>
 
           {/* ===== Performance ===== */}
@@ -217,26 +323,50 @@ function ExcelenciaLote() {
               <>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <Card className="p-3">
-                    <div className="text-[10px] uppercase text-muted-foreground">IEP</div>
+                    <div className="text-[10px] uppercase text-muted-foreground">
+                      IEP hoje (peso previsto)
+                    </div>
                     <div className="text-2xl font-bold">{performance.iep}</div>
-                    <Badge className={classifIEP(performance.iep).cor + " text-white text-[10px]"}>{classifIEP(performance.iep).label}</Badge>
+                    <Badge className={classifIEP(performance.iep).cor + " text-white text-[10px]"}>
+                      {classifIEP(performance.iep).label}
+                    </Badge>
                   </Card>
                   <Card className="p-3">
-                    <div className="text-[10px] uppercase text-muted-foreground">Peso real / meta</div>
-                    <div className="text-lg font-bold">{performance.ultPeso || "—"}g</div>
-                    <div className={"text-xs " + (performance.diff >= 0 ? "text-emerald-600" : "text-destructive")}>
-                      Meta D{performance.idade}: {performance.meta}g ({performance.diff >= 0 ? "+" : ""}{performance.diff}g)
+                    <div className="text-[10px] uppercase text-muted-foreground">
+                      Peso real / meta
+                    </div>
+                    <div className="text-lg font-bold">
+                      {performance.ultPeso
+                        ? `${performance.ultPeso.toLocaleString("pt-BR")} g`
+                        : "—"}
+                    </div>
+                    <div
+                      className={
+                        "text-xs " +
+                        (performance.diff >= 0 ? "text-emerald-600" : "text-destructive")
+                      }
+                    >
+                      Ref. D{performance.idadePesagem}: {performance.meta.toLocaleString("pt-BR")} g
+                      ({performance.diff >= 0 ? "+" : ""}
+                      {performance.diff}g)
                     </div>
                   </Card>
                   <Card className="p-3">
                     <div className="text-[10px] uppercase text-muted-foreground">GPD</div>
                     <div className="text-2xl font-bold">{performance.gpd}g/dia</div>
-                    <div className="text-[10px] text-muted-foreground">Meta: {performance.gpdMeta}g/dia</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      Meta: {performance.gpdMeta}g/dia
+                    </div>
                   </Card>
                   <Card className="p-3">
                     <div className="text-[10px] uppercase text-muted-foreground">Viabilidade</div>
-                    <div className="text-2xl font-bold">{performance.viab.toFixed(1)}%</div>
-                    <div className="text-[10px] text-muted-foreground">CA curva: {performance.caCurva.toFixed(2)}</div>
+                    <div className="text-2xl font-bold">
+                      {performance.viab.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      CA de referência:{" "}
+                      {performance.caCurva.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}
+                    </div>
                   </Card>
                 </div>
 
@@ -246,25 +376,78 @@ function ExcelenciaLote() {
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={performance.chart}>
                         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis dataKey="dia" label={{ value: "Dia", position: "insideBottom", offset: -5 }} />
+                        <XAxis
+                          dataKey="dia"
+                          label={{ value: "Dia", position: "insideBottom", offset: -5 }}
+                        />
                         <YAxis label={{ value: "Peso (g)", angle: -90, position: "insideLeft" }} />
                         <Tooltip />
                         <Legend />
-                        <Line type="monotone" dataKey="meta" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" name="Meta" dot={false} />
-                        <Line type="monotone" dataKey="real" stroke="hsl(var(--primary))" strokeWidth={3} name="Real" />
+                        <Line
+                          type="monotone"
+                          dataKey="meta"
+                          stroke="var(--muted-foreground)"
+                          strokeDasharray="4 4"
+                          name="Referência"
+                          dot={false}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="previsto"
+                          stroke="var(--chart-2)"
+                          strokeDasharray="4 4"
+                          strokeWidth={2}
+                          name="Previsto"
+                          dot={false}
+                          connectNulls
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="real"
+                          stroke="var(--primary)"
+                          strokeWidth={0}
+                          dot={{ r: 4, fill: "var(--primary)" }}
+                          name="Pesado"
+                          connectNulls={false}
+                        />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="font-semibold mb-2 flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> Diagnóstico automático</h3>
+                  <h3 className="font-semibold mb-2 flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-500" /> Diagnóstico automático
+                  </h3>
                   <ul className="text-sm space-y-1">
-                    {performance.diff < -50 && <li className="text-destructive">⚠ Peso {Math.abs(performance.diff)}g abaixo da meta — revisar consumo de ração, temperatura noturna e densidade.</li>}
-                    {performance.diff > 50 && <li className="text-emerald-600">✓ Peso {performance.diff}g acima da meta — manter manejo.</li>}
-                    {performance.viab < 95 && <li className="text-destructive">⚠ Viabilidade abaixo de 95% — investigar causas de mortalidade (necropsia recomendada).</li>}
-                    {performance.iep < 300 && <li className="text-destructive">⚠ IEP abaixo de 300 — revisar conjunto: peso, CA, mortalidade e idade de abate.</li>}
-                    {performance.idade >= 7 && performance.ultPeso === 0 && <li className="text-amber-600">⚠ Nenhum peso registrado — fazer pesagem amostral hoje.</li>}
+                    {performance.diff < -50 && (
+                      <li className="text-destructive">
+                        ⚠ Peso {Math.abs(performance.diff)}g abaixo da meta — revisar consumo de
+                        ração, temperatura noturna e densidade.
+                      </li>
+                    )}
+                    {performance.diff > 50 && (
+                      <li className="text-emerald-600">
+                        ✓ Peso {performance.diff}g acima da meta — manter manejo.
+                      </li>
+                    )}
+                    {performance.viab < 95 && (
+                      <li className="text-destructive">
+                        ⚠ Viabilidade abaixo de 95% — investigar causas de mortalidade (necropsia
+                        recomendada).
+                      </li>
+                    )}
+                    {performance.iep < 300 && (
+                      <li className="text-destructive">
+                        ⚠ IEP abaixo de 300 — revisar conjunto: peso, CA, mortalidade e idade de
+                        abate.
+                      </li>
+                    )}
+                    {performance.idade >= 7 && performance.ultPeso === 0 && (
+                      <li className="text-amber-600">
+                        ⚠ Nenhum peso registrado — fazer pesagem amostral hoje.
+                      </li>
+                    )}
                   </ul>
                 </Card>
               </>
@@ -276,7 +459,8 @@ function ExcelenciaLote() {
             <Card className="p-4">
               <h3 className="font-semibold mb-2">Pesagem amostral</h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Pese pelo menos 50 aves em 3-5 pontos do galpão. Cole os pesos em gramas separados por espaço, vírgula ou enter.
+                Pese pelo menos 50 aves em 3-5 pontos do galpão. Cole os pesos em gramas separados
+                por espaço, vírgula ou enter.
               </p>
               <Label>Pesos (g)</Label>
               <textarea
@@ -287,17 +471,31 @@ function ExcelenciaLote() {
               />
               {amostra && (
                 <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div><div className="text-[10px] uppercase text-muted-foreground">N° aves</div><div className="text-xl font-bold">{amostra.n}</div></div>
-                  <div><div className="text-[10px] uppercase text-muted-foreground">Peso médio</div><div className="text-xl font-bold">{amostra.media.toFixed(0)}g</div></div>
                   <div>
-                    <div className="text-[10px] uppercase text-muted-foreground">CV%</div>
-                    <div className={"text-xl font-bold " + classifCV(amostra.cv).cor}>{amostra.cv.toFixed(1)}%</div>
-                    <div className={"text-[10px] " + classifCV(amostra.cv).cor}>{classifCV(amostra.cv).label}</div>
+                    <div className="text-[10px] uppercase text-muted-foreground">N° aves</div>
+                    <div className="text-xl font-bold">{amostra.n}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase text-muted-foreground">Uniformidade ±10%</div>
+                    <div className="text-[10px] uppercase text-muted-foreground">Peso médio</div>
+                    <div className="text-xl font-bold">{amostra.media.toFixed(0)}g</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase text-muted-foreground">CV%</div>
+                    <div className={"text-xl font-bold " + classifCV(amostra.cv).cor}>
+                      {amostra.cv.toFixed(1)}%
+                    </div>
+                    <div className={"text-[10px] " + classifCV(amostra.cv).cor}>
+                      {classifCV(amostra.cv).label}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase text-muted-foreground">
+                      Uniformidade ±10%
+                    </div>
                     <div className="text-xl font-bold">{amostra.unif.toFixed(0)}%</div>
-                    <div className="text-[10px] text-muted-foreground">Mín {amostra.min} / Máx {amostra.max}g</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      Mín {amostra.min} / Máx {amostra.max}g
+                    </div>
                   </div>
                 </div>
               )}
@@ -307,13 +505,35 @@ function ExcelenciaLote() {
               <h3 className="font-semibold mb-2">Referência técnica de CV</h3>
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
-                  <tr><th className="text-left py-1">CV%</th><th className="text-left">Classificação</th><th className="text-left">Ação</th></tr>
+                  <tr>
+                    <th className="text-left py-1">CV%</th>
+                    <th className="text-left">Classificação</th>
+                    <th className="text-left">Ação</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-t"><td className="py-1.5">≤ 8%</td><td className="text-emerald-600 font-medium">Excelente</td><td className="text-xs">Manter manejo</td></tr>
-                  <tr className="border-t"><td className="py-1.5">8-10%</td><td className="text-emerald-500 font-medium">Bom</td><td className="text-xs">Atenção a densidade local</td></tr>
-                  <tr className="border-t"><td className="py-1.5">10-12%</td><td className="text-amber-600 font-medium">Aceitável</td><td className="text-xs">Revisar altura de comedouros/bebedouros</td></tr>
-                  <tr className="border-t"><td className="py-1.5">&gt; 12%</td><td className="text-destructive font-medium">Desuniforme</td><td className="text-xs">Investigar coccidiose, ventilação, espaço de comedouro</td></tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">≤ 8%</td>
+                    <td className="text-emerald-600 font-medium">Excelente</td>
+                    <td className="text-xs">Manter manejo</td>
+                  </tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">8-10%</td>
+                    <td className="text-emerald-500 font-medium">Bom</td>
+                    <td className="text-xs">Atenção a densidade local</td>
+                  </tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">10-12%</td>
+                    <td className="text-amber-600 font-medium">Aceitável</td>
+                    <td className="text-xs">Revisar altura de comedouros/bebedouros</td>
+                  </tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">&gt; 12%</td>
+                    <td className="text-destructive font-medium">Desuniforme</td>
+                    <td className="text-xs">
+                      Investigar coccidiose, ventilação, espaço de comedouro
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </Card>
@@ -324,25 +544,39 @@ function ExcelenciaLote() {
             <Card className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold">Checklist de biossegurança</h3>
-                <Badge className={biosScore.pct >= 90 ? "bg-emerald-500" : biosScore.pct >= 70 ? "bg-amber-500" : "bg-destructive"}>
+                <Badge
+                  className={
+                    biosScore.pct >= 90
+                      ? "bg-emerald-500"
+                      : biosScore.pct >= 70
+                        ? "bg-amber-500"
+                        : "bg-destructive"
+                  }
+                >
                   {biosScore.ok}/{biosScore.total} ({biosScore.pct}%)
                 </Badge>
               </div>
               <div className="space-y-2">
                 {BIOSSEGURANCA.map((b) => (
-                  <label key={b.id} className="flex items-start gap-2 cursor-pointer text-sm p-2 rounded hover:bg-muted/50">
+                  <label
+                    key={b.id}
+                    className="flex items-start gap-2 cursor-pointer text-sm p-2 rounded hover:bg-muted/50"
+                  >
                     <Checkbox
                       checked={!!biosCheck[b.id]}
                       onCheckedChange={(v) => setBiosCheck((s) => ({ ...s, [b.id]: !!v }))}
                       className="mt-0.5"
                     />
-                    <span className={biosCheck[b.id] ? "line-through text-muted-foreground" : ""}>{b.txt}</span>
+                    <span className={biosCheck[b.id] ? "line-through text-muted-foreground" : ""}>
+                      {b.txt}
+                    </span>
                   </label>
                 ))}
               </div>
               {biosScore.pct < 90 && (
                 <p className="text-xs text-amber-600 mt-3 flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3" /> Score abaixo de 90% — risco sanitário elevado.
+                  <AlertTriangle className="h-3 w-3" /> Score abaixo de 90% — risco sanitário
+                  elevado.
                 </p>
               )}
             </Card>
@@ -352,24 +586,38 @@ function ExcelenciaLote() {
           <TabsContent value="san" className="space-y-4">
             <Card className="p-4">
               <h3 className="font-semibold mb-2">Plano sanitário padrão — Frango de corte</h3>
-              <p className="text-xs text-muted-foreground mb-3">Programa típico; ajuste conforme orientação da integradora.</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Programa típico; ajuste conforme orientação da integradora.
+              </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="text-xs text-muted-foreground border-b">
-                    <tr><th className="text-left py-2">Dia</th><th className="text-left">Vacina/Manejo</th><th className="text-left">Via</th><th className="text-left">Observação</th><th></th></tr>
+                    <tr>
+                      <th className="text-left py-2">Dia</th>
+                      <th className="text-left">Vacina/Manejo</th>
+                      <th className="text-left">Via</th>
+                      <th className="text-left">Observação</th>
+                      <th></th>
+                    </tr>
                   </thead>
                   <tbody>
                     {PLANO_SANITARIO.map((p) => {
                       const idade = lote ? idadeDias(lote.dataEntrada) : -1;
-                      const status = idade < 0 ? "" : idade > p.dia ? "ok" : idade === p.dia ? "hoje" : "futuro";
+                      const status =
+                        idade < 0 ? "" : idade > p.dia ? "ok" : idade === p.dia ? "hoje" : "futuro";
                       return (
-                        <tr key={p.dia} className={"border-b " + (status === "hoje" ? "bg-amber-500/10" : "")}>
+                        <tr
+                          key={p.dia}
+                          className={"border-b " + (status === "hoje" ? "bg-amber-500/10" : "")}
+                        >
                           <td className="py-2 font-mono font-bold">D{p.dia}</td>
                           <td className="py-2">{p.vacina}</td>
                           <td className="py-2 text-xs">{p.via}</td>
                           <td className="py-2 text-xs text-muted-foreground">{p.obs}</td>
                           <td className="py-2">
-                            {status === "ok" && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                            {status === "ok" && (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                            )}
                             {status === "hoje" && <Badge className="bg-amber-500">HOJE</Badge>}
                           </td>
                         </tr>
@@ -384,7 +632,9 @@ function ExcelenciaLote() {
               <h3 className="font-semibold mb-2">Boas práticas de aplicação via água</h3>
               <ul className="text-sm space-y-1.5 list-disc pl-5">
                 <li>Jejum hídrico de 1-2h antes da vacinação (sede aumenta consumo)</li>
-                <li>Água sem cloro/desinfetante — usar tiossulfato de sódio 50g/1000L se necessário</li>
+                <li>
+                  Água sem cloro/desinfetante — usar tiossulfato de sódio 50g/1000L se necessário
+                </li>
                 <li>Adicionar leite em pó desnatado 2g/L como estabilizante</li>
                 <li>Consumir toda a água em ≤ 2h</li>
                 <li>Liberar todos os bebedouros simultaneamente</li>
@@ -398,7 +648,8 @@ function ExcelenciaLote() {
             <Card className="p-4">
               <h3 className="font-semibold mb-2">Protocolo de pré-abate e apanha</h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Jejum mal feito = peso de carcaça baixo + contaminação. Apanha errada = hematomas e DOA.
+                Jejum mal feito = peso de carcaça baixo + contaminação. Apanha errada = hematomas e
+                DOA.
               </p>
               <div className="space-y-2">
                 {PRE_ABATE.map((p, i) => (
@@ -416,20 +667,40 @@ function ExcelenciaLote() {
               <h3 className="font-semibold mb-2">Tempo de jejum recomendado</h3>
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
-                  <tr><th className="text-left py-1">Distância frigorífico</th><th className="text-left">Jejum ração</th><th className="text-left">Jejum água</th></tr>
+                  <tr>
+                    <th className="text-left py-1">Distância frigorífico</th>
+                    <th className="text-left">Jejum ração</th>
+                    <th className="text-left">Jejum água</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-t"><td className="py-1.5">Até 50 km</td><td>8-10h</td><td>2-3h</td></tr>
-                  <tr className="border-t"><td className="py-1.5">50-150 km</td><td>6-8h</td><td>1-2h</td></tr>
-                  <tr className="border-t"><td className="py-1.5">&gt; 150 km</td><td>4-6h</td><td>até apanha</td></tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">Até 50 km</td>
+                    <td>8-10h</td>
+                    <td>2-3h</td>
+                  </tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">50-150 km</td>
+                    <td>6-8h</td>
+                    <td>1-2h</td>
+                  </tr>
+                  <tr className="border-t">
+                    <td className="py-1.5">&gt; 150 km</td>
+                    <td>4-6h</td>
+                    <td>até apanha</td>
+                  </tr>
                 </tbody>
               </table>
               <p className="text-xs text-muted-foreground mt-2">
-                Jejum total ideal (granja + transporte + espera) = 8-12h. Acima de 12h: perda de peso &gt;1% e bile na carcaça.
+                Jejum total ideal (granja + transporte + espera) = 8-12h. Acima de 12h: perda de
+                peso &gt;1% e bile na carcaça.
               </p>
             </Card>
 
-            <Button onClick={() => toast.success("Protocolo registrado no diário")} className="w-full">
+            <Button
+              onClick={() => toast.success("Protocolo registrado no diário")}
+              className="w-full"
+            >
               <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar protocolo executado
             </Button>
           </TabsContent>

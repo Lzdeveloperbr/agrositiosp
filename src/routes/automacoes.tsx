@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -70,7 +71,7 @@ type Regra = {
   id: string;
   titulo: string;
   descricao: string;
-  icon: any;
+  icon: ElementType;
   grupo: string;
   ativa: boolean;
   gatilho: () => Disparo[];
@@ -94,7 +95,9 @@ function AutomacoesPage() {
   useEffect(() => {
     try {
       setEnabled(JSON.parse(localStorage.getItem(storageKey) || "{}"));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   }, [storageKey]);
 
   // Motor roda a cada 60s
@@ -127,7 +130,9 @@ function AutomacoesPage() {
     setEnabled(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   };
   const isOn = (id: string) => enabled[id] !== false; // padrão ligado
 
@@ -141,10 +146,16 @@ function AutomacoesPage() {
       .filter((l) => !l.encerrado && l.dataEntrada <= hoje)
       .sort((a, b) => b.dataEntrada.localeCompare(a.dataEntrada))[0] ?? null;
   const operation = usePoultryOperation(loteAtivo, tick);
-  const ctx: AviContexto | null = useMemo(
-    () => (loteAtivo ? montarContexto(loteAtivo, cfg, clima ?? undefined) : null),
-    [loteAtivo, cfg, clima],
-  );
+  const ctx: AviContexto | null = useMemo(() => {
+    if (!loteAtivo) return null;
+    const med = operation.medicoes.find((m) => m.data === hojeISO() && m.temperatura_c !== null);
+    return montarContexto(
+      loteAtivo,
+      cfg,
+      clima ?? undefined,
+      med ? { tempC: Number(med.temperatura_c), umidade: med.umidade_pct } : null,
+    );
+  }, [loteAtivo, cfg, clima, operation.medicoes]);
 
   const regras: Regra[] = useMemo(
     () => [

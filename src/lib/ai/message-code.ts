@@ -12,7 +12,11 @@ const languages = {
   sql: () => import("shiki/langs/sql.mjs"),
 };
 const aliases: Record<string, string> = {
-  js: "javascript", ts: "typescript", py: "python", sh: "bash", shell: "bash",
+  js: "javascript",
+  ts: "typescript",
+  py: "python",
+  sh: "bash",
+  shell: "bash",
 };
 const normalize = (language: string) => {
   const value = language.trim().toLowerCase();
@@ -31,20 +35,25 @@ function getHighlighter() {
 export const messageCode: CodeHighlighterPlugin = {
   name: "shiki",
   type: "code-highlighter",
-  getSupportedLanguages: () => Object.keys(languages) as ReturnType<CodeHighlighterPlugin["getSupportedLanguages"]>,
+  getSupportedLanguages: () =>
+    Object.keys(languages) as ReturnType<CodeHighlighterPlugin["getSupportedLanguages"]>,
   getThemes: () => ["github-light", "github-dark"],
   supportsLanguage: (language) => Object.hasOwn(languages, normalize(language)),
   highlight({ code, language }, callback) {
     // Unsupported fences still render as plain code, including copy/download controls.
     const lang = this.supportsLanguage(language) ? normalize(language) : "text";
-    void getHighlighter().then((instance) => {
-      callback?.(instance.codeToTokens(code, {
-        lang,
-        themes: { light: "github-light", dark: "github-dark" },
-      }));
-    }).catch(() => {
-      // Streamdown retains its plain-text fallback if highlighting is unavailable.
-    });
+    void getHighlighter()
+      .then((instance) => {
+        callback?.(
+          instance.codeToTokens(code, {
+            lang,
+            themes: { light: "github-light", dark: "github-dark" },
+          }),
+        );
+      })
+      .catch(() => {
+        // Streamdown retains its plain-text fallback if highlighting is unavailable.
+      });
     return null;
   },
 };

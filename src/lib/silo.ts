@@ -17,14 +17,61 @@ import { dailyTable, ROSS_AP95_WEIGHTS, ROSS_AP95_FEED } from "./ross-ap95";
 export type Linhagem = "cobb500" | "ross308" | "ross_ap95";
 export type Sexo = "macho" | "femea" | "misto";
 
-export const CURVAS_SILO: Record<Linhagem, { consumo: Record<number, number>; peso: Record<number, number> }> = {
+export const CURVAS_SILO: Record<
+  Linhagem,
+  { consumo: Record<number, number>; peso: Record<number, number> }
+> = {
   cobb500: {
-    consumo: { 0: 0, 1: 13, 7: 165, 14: 565, 21: 1240, 28: 2185, 35: 3415, 42: 4905, 49: 6510, 56: 8200 },
-    peso: { 0: 42, 1: 50, 7: 185, 14: 470, 21: 925, 28: 1520, 35: 2230, 42: 2980, 49: 3680, 56: 4300 },
+    consumo: {
+      0: 0,
+      1: 13,
+      7: 165,
+      14: 565,
+      21: 1240,
+      28: 2185,
+      35: 3415,
+      42: 4905,
+      49: 6510,
+      56: 8200,
+    },
+    peso: {
+      0: 42,
+      1: 50,
+      7: 185,
+      14: 470,
+      21: 925,
+      28: 1520,
+      35: 2230,
+      42: 2980,
+      49: 3680,
+      56: 4300,
+    },
   },
   ross308: {
-    consumo: { 0: 0, 1: 13, 7: 170, 14: 580, 21: 1265, 28: 2230, 35: 3490, 42: 5010, 49: 6640, 56: 8350 },
-    peso: { 0: 43, 1: 52, 7: 192, 14: 485, 21: 950, 28: 1560, 35: 2290, 42: 3050, 49: 3750, 56: 4380 },
+    consumo: {
+      0: 0,
+      1: 13,
+      7: 170,
+      14: 580,
+      21: 1265,
+      28: 2230,
+      35: 3490,
+      42: 5010,
+      49: 6640,
+      56: 8350,
+    },
+    peso: {
+      0: 43,
+      1: 52,
+      7: 192,
+      14: 485,
+      21: 950,
+      28: 1560,
+      35: 2290,
+      42: 3050,
+      49: 3750,
+      56: 4380,
+    },
   },
   ross_ap95: {
     consumo: dailyTable(ROSS_AP95_FEED),
@@ -45,23 +92,28 @@ const SEXO_MULT: Record<Sexo, { peso: number; consumo: number }> = {
 };
 
 function interp(tbl: Record<number, number>, x: number): number {
-  const keys = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+  const keys = Object.keys(tbl)
+    .map(Number)
+    .sort((a, b) => a - b);
   if (x <= keys[0]) return tbl[keys[0]];
   const last = keys[keys.length - 1];
   // sem extrapolação: acima da última idade tabelada, mantém o último valor
   if (x >= last) return tbl[last];
 
   for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i], b = keys[i + 1];
+    const a = keys[i],
+      b = keys[i + 1];
     if (x >= a && x <= b) return tbl[a] + ((tbl[b] - tbl[a]) * (x - a)) / (b - a);
   }
   return tbl[last];
 }
 
-export const refConsumoAcumG = (d: number, l: Linhagem, s: Sexo) => interp(CURVAS_SILO[l].consumo, d) * SEXO_MULT[s].consumo;
+export const refConsumoAcumG = (d: number, l: Linhagem, s: Sexo) =>
+  interp(CURVAS_SILO[l].consumo, d) * SEXO_MULT[s].consumo;
 export const refConsumoDiaG = (d: number, l: Linhagem, s: Sexo) =>
   Math.max(0, refConsumoAcumG(d + 1, l, s) - refConsumoAcumG(d, l, s));
-export const refPesoG = (d: number, l: Linhagem, s: Sexo) => interp(CURVAS_SILO[l].peso, d) * SEXO_MULT[s].peso;
+export const refPesoG = (d: number, l: Linhagem, s: Sexo) =>
+  interp(CURVAS_SILO[l].peso, d) * SEXO_MULT[s].peso;
 export const refCA = (d: number, l: Linhagem, s: Sexo) => {
   const p = refPesoG(d, l, s);
   return p > 0 ? refConsumoAcumG(d, l, s) / p : 0;
@@ -69,8 +121,8 @@ export const refCA = (d: number, l: Linhagem, s: Sexo) => {
 
 // ---------- Perfil intradiário ----------
 export const PERFIL_HORA_PADRAO = [
-  1.4, 1.1, 0.9, 0.9, 1.4, 3.0, 5.6, 7.1, 7.5, 6.5, 5.5, 5.0,
-  4.5, 4.5, 5.0, 5.6, 6.6, 7.5, 7.0, 5.5, 4.0, 2.8, 1.9, 1.2,
+  1.4, 1.1, 0.9, 0.9, 1.4, 3.0, 5.6, 7.1, 7.5, 6.5, 5.5, 5.0, 4.5, 4.5, 5.0, 5.6, 6.6, 7.5, 7.0,
+  5.5, 4.0, 2.8, 1.9, 1.2,
 ];
 const somaPerfil = (p: number[]) => p.reduce((a, b) => a + b, 0);
 /** fração (0..1) do consumo do dia já realizada até a hora decimal h */
@@ -88,7 +140,12 @@ export const horaDecimal = (d: Date) => d.getHours() + d.getMinutes() / 60 + d.g
 // ---------- Entradas do motor ----------
 export type EntregaSilo = { id?: string; data: string; kg: number; hora?: string };
 export type PesagemSilo = { id?: string; medidoEm: string; kg: number };
-export type DiaLote = { date: string; mortalidade?: number; eliminados?: number; pesoMedioG?: number };
+export type DiaLote = {
+  date: string;
+  mortalidade?: number;
+  eliminados?: number;
+  pesoMedioG?: number;
+};
 
 export type SiloCfg = {
   capacidadeKg: number;
@@ -126,7 +183,11 @@ export type SiloInput = {
   perfilHora?: number[];
 };
 
-export type Alerta = { nivel: "critico" | "alto" | "medio" | "info" | "ok"; titulo: string; detalhe: string };
+export type Alerta = {
+  nivel: "critico" | "alto" | "medio" | "info" | "ok";
+  titulo: string;
+  detalhe: string;
+};
 
 // ---------- Motor ----------
 export function calcularSilo(inp: SiloInput) {
@@ -135,13 +196,26 @@ export function calcularSilo(inp: SiloInput) {
   const aloj = parseData(inp.alojamento) ?? agora;
   const idade = Math.max(0, diffDias(aloj, agora));
 
-  const entries = [...(inp.entries || [])].filter((e) => e.date && parseData(e.date) && e.date <= isoLocal(agora)).sort((a, b) => a.date.localeCompare(b.date));
-  const entregas = [...(inp.entregas || [])].filter((e) => Number(e.kg) > 0 && parseData(e.data) && e.data <= isoLocal(agora)).sort((a, b) => a.data.localeCompare(b.data));
-  const pesagens = [...(inp.pesagens || [])].filter((p) => parseData(p.medidoEm) && Number(p.kg) >= 0 && (parseData(p.medidoEm)?.getTime() ?? Infinity) <= agora.getTime()).sort((a, b) => a.medidoEm.localeCompare(b.medidoEm));
+  const entries = [...(inp.entries || [])]
+    .filter((e) => e.date && parseData(e.date) && e.date <= isoLocal(agora))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const entregas = [...(inp.entregas || [])]
+    .filter((e) => Number(e.kg) > 0 && parseData(e.data) && e.data <= isoLocal(agora))
+    .sort((a, b) => a.data.localeCompare(b.data));
+  const pesagens = [...(inp.pesagens || [])]
+    .filter(
+      (p) =>
+        parseData(p.medidoEm) &&
+        Number(p.kg) >= 0 &&
+        (parseData(p.medidoEm)?.getTime() ?? Infinity) <= agora.getTime(),
+    )
+    .sort((a, b) => a.medidoEm.localeCompare(b.medidoEm));
 
   // ----- aves -----
   const perdasAte = (iso: string) =>
-    entries.filter((e) => e.date <= iso).reduce((s, e) => s + (e.mortalidade || 0) + (e.eliminados || 0), 0);
+    entries
+      .filter((e) => e.date <= iso)
+      .reduce((s, e) => s + (e.mortalidade || 0) + (e.eliminados || 0), 0);
   const mortAcum = entries.reduce((s, e) => s + (e.mortalidade || 0), 0);
   const elimAcum = entries.reduce((s, e) => s + (e.eliminados || 0), 0);
   const avesVivas = Math.max(0, inp.qtdInicial - mortAcum - elimAcum);
@@ -149,7 +223,9 @@ export function calcularSilo(inp: SiloInput) {
 
   // média diária de baixas nos últimos 7 dias → projeção futura de aves
   const ult7 = entries.slice(-7);
-  const baixasDia7 = ult7.length ? ult7.reduce((s, e) => s + (e.mortalidade || 0) + (e.eliminados || 0), 0) / ult7.length : 0;
+  const baixasDia7 = ult7.length
+    ? ult7.reduce((s, e) => s + (e.mortalidade || 0) + (e.eliminados || 0), 0) / ult7.length
+    : 0;
 
   const avesNaData = (d: Date): number => {
     const iso = isoLocal(d);
@@ -161,14 +237,24 @@ export function calcularSilo(inp: SiloInput) {
   // ----- pesagens das aves (peso médio real) -----
   const pesagensAves = entries
     .filter((e) => Number(e.pesoMedioG) > 0)
-    .map((e) => ({ iso: e.date, idade: Math.max(0, diffDias(aloj, e.date)), g: Number(e.pesoMedioG) }))
+    .map((e) => ({
+      iso: e.date,
+      idade: Math.max(0, diffDias(aloj, e.date)),
+      g: Number(e.pesoMedioG),
+    }))
     .sort((a, b) => a.idade - b.idade);
   const ultPesagem = pesagensAves[pesagensAves.length - 1] || null;
 
-  const gpdEntre = (a: typeof pesagensAves[number], b: typeof pesagensAves[number]) =>
+  const gpdEntre = (a: (typeof pesagensAves)[number], b: (typeof pesagensAves)[number]) =>
     b.idade > a.idade ? (b.g - a.g) / (b.idade - a.idade) : 0;
-  const gpdRecente = pesagensAves.length >= 2 && ultPesagem ? gpdEntre(pesagensAves[pesagensAves.length - 2], ultPesagem) : null;
-  const gpdMedio = ultPesagem && ultPesagem.idade > 0 ? (ultPesagem.g - refPesoG(0, lin, sx)) / ultPesagem.idade : null;
+  const gpdRecente =
+    pesagensAves.length >= 2 && ultPesagem
+      ? gpdEntre(pesagensAves[pesagensAves.length - 2], ultPesagem)
+      : null;
+  const gpdMedio =
+    ultPesagem && ultPesagem.idade > 0
+      ? (ultPesagem.g - refPesoG(0, lin, sx)) / ultPesagem.idade
+      : null;
   const janelaGpd = (dias: number) => {
     if (!ultPesagem) return null;
     const alvo = ultPesagem.idade - dias;
@@ -178,7 +264,10 @@ export function calcularSilo(inp: SiloInput) {
   const gpd3 = janelaGpd(3);
   const gpd7 = janelaGpd(7);
 
-  const pesoPrevistoG = criarProjecaoPeso(pesagensAves.map((p) => ({ idade: p.idade, pesoG: p.g })), (d) => refPesoG(d, lin, sx));
+  const pesoPrevistoG = criarProjecaoPeso(
+    pesagensAves.map((p) => ({ idade: p.idade, pesoG: p.g })),
+    (d) => refPesoG(d, lin, sx),
+  );
   const fatorPesoNoDia = (d: number) => pesoPrevistoG(d) / Math.max(1, refPesoG(d, lin, sx));
   const pesoAtualG = ultPesagem && ultPesagem.idade === idade ? ultPesagem.g : pesoPrevistoG(idade);
 
@@ -186,7 +275,15 @@ export function calcularSilo(inp: SiloInput) {
   const dataHoraEntrega = (e: EntregaSilo) => {
     const d = parseData(e.data) ?? agora;
     const [h, m] = (e.hora || "08:00").split(":").map(Number);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number.isFinite(h) ? h : 8, Number.isFinite(m) ? m : 0, 0, 0);
+    return new Date(
+      d.getFullYear(),
+      d.getMonth(),
+      d.getDate(),
+      Number.isFinite(h) ? h : 8,
+      Number.isFinite(m) ? m : 0,
+      0,
+      0,
+    );
   };
   const totalEntregueKg = entregas.reduce((s, e) => s + Number(e.kg), 0);
   const entregasEntre = (t0: Date, t1: Date) =>
@@ -198,7 +295,10 @@ export function calcularSilo(inp: SiloInput) {
   // intervalos entre entregas
   const intervalos: number[] = [];
   for (let i = 1; i < entregas.length; i++) {
-    intervalos.push((dataHoraEntrega(entregas[i]).getTime() - dataHoraEntrega(entregas[i - 1]).getTime()) / 86400000);
+    intervalos.push(
+      (dataHoraEntrega(entregas[i]).getTime() - dataHoraEntrega(entregas[i - 1]).getTime()) /
+        86400000,
+    );
   }
   const media = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
   const mediana = (a: number[]) => {
@@ -235,8 +335,10 @@ export function calcularSilo(inp: SiloInput) {
       return p0.idade > 0 ? inicial + ((p0.g - inicial) * d) / p0.idade : p0.g;
     }
     for (let i = 0; i < pesagensAves.length - 1; i++) {
-      const a = pesagensAves[i], b = pesagensAves[i + 1];
-      if (d >= a.idade && d <= b.idade) return a.g + ((b.g - a.g) * (d - a.idade)) / Math.max(1, b.idade - a.idade);
+      const a = pesagensAves[i],
+        b = pesagensAves[i + 1];
+      if (d >= a.idade && d <= b.idade)
+        return a.g + ((b.g - a.g) * (d - a.idade)) / Math.max(1, b.idade - a.idade);
     }
     // após a última pesagem: mantém o desvio observado sobre a curva
     return pesoPrevistoG(d);
@@ -270,8 +372,10 @@ export function calcularSilo(inp: SiloInput) {
   let consumoRealKgPeriodo = 0;
   let diasCobertosReal = 0;
   if (pesagens.length >= 2) {
-    const p0 = pesagens[0], p1 = pesagens[pesagens.length - 1];
-    const t0 = parseData(p0.medidoEm) ?? agora, t1 = parseData(p1.medidoEm) ?? agora;
+    const p0 = pesagens[0],
+      p1 = pesagens[pesagens.length - 1];
+    const t0 = parseData(p0.medidoEm) ?? agora,
+      t1 = parseData(p1.medidoEm) ?? agora;
     const entradas = entregasEntre(t0, t1);
     const consumoReal = p0.kg + entradas - p1.kg;
     const dias = (t1.getTime() - t0.getTime()) / 86400000;
@@ -294,18 +398,29 @@ export function calcularSilo(inp: SiloInput) {
   const diasDesdePesagemAve = ultPesagem ? Math.max(0, idade - ultPesagem.idade) : null;
   const pesoA = fatorReal ? Math.min(0.6, 0.2 + Math.min(diasCobertosReal, 14) * 0.03) : 0;
   const pesoD = ultPesagem
-    ? Math.min(0.55, 0.3 + Math.min(pesagensAves.length, 6) * 0.04 - Math.min(0.2, (diasDesdePesagemAve ?? 0) * 0.03))
+    ? Math.min(
+        0.55,
+        0.3 +
+          Math.min(pesagensAves.length, 6) * 0.04 -
+          Math.min(0.2, (diasDesdePesagemAve ?? 0) * 0.03),
+      )
     : 0;
-  const pesoB = ultPesagem ? Math.min(0.4, 0.2 + Math.max(0, 7 - (diasDesdePesagemAve ?? 0)) * 0.025) : 0;
+  const pesoB = ultPesagem
+    ? Math.min(0.4, 0.2 + Math.max(0, 7 - (diasDesdePesagemAve ?? 0)) * 0.025)
+    : 0;
   const somaABD = pesoA + pesoB + pesoD;
-  const wA = pesoA, wB = pesoB, wD = pesoD, wC = Math.max(0.1, 1 - somaABD);
+  const wA = pesoA,
+    wB = pesoB,
+    wD = pesoD,
+    wC = Math.max(0.1, 1 - somaABD);
   const norm = wA + wB + wC + wD;
   const pesosModelo = { A: wA / norm, B: wB / norm, C: wC / norm, D: wD / norm };
 
-
-
   const consumoGAveDia = (d: number) =>
-    pesosModelo.A * modeloA(d) + pesosModelo.B * modeloB(d) + pesosModelo.C * modeloC(d) + pesosModelo.D * modeloD(d);
+    pesosModelo.A * modeloA(d) +
+    pesosModelo.B * modeloB(d) +
+    pesosModelo.C * modeloC(d) +
+    pesosModelo.D * modeloD(d);
 
   /** consumo (kg) previsto para um dia de calendário */
   function consumoDoDiaKg(dia: Date): number {
@@ -340,7 +455,9 @@ export function calcularSilo(inp: SiloInput) {
 
   // ----- âncora: última pesagem física, senão balanço desde o alojamento -----
   const ultAncora = pesagens[pesagens.length - 1] || null;
-  const ancoraData = ultAncora ? (parseData(ultAncora.medidoEm) ?? aloj) : new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate());
+  const ancoraData = ultAncora
+    ? (parseData(ultAncora.medidoEm) ?? aloj)
+    : new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate());
   const ancoraKg = ultAncora ? Number(ultAncora.kg) : 0;
   const horasDesdeAncora = Math.max(0, (agora.getTime() - ancoraData.getTime()) / 3600000);
 
@@ -349,7 +466,11 @@ export function calcularSilo(inp: SiloInput) {
   const estoqueAtualKg = Math.max(0, ancoraKg + entradasDesdeAncora - consumoDesdeAncora);
 
   // estoque puro pelo balanço "entregue - teórico" (para comparação/diagnóstico)
-  const consumoAcumTeoricoKg = integrarConsumo(new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate()), agora, modeloC);
+  const consumoAcumTeoricoKg = integrarConsumo(
+    new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate()),
+    agora,
+    modeloC,
+  );
   const estoqueBalancoSimplesKg = totalEntregueKg - consumoAcumTeoricoKg;
 
   // ----- incerteza / confiança -----
@@ -360,7 +481,8 @@ export function calcularSilo(inp: SiloInput) {
   // Confiança sem balança de silo: sustentada pelas pesagens das aves e pelo histórico de entregas
   let confianca = 25;
   if (ultAncora) {
-    confianca = horasDesdeAncora <= 12 ? 95 : horasDesdeAncora <= 48 ? 85 : horasDesdeAncora <= 120 ? 70 : 55;
+    confianca =
+      horasDesdeAncora <= 12 ? 95 : horasDesdeAncora <= 48 ? 85 : horasDesdeAncora <= 120 ? 70 : 55;
   } else if (fatorReal) {
     confianca = 65;
   } else if (ultPesagem) {
@@ -370,13 +492,18 @@ export function calcularSilo(inp: SiloInput) {
     confianca = Math.max(35, Math.min(88, 55 + bonus - penal));
   }
   if (entregas.length === 0) confianca = Math.min(confianca, 30);
-  const modoEstimativa: "balanca" | "peso_ave" | "curva" = ultAncora ? "balanca" : ultPesagem ? "peso_ave" : "curva";
+  const modoEstimativa: "balanca" | "peso_ave" | "curva" = ultAncora
+    ? "balanca"
+    : ultPesagem
+      ? "peso_ave"
+      : "curva";
 
   // ----- consumo diário -----
   const consumoHojeKg = consumoDoDiaKg(agora);
   const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
   const consumoAmanhaKg = consumoDoDiaKg(amanha);
-  const consumoHoraAtualKgH = (consumoHojeKg * (perfil[agora.getHours()] / somaPerfil(perfil))) as number;
+  const consumoHoraAtualKgH = (consumoHojeKg *
+    (perfil[agora.getHours()] / somaPerfil(perfil))) as number;
   const consumoSegKg = consumoHoraAtualKgH / 3600;
 
   // médias móveis do consumo (kg/dia)
@@ -388,7 +515,9 @@ export function calcularSilo(inp: SiloInput) {
     }
     return dias ? s / dias : 0;
   };
-  const mm3 = mediaMovel(3), mm7 = mediaMovel(7), mm14 = mediaMovel(14);
+  const mm3 = mediaMovel(3),
+    mm7 = mediaMovel(7),
+    mm14 = mediaMovel(14);
   const tendencia: "subindo" | "caindo" | "estavel" =
     mm3 > mm7 * 1.03 ? "subindo" : mm3 < mm7 * 0.97 ? "caindo" : "estavel";
 
@@ -429,68 +558,117 @@ export function calcularSilo(inp: SiloInput) {
   }
 
   const consumoDiaPrevisto = Math.max(consumoHojeKg, consumoAmanhaKg);
-  const autonomiaHoras = tRuptura ? (tRuptura.getTime() - agora.getTime()) / 3600000 : estoqueAtualKg > 0 ? 168 : 0;
+  const autonomiaHoras = tRuptura
+    ? (tRuptura.getTime() - agora.getTime()) / 3600000
+    : estoqueAtualKg > 0
+      ? 168
+      : 0;
   const autonomiaDias = autonomiaHoras / 24;
 
   // ----- necessidade de pedido -----
-  const proximaEntregaEm = Math.max(cfg.leadTimeHoras, intervaloEntregas.mediano * 24 || cfg.leadTimeHoras);
-  const consumoAtePedido = integrarConsumo(agora, new Date(agora.getTime() + proximaEntregaEm * 3600000));
-  const necessidadeBrutaKg = Math.max(0, consumoAtePedido + cfg.estoqueMinimoKg + cfg.margemSegurancaKg - estoqueAtualKg);
-  const espacoSiloKg = Math.max(0, (cfg.capacidadeOperacionalKg || cfg.capacidadeKg) - estoqueAtualKg);
+  const proximaEntregaEm = Math.max(
+    cfg.leadTimeHoras,
+    intervaloEntregas.mediano * 24 || cfg.leadTimeHoras,
+  );
+  const consumoAtePedido = integrarConsumo(
+    agora,
+    new Date(agora.getTime() + proximaEntregaEm * 3600000),
+  );
+  const necessidadeBrutaKg = Math.max(
+    0,
+    consumoAtePedido + cfg.estoqueMinimoKg + cfg.margemSegurancaKg - estoqueAtualKg,
+  );
+  const espacoSiloKg = Math.max(
+    0,
+    (cfg.capacidadeOperacionalKg || cfg.capacidadeKg) - estoqueAtualKg,
+  );
   const pedidoRecomendadoKg = Math.min(
     espacoSiloKg,
-    Math.ceil(necessidadeBrutaKg / Math.max(500, cfg.cargaPadraoKg / 4)) * Math.max(500, cfg.cargaPadraoKg / 4),
+    Math.ceil(necessidadeBrutaKg / Math.max(500, cfg.cargaPadraoKg / 4)) *
+      Math.max(500, cfg.cargaPadraoKg / 4),
   );
   const dataPedido = limiares.find((l) => l.pct === -1)?.quando ?? null;
 
   // ----- zootecnia -----
   // Consumo não é limitado às entregas: o silo pode começar o lote com ração já existente.
-  const consumoAcumKg = integrarConsumo(new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate()), agora);
+  const consumoAcumKg = integrarConsumo(
+    new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate()),
+    agora,
+  );
   const consumoAcumRefKg = (refConsumoAcumG(idade, lin, sx) * avesVivas) / 1000;
   const consumoPorAveG = avesVivas > 0 ? (consumoAcumKg * 1000) / avesVivas : 0;
   const consumoKgPor1000Dia = avesVivas > 0 ? (consumoHojeKg / avesVivas) * 1000 : 0;
   const pesoTotalVivoKg = (pesoAtualG / 1000) * avesVivas;
   // Conversão estimada: ração estimada / ganho de biomassa das aves vivas; não é CA física medida.
-  const ganhoBiomassaKg = Math.max(0, (pesoAtualG - refPesoG(0, lin, sx)) * avesVivas / 1000);
+  const ganhoBiomassaKg = Math.max(0, ((pesoAtualG - refPesoG(0, lin, sx)) * avesVivas) / 1000);
   const fcrReal = ganhoBiomassaKg > 0 ? consumoAcumKg / ganhoBiomassaKg : 0;
   const fcrRef = refCA(idade, lin, sx);
   const difConsumoKg = consumoAcumKg - consumoAcumRefKg;
   const difConsumoPct = consumoAcumRefKg > 0 ? (difConsumoKg / consumoAcumRefKg) * 100 : 0;
   const classeConsumo =
-    Math.abs(difConsumoPct) <= 3 ? "dentro do esperado"
-    : difConsumoPct > 10 ? "muito acima"
-    : difConsumoPct > 3 ? "acima"
-    : difConsumoPct < -10 ? "muito abaixo"
-    : "abaixo";
+    Math.abs(difConsumoPct) <= 3
+      ? "dentro do esperado"
+      : difConsumoPct > 10
+        ? "muito acima"
+        : difConsumoPct > 3
+          ? "acima"
+          : difConsumoPct < -10
+            ? "muito abaixo"
+            : "abaixo";
 
   // ----- previsão de crescimento -----
-  const previsaoPeso = [1, 3, 7, inp.previsaoAbateDias - idade].filter((n) => n > 0).map((n) => ({
-    dias: n,
-    idade: idade + n,
-    pesoG: Math.round(pesoPrevistoG(idade + n)),
-    refG: Math.round(refPesoG(idade + n, lin, sx)),
-  }));
+  const previsaoPeso = [1, 3, 7, inp.previsaoAbateDias - idade]
+    .filter((n) => n > 0)
+    .map((n) => ({
+      dias: n,
+      idade: idade + n,
+      pesoG: Math.round(pesoPrevistoG(idade + n)),
+      refG: Math.round(refPesoG(idade + n, lin, sx)),
+    }));
 
   // ----- erro da última pesagem (calibração) -----
   const historicoErros = pesagens.map((p, i) => {
-    if (i === 0) return { medidoEm: p.medidoEm, real: Number(p.kg), estimado: null as number | null, erro: null as number | null, erroPct: null as number | null };
+    if (i === 0)
+      return {
+        medidoEm: p.medidoEm,
+        real: Number(p.kg),
+        estimado: null as number | null,
+        erro: null as number | null,
+        erroPct: null as number | null,
+      };
     const ant = pesagens[i - 1];
-    const t0 = parseData(ant.medidoEm) ?? agora, t1 = parseData(p.medidoEm) ?? agora;
+    const t0 = parseData(ant.medidoEm) ?? agora,
+      t1 = parseData(p.medidoEm) ?? agora;
     const est = Number(ant.kg) + entregasEntre(t0, t1) - integrarConsumo(t0, t1);
     const erro = Number(p.kg) - est;
-    return { medidoEm: p.medidoEm, real: Number(p.kg), estimado: est, erro, erroPct: p.kg ? (erro / Number(p.kg)) * 100 : null };
+    return {
+      medidoEm: p.medidoEm,
+      real: Number(p.kg),
+      estimado: est,
+      erro,
+      erroPct: p.kg ? (erro / Number(p.kg)) * 100 : null,
+    };
   });
   const ultimoErro = [...historicoErros].reverse().find((h) => h.erro !== null) || null;
 
   // ----- anomalias -----
   const anomalias: string[] = [];
-  if (estoqueAtualKg <= 0 && totalEntregueKg > 0) anomalias.push("Estoque estimado zerado — confira as entregas e registre a pesagem das aves de hoje para recalibrar.");
-  if (avesVivas > inp.qtdInicial) anomalias.push("Aves vivas maiores que o alojamento — revisar mortalidade.");
-  if (mortalidadePct > 8) anomalias.push(`Mortalidade acumulada alta (${mortalidadePct.toFixed(1)}%).`);
+  if (estoqueAtualKg <= 0 && totalEntregueKg > 0)
+    anomalias.push(
+      "Estoque estimado zerado — confira as entregas e registre a pesagem das aves de hoje para recalibrar.",
+    );
+  if (avesVivas > inp.qtdInicial)
+    anomalias.push("Aves vivas maiores que o alojamento — revisar mortalidade.");
+  if (mortalidadePct > 8)
+    anomalias.push(`Mortalidade acumulada alta (${mortalidadePct.toFixed(1)}%).`);
   if (ultimoErro && ultimoErro.erroPct !== null && Math.abs(ultimoErro.erroPct) > 10)
-    anomalias.push(`Divergência de ${Number(ultimoErro.erro).toFixed(0)} kg entre estimativa e pesagem física.`);
+    anomalias.push(
+      `Divergência de ${Number(ultimoErro.erro).toFixed(0)} kg entre estimativa e pesagem física.`,
+    );
   if (consumoPorAveG > refConsumoAcumG(idade, lin, sx) * 1.4 && idade > 5)
-    anomalias.push("Consumo por ave muito acima da referência — verificar desperdício ou vazamento.");
+    anomalias.push(
+      "Consumo por ave muito acima da referência — verificar desperdício ou vazamento.",
+    );
   if (estoqueAtualKg > (cfg.capacidadeOperacionalKg || cfg.capacidadeKg) * 1.02)
     anomalias.push("Estoque estimado acima da capacidade do silo — conferir entregas duplicadas.");
   const dupes = new Map<string, number>();
@@ -498,19 +676,39 @@ export function calcularSilo(inp: SiloInput) {
     const k = `${e.data}|${e.kg}`;
     dupes.set(k, (dupes.get(k) || 0) + 1);
   });
-  if ([...dupes.values()].some((v) => v > 1)) anomalias.push("Possível entrega duplicada (mesma data e quantidade).");
+  if ([...dupes.values()].some((v) => v > 1))
+    anomalias.push("Possível entrega duplicada (mesma data e quantidade).");
   if (Math.abs(difConsumoPct) > 15 && idade > 7)
-    anomalias.push(`Consumo ${classeConsumo} (${difConsumoPct.toFixed(1)}% vs referência) — investigar ração, água, ambiência ou manejo.`);
+    anomalias.push(
+      `Consumo ${classeConsumo} (${difConsumoPct.toFixed(1)}% vs referência) — investigar ração, água, ambiência ou manejo.`,
+    );
 
   // ----- alertas -----
   const alertas: Alerta[] = [];
   if (estoqueAtualKg <= cfg.estoqueMinimoKg * 0.5)
-    alertas.push({ nivel: "critico", titulo: "🔴 Estoque crítico", detalhe: `Restam ${Math.round(estoqueAtualKg)} kg. Pedir ração imediatamente.` });
+    alertas.push({
+      nivel: "critico",
+      titulo: "🔴 Estoque crítico",
+      detalhe: `Restam ${Math.round(estoqueAtualKg)} kg. Pedir ração imediatamente.`,
+    });
   else if (estoqueAtualKg <= cfg.estoqueMinimoKg)
-    alertas.push({ nivel: "alto", titulo: "🟠 Estoque baixo", detalhe: `Abaixo do mínimo de ${cfg.estoqueMinimoKg} kg. Pedido recomendado.` });
+    alertas.push({
+      nivel: "alto",
+      titulo: "🟠 Estoque baixo",
+      detalhe: `Abaixo do mínimo de ${cfg.estoqueMinimoKg} kg. Pedido recomendado.`,
+    });
   else if (dataPedido && (dataPedido.getTime() - agora.getTime()) / 3600000 <= proximaEntregaEm)
-    alertas.push({ nivel: "medio", titulo: "🟡 Pedido se aproximando", detalhe: `Estoque mínimo previsto para ${dataPedido.toLocaleString("pt-BR")}.` });
-  else alertas.push({ nivel: "ok", titulo: "🟢 Estoque normal", detalhe: `Autonomia de ${autonomiaDias.toFixed(1)} dias.` });
+    alertas.push({
+      nivel: "medio",
+      titulo: "🟡 Pedido se aproximando",
+      detalhe: `Estoque mínimo previsto para ${dataPedido.toLocaleString("pt-BR")}.`,
+    });
+  else
+    alertas.push({
+      nivel: "ok",
+      titulo: "🟢 Estoque normal",
+      detalhe: `Autonomia de ${autonomiaDias.toFixed(1)} dias.`,
+    });
 
   if (!ultAncora)
     alertas.push({
@@ -521,33 +719,112 @@ export function calcularSilo(inp: SiloInput) {
         : "Sem balança no silo e sem pesagem das aves: o cálculo está só na curva da linhagem. Registre o peso médio das aves na granja para calibrar.",
     });
   else if (horasDesdeAncora > 96)
-    alertas.push({ nivel: "info", titulo: "🔵 Pesagem do silo antiga", detalhe: `Última pesagem física há ${(horasDesdeAncora / 24).toFixed(1)} dias.` });
+    alertas.push({
+      nivel: "info",
+      titulo: "🔵 Pesagem do silo antiga",
+      detalhe: `Última pesagem física há ${(horasDesdeAncora / 24).toFixed(1)} dias.`,
+    });
   if (!ultAncora && ultPesagem && (diasDesdePesagemAve ?? 0) > 3)
-    alertas.push({ nivel: "medio", titulo: "⚖️ Pesagem das aves atrasada", detalhe: `Última pesagem há ${diasDesdePesagemAve} dias — a estimativa do silo perde precisão.` });
+    alertas.push({
+      nivel: "medio",
+      titulo: "⚖️ Pesagem das aves atrasada",
+      detalhe: `Última pesagem há ${diasDesdePesagemAve} dias — a estimativa do silo perde precisão.`,
+    });
   if (Math.abs(difConsumoPct) > 10 && idade > 7)
-    alertas.push({ nivel: "medio", titulo: "⚠️ Consumo fora do padrão", detalhe: `Acumulado ${classeConsumo}: ${difConsumoPct.toFixed(1)}% vs referência.` });
+    alertas.push({
+      nivel: "medio",
+      titulo: "⚠️ Consumo fora do padrão",
+      detalhe: `Acumulado ${classeConsumo}: ${difConsumoPct.toFixed(1)}% vs referência.`,
+    });
   if (ultimoErro && ultimoErro.erro !== null && Math.abs(ultimoErro.erro) > cfg.erroBalancaKg * 3)
-    alertas.push({ nivel: "medio", titulo: "⚠️ Divergência estimado × físico", detalhe: `${ultimoErro.erro > 0 ? "+" : ""}${ultimoErro.erro.toFixed(0)} kg na última pesagem.` });
+    alertas.push({
+      nivel: "medio",
+      titulo: "⚠️ Divergência estimado × físico",
+      detalhe: `${ultimoErro.erro > 0 ? "+" : ""}${ultimoErro.erro.toFixed(0)} kg na última pesagem.`,
+    });
   if (confianca < 45)
-    alertas.push({ nivel: "info", titulo: "⚠️ Dados insuficientes", detalhe: "Registre o peso médio das aves e as entregas de ração para melhorar a precisão." });
+    alertas.push({
+      nivel: "info",
+      titulo: "⚠️ Dados insuficientes",
+      detalhe: "Registre o peso médio das aves e as entregas de ração para melhorar a precisão.",
+    });
 
   return {
-    idade, avesVivas, mortAcum, elimAcum, mortalidadePct, baixasDia7,
-    pesoAtualG, gpdRecente, gpdMedio, gpd3, gpd7, ultPesagem, previsaoPeso,
-    totalEntregueKg, entregasCount: entregas.length, intervaloEntregas,
+    idade,
+    avesVivas,
+    mortAcum,
+    elimAcum,
+    mortalidadePct,
+    baixasDia7,
+    pesoAtualG,
+    gpdRecente,
+    gpdMedio,
+    gpd3,
+    gpd7,
+    ultPesagem,
+    previsaoPeso,
+    totalEntregueKg,
+    entregasCount: entregas.length,
+    intervaloEntregas,
     ancora: ultAncora ? { data: ancoraData, kg: ancoraKg } : null,
-    horasDesdeAncora, entradasDesdeAncora, consumoDesdeAncora,
-    estoqueAtualKg, estoqueBalancoSimplesKg, sigmaKg,
-    faixa: { min: Math.max(0, estoqueAtualKg - 1.28 * sigmaKg), max: estoqueAtualKg + 1.28 * sigmaKg },
-    confianca, modoEstimativa, pesosModelo, fatorReal, diasDesdePesagemAve, pesagensAves, consumoRealKgPeriodo, diasCobertosReal,
-    consumoHojeKg, consumoAmanhaKg, consumoHoraAtualKgH, consumoSegKg,
-    mm3, mm7, mm14, tendencia,
-    projecao, marcos, autonomiaHoras, autonomiaDias, tRuptura,
-    limiares, dataPedido, pedidoRecomendadoKg, espacoSiloKg, consumoAtePedido, proximaEntregaEm,
-    consumoAcumKg, consumoAcumRefKg, consumoPorAveG, consumoKgPor1000Dia,
-    fcrReal, fcrRef, difConsumoKg, difConsumoPct, classeConsumo,
-    pesoTotalVivoKg, historicoErros, ultimoErro, anomalias, alertas,
-    consumoDoDiaKg, integrarConsumo, pesoPrevistoG, consumoGAveDia, pesoObsG, gpdNoDia, caIncremental,
+    horasDesdeAncora,
+    entradasDesdeAncora,
+    consumoDesdeAncora,
+    estoqueAtualKg,
+    estoqueBalancoSimplesKg,
+    sigmaKg,
+    faixa: {
+      min: Math.max(0, estoqueAtualKg - 1.28 * sigmaKg),
+      max: estoqueAtualKg + 1.28 * sigmaKg,
+    },
+    confianca,
+    modoEstimativa,
+    pesosModelo,
+    fatorReal,
+    diasDesdePesagemAve,
+    pesagensAves,
+    consumoRealKgPeriodo,
+    diasCobertosReal,
+    consumoHojeKg,
+    consumoAmanhaKg,
+    consumoHoraAtualKgH,
+    consumoSegKg,
+    mm3,
+    mm7,
+    mm14,
+    tendencia,
+    projecao,
+    marcos,
+    autonomiaHoras,
+    autonomiaDias,
+    tRuptura,
+    limiares,
+    dataPedido,
+    pedidoRecomendadoKg,
+    espacoSiloKg,
+    consumoAtePedido,
+    proximaEntregaEm,
+    consumoAcumKg,
+    consumoAcumRefKg,
+    consumoPorAveG,
+    consumoKgPor1000Dia,
+    fcrReal,
+    fcrRef,
+    difConsumoKg,
+    difConsumoPct,
+    classeConsumo,
+    pesoTotalVivoKg,
+    historicoErros,
+    ultimoErro,
+    anomalias,
+    alertas,
+    consumoDoDiaKg,
+    integrarConsumo,
+    pesoPrevistoG,
+    consumoGAveDia,
+    pesoObsG,
+    gpdNoDia,
+    caIncremental,
   };
 }
 

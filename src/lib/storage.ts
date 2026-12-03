@@ -7,7 +7,9 @@ export function useLocalStorage<T>(key: string, initial: T) {
     try {
       const raw = localStorage.getItem(key);
       if (raw) setValue(JSON.parse(raw));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -17,7 +19,9 @@ export function useLocalStorage<T>(key: string, initial: T) {
         const next = typeof v === "function" ? (v as (p: T) => T)(prev) : v;
         try {
           localStorage.setItem(key, JSON.stringify(next));
-        } catch {}
+        } catch {
+          /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+        }
         return next;
       });
     },
@@ -28,7 +32,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
 }
 
 export const uid = () => {
-  if (typeof crypto !== "undefined" && (crypto as any).randomUUID) return (crypto as any).randomUUID();
+  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
   // fallback v4
   const r = (n: number) => Math.floor(Math.random() * n);
   const hex = (n: number) => n.toString(16);
