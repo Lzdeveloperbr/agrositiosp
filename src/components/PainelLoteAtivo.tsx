@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Card } from "@/components/ui/card";
@@ -500,7 +501,7 @@ function KPI({
   tone = "primary",
   compact,
 }: {
-  icon: any;
+  icon: ElementType;
   label: string;
   value: string;
   hint?: string;

@@ -2,6 +2,11 @@
 // Lê arquivos da pasta monitorada, classifica com IA e grava nos módulos existentes.
 import { createServerFn } from "@tanstack/react-start";
 import { hojeISO } from "@/lib/data";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Json } from "@/integrations/supabase/types";
+
+// Registro extraído pela IA de um arquivo: campos livres, validados ao montar a linha.
+type RegistroIA = Record<string, unknown>;
 
 const GATEWAY = "https://connector-gateway.lovable.dev/microsoft_onedrive";
 const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -43,7 +48,18 @@ async function graphJson(path: string) {
   return JSON.parse(text);
 }
 
-function mapItem(it: any): ArquivoOneDrive {
+// Formato mínimo de um item do Microsoft Graph usado aqui.
+type ItemGraph = {
+  id: string;
+  name: string;
+  folder?: unknown;
+  size?: number;
+  lastModifiedDateTime?: string;
+  file?: { mimeType?: string };
+  parentReference?: { path?: string };
+};
+
+function mapItem(it: ItemGraph): ArquivoOneDrive {
   return {
     id: it.id,
     nome: it.name,
@@ -95,8 +111,8 @@ export const onedriveStatus = createServerFn({ method: "GET" }).handler(async ()
       conta: me?.owner?.user?.email ?? me?.owner?.user?.displayName ?? "OneDrive",
       erro: null as string | null,
     };
-  } catch (e: any) {
-    return { conectado: false, conta: null, erro: String(e?.message ?? e) };
+  } catch (e) {
+    return { conectado: false, conta: null, erro: e instanceof Error ? e.message : String(e) };
   }
 });
 
@@ -141,7 +157,9 @@ async function classificar(
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("IA indisponível");
   const hoje = hojeISO();
-  const content: any[] = [{ type: "text", text: `Arquivo: ${nome}\nData de hoje: ${hoje}` }];
+  const content: Record<string, unknown>[] = [
+    { type: "text", text: `Arquivo: ${nome}\nData de hoje: ${hoje}` },
+  ];
   if (conteudo.texto)
     content.push({ type: "text", text: `Conteúdo:\n${conteudo.texto.slice(0, 60000)}` });
   if (conteudo.base64) {
@@ -179,7 +197,7 @@ async function classificar(
     destino: string;
     confianca: number;
     resumo: string;
-    registros: any[];
+    registros: RegistroIA[];
   };
 }
 
@@ -224,18 +242,18 @@ async function baixarConteudo(item: ArquivoOneDrive) {
 // ---------- aplicação nos módulos ----------
 
 async function aplicar(
-  admin: any,
+  admin: SupabaseClient,
   fazendaId: string,
   destino: string,
-  registros: any[],
+  registros: RegistroIA[],
   arquivoNome: string,
 ) {
-  const criados: { tabela: string; id: string; dados: any }[] = [];
+  const criados: { tabela: string; id: string; dados: Record<string, unknown> }[] = [];
   const hojeMes = new Date().toISOString().slice(0, 7);
 
   for (const r of registros.slice(0, 200)) {
     let tabela = "";
-    let row: any = null;
+    let row: Record<string, unknown> | null = null;
     if (destino === "prioridades") {
       tabela = "prioridades";
       row = {
@@ -333,7 +351,7 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
       .from("onedrive_arquivos")
       .select("id, item_id, versao, status")
       .eq("fazenda_id", fazenda.id);
-    const mapa = new Map((jaVistos ?? []).map((r: any) => [r.item_id, r]));
+    const mapa = new Map((jaVistos ?? []).map((r) => [r.item_id, r]));
 
     let novos = 0,
       processados = 0,
@@ -341,7 +359,7 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
       erros = 0;
 
     for (const it of itens) {
-      const anterior = mapa.get(it.id) as any;
+      const anterior = mapa.get(it.id);
       const versao = `${it.modificado ?? ""}|${it.tamanho}`;
       if (
         anterior &&
@@ -397,7 +415,7 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
               registro_id: c.id,
               acao: "inserido",
               confianca: r.confianca ?? null,
-              dados: c.dados,
+              dados: c.dados as Json,
             })),
           );
         }
@@ -413,13 +431,13 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
             processado_em: new Date().toISOString(),
           })
           .eq("id", linhaId);
-      } catch (e: any) {
+      } catch (e) {
         erros++;
         await admin
           .from("onedrive_arquivos")
           .update({
             status: "erro",
-            erro: String(e?.message ?? e).slice(0, 500),
+            erro: (e instanceof Error ? e.message : String(e)).slice(0, 500),
             processado_em: new Date().toISOString(),
           })
           .eq("id", linhaId);
@@ -429,8 +447,8 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
     // Limpa registros de arquivos que não estão mais na pasta monitorada.
     const idsAtuais = itens.map((i: ArquivoOneDrive) => i.id);
     const obsoletos = (jaVistos ?? [])
-      .filter((r: any) => !idsAtuais.includes(r.item_id))
-      .map((r: any) => r.id);
+      .filter((r) => !idsAtuais.includes(r.item_id))
+      .map((r) => r.id);
     if (obsoletos.length) await admin.from("onedrive_arquivos").delete().in("id", obsoletos);
 
     await admin.from("onedrive_config").upsert(

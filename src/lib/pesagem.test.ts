@@ -45,10 +45,11 @@ describe("pesagem", () => {
       from: () => {
         const f: Record<string, unknown> = {};
         let op = "select";
-        let payload: any;
-        const b: any = {
+        let payload: { entries: unknown[] } = { entries: [] };
+        type Builder = Record<string, (...args: never[]) => unknown>;
+        const b: Builder = {
           select: () => b,
-          update: (p: unknown) => ((op = "update"), (payload = p), b),
+          update: (p: { entries: unknown[] }) => ((op = "update"), (payload = p), b),
           eq: (k: string, v: unknown) => ((f[k] = v), b),
           maybeSingle: async () => {
             if (op === "select")

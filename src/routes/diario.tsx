@@ -80,7 +80,7 @@ function DiarioPage() {
   const [form, setForm] = useState<{
     data: string;
     titulo: string;
-    categoria: any;
+    categoria: DiarioEntry["categoria"];
     texto: string;
     condicao: string;
     temperatura?: number;
@@ -237,7 +237,9 @@ function DiarioPage() {
                   <Field label="Categoria">
                     <Select
                       value={form.categoria}
-                      onValueChange={(v) => setForm({ ...form, categoria: v as any })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, categoria: v as typeof form.categoria })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />

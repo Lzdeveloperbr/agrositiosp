@@ -98,12 +98,16 @@ function AmbienciaPage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY + ":" + (fazendaId ?? "_"));
       if (raw) setCfg({ ...DEFAULT_CFG, ...JSON.parse(raw) });
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   }, [fazendaId]);
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY + ":" + (fazendaId ?? "_"), JSON.stringify(cfg));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   }, [cfg, fazendaId]);
 
   // Lote ativo: idade pelo calendário (D0 = alojamento), vivas descontando mortes e eliminados.

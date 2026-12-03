@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import jsPDF from "jspdf";
@@ -63,7 +64,7 @@ export const Route = createFileRoute("/checklist-granja")({
 
 // ============== Estrutura ==============
 type Item = { id: string; label: string; critico?: boolean; dica?: string };
-type Secao = { id: string; titulo: string; icone: any; cor: string; itens: Item[] };
+type Secao = { id: string; titulo: string; icone: ElementType; cor: string; itens: Item[] };
 
 const SECOES_BASE: Secao[] = [
   {
@@ -233,7 +234,9 @@ function ChecklistGranjaPage() {
     try {
       const raw = localStorage.getItem(LS_KEY);
       if (raw) return { ...novoEstado(), ...JSON.parse(raw) };
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
     return novoEstado();
   });
 
@@ -361,7 +364,7 @@ function ChecklistGranjaPage() {
       styles: { fontSize: 8 },
       headStyles: { fillColor: [88, 165, 90] },
     });
-    y = (doc as any).lastAutoTable.finalY + 5;
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
 
     SECOES_BASE.forEach((sec) => {
       const rows = sec.itens.map((it) => {
@@ -388,7 +391,7 @@ function ChecklistGranjaPage() {
           2: { cellWidth: "auto" },
         },
       });
-      y = (doc as any).lastAutoTable.finalY + 3;
+      y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 3;
     });
 
     if (estado.observacoesGerais) {
@@ -400,7 +403,7 @@ function ChecklistGranjaPage() {
         styles: { fontSize: 9 },
         headStyles: { fillColor: [88, 165, 90] },
       });
-      y = (doc as any).lastAutoTable.finalY + 3;
+      y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 3;
     }
 
     autoTable(doc, {
@@ -697,7 +700,7 @@ function Kpi({
 }: {
   label: string;
   value: string;
-  icon: any;
+  icon: ElementType;
   accent: string;
   sub?: string;
   badge?: string;

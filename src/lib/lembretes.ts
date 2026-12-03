@@ -73,7 +73,7 @@ export function useLembretes(fazendaId: string | null) {
   const set = useCallback(
     (updater: Lembrete[] | ((prev: Lembrete[]) => Lembrete[])) => {
       setItems((prev) => {
-        const next = typeof updater === "function" ? (updater as any)(prev) : updater;
+        const next = typeof updater === "function" ? updater(prev) : updater;
         if (fazendaId) salvarLembretes(fazendaId, next);
         return next;
       });
@@ -114,7 +114,9 @@ export function dispararNotificacao(titulo: string, body: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   try {
     new Notification(titulo, { body, icon: "/icon-192.png", badge: "/icon-192.png", tag: titulo });
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }
 
 // Verifica e dispara notificações para os lembretes de hoje (uma vez por dia)

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import autoTable, { type CellInput, type RowInput } from "jspdf-autotable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,7 +122,10 @@ function novaFicha(): Ficha {
       dias: Array.from({ length: 7 }, () => ({ m: "", e: "" })),
       obs: "",
     })),
-    pesos: Object.fromEntries(IDADES.map((i) => [i, { esperado: "", real: "" }])) as any,
+    pesos: Object.fromEntries(IDADES.map((i) => [i, { esperado: "", real: "" }])) as Record<
+      number,
+      PesoIdade
+    >,
     cidade: SITIO.local.split(" - ")[0] ?? "",
     dia: String(hoje.getDate()),
     mes: hoje.toLocaleDateString("pt-BR", { month: "long" }),
@@ -143,7 +146,9 @@ function carregar(): Ficha[] {
 function salvar(fichas: Ficha[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(fichas));
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }
 
 function num(v: string): number {
@@ -485,7 +490,10 @@ function ManualFichaLotePage() {
                 />
               </Field>
               <Field label="Sexo">
-                <Select value={ativa.sexo} onValueChange={(v) => atualizar({ sexo: v as any })}>
+                <Select
+                  value={ativa.sexo}
+                  onValueChange={(v) => atualizar({ sexo: v as typeof ativa.sexo })}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -936,7 +944,7 @@ function gerarPdfFicha(
       3: { cellWidth: 60 },
     },
   });
-  y = (doc as any).lastAutoTable.finalY + 4;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
   // Origem matriz
   doc.setFont("helvetica", "bold");
@@ -960,14 +968,14 @@ function gerarPdfFicha(
       m.mortosChegada || "—",
     ]),
   });
-  y = (doc as any).lastAutoTable.finalY + 4;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
   // Mortalidade
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.text("MORTALIDADE", 14, y);
   y += 1;
-  const headMort: any[] = [
+  const headMort: RowInput[] = [
     [
       { content: "Sem", rowSpan: 2 },
       ...DIAS_SEM.map((d) => ({ content: d, colSpan: 2 })),
@@ -980,7 +988,7 @@ function gerarPdfFicha(
   ];
   const bodyMort = f.semanas.map((s, idx) => {
     const t = totais[idx];
-    const cels: any[] = [String(idx + 1)];
+    const cels: CellInput[] = [String(idx + 1)];
     s.dias.forEach((d) => {
       cels.push(d.m || "", d.e || "");
     });
@@ -1001,7 +1009,7 @@ function gerarPdfFicha(
     head: headMort,
     body: bodyMort,
   });
-  y = (doc as any).lastAutoTable.finalY + 4;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
   // Peso
   if (y > 230) {
@@ -1031,7 +1039,7 @@ function gerarPdfFicha(
       ],
     ],
   });
-  y = (doc as any).lastAutoTable.finalY + 6;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
 
   // Observações
   if (f.observacoesGerais.trim()) {

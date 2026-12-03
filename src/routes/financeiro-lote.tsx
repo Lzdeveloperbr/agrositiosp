@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -310,7 +311,7 @@ function FinanceiroLotePage() {
                           <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                           <XAxis dataKey="name" fontSize={11} />
                           <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-                          <Tooltip formatter={(v: any) => brl(Number(v))} />
+                          <Tooltip formatter={(v) => brl(Number(v))} />
                           <Bar dataKey="valor" radius={[6, 6, 0, 0]}>
                             {chart.map((_, i) => (
                               <Cell key={i} fill={i === 1 ? "var(--primary)" : "var(--accent)"} />
@@ -405,7 +406,7 @@ function KPI({
   label: string;
   value: string;
   hint: string;
-  icon: any;
+  icon: ElementType;
   tone?: boolean;
 }) {
   return (

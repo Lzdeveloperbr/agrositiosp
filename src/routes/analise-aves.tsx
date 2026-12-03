@@ -71,7 +71,9 @@ function AnaliseAvesPage() {
     try {
       const keys = Object.keys(localStorage).filter((k) => k.startsWith("racao_lote_cfg_"));
       if (keys.length) return JSON.parse(localStorage.getItem(keys[0])!);
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
     return null;
   })();
 
@@ -110,7 +112,7 @@ function AnaliseAvesPage() {
         const blob = await compressFile(f, 1280, 0.78);
         const dataUrl = await blobToDataURL(blob);
         novas.push({ id: Math.random().toString(36).slice(2), dataUrl, nome: f.name });
-      } catch (err: any) {
+      } catch {
         toast.error("Erro ao processar " + f.name);
       }
     }
@@ -143,9 +145,9 @@ function AnaliseAvesPage() {
       const r = await fn({ data: { context, fotos: fotos.map((f) => f.dataUrl) } });
       setTexto(r.texto);
       toast.success("Laudo gerado");
-    } catch (e: any) {
-      setErro(e.message ?? "Erro inesperado");
-      toast.error(e.message ?? "Falha na análise");
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro inesperado");
+      toast.error(e instanceof Error ? e.message : "Falha na análise");
     } finally {
       setLoading(false);
     }
@@ -207,7 +209,9 @@ function AnaliseAvesPage() {
           x = 14;
           y += 36;
         }
-      } catch {}
+      } catch {
+        /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+      }
     }
     y += 38;
     doc.setDrawColor(220);

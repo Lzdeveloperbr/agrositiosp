@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -70,7 +71,7 @@ type Regra = {
   id: string;
   titulo: string;
   descricao: string;
-  icon: any;
+  icon: ElementType;
   grupo: string;
   ativa: boolean;
   gatilho: () => Disparo[];
@@ -94,7 +95,9 @@ function AutomacoesPage() {
   useEffect(() => {
     try {
       setEnabled(JSON.parse(localStorage.getItem(storageKey) || "{}"));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   }, [storageKey]);
 
   // Motor roda a cada 60s
@@ -127,7 +130,9 @@ function AutomacoesPage() {
     setEnabled(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   };
   const isOn = (id: string) => enabled[id] !== false; // padrão ligado
 

@@ -483,7 +483,10 @@ export function gerarRelatorioLote(lote: Lote) {
       ? (f.viabilidade * (f.pesoMedioG / 1000) * 100) / (f.idade * caReal)
       : 0;
 
-  const picoMort = dias.reduce((m, d) => (d.mort > m.mort ? d : m), { date: "", mort: 0 } as any);
+  const picoMort = dias.reduce((m, d) => (d.mort > m.mort ? d : m), { date: "", mort: 0 } as Pick<
+    Dia,
+    "date" | "mort"
+  >);
   const mediaMortDia = dias.length ? f.baixas / dias.length : 0;
 
   // uniformidade estimada (CV do peso vs meta ao longo do tempo)
@@ -881,7 +884,7 @@ export function gerarRelatorioLote(lote: Lote) {
   });
 
   // ============ Remuneração do Integrado ============
-  y = (doc as any).lastAutoTable.finalY + 8;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
   y = ensurePage(doc, y, 100);
   y = secaoTitulo(doc, y, "Remuneração do integrado");
 
@@ -964,7 +967,7 @@ export function gerarRelatorioLote(lote: Lote) {
   });
 
   // ============ Recomendações para a próxima granjada ============
-  y = (doc as any).lastAutoTable.finalY + 8;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
   y = ensurePage(doc, y, 120);
   y = secaoTitulo(doc, y, "Recomendações para a próxima granjada");
 
@@ -1132,7 +1135,7 @@ export function gerarRelatorioLote(lote: Lote) {
   });
 
   // ============ Estatísticas finais ============
-  y = (doc as any).lastAutoTable.finalY + 8;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
   y = ensurePage(doc, y, 90);
   y = secaoTitulo(doc, y, "Estatísticas finais");
   autoTable(doc, {
@@ -1205,12 +1208,12 @@ export function gerarRelatorioEnergia(medidores: Medidor[]) {
       ];
     });
     autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY,
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY,
       theme: "striped",
       head: [["Data", "Leitura", "Consumo"]],
       body: rows.length ? rows : [["—", "Sem leituras", "—"]],
     });
-    y = (doc as any).lastAutoTable.finalY + 8;
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
     if (y > 250) {
       doc.addPage();
       y = 20;
@@ -1308,7 +1311,7 @@ export function gerarRelatorioAnimal(a: Animal) {
 
   if (a.pesagens.length) {
     autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 8,
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
       theme: "striped",
       headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
       head: [["Data", "Peso (kg)", "Obs"]],
@@ -1320,7 +1323,7 @@ export function gerarRelatorioAnimal(a: Animal) {
 
   if (a.sanidade.length) {
     autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 8,
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
       theme: "striped",
       headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
       head: [["Data", "Tipo", "Produto", "Dose", "Próx."]],
@@ -1393,7 +1396,9 @@ export async function gerarRelatorioDiario(entries: DiarioEntry[], titulo = "Di�
           x = 14;
           y += 36;
         }
-      } catch {}
+      } catch {
+        /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+      }
     }
     y += 40;
     doc.setDrawColor(220);
@@ -1450,7 +1455,7 @@ export function gerarLivroCaixa(lancamentos: Lancamento[], periodoLabel: string)
   });
 
   autoTable(doc, {
-    startY: (doc as any).lastAutoTable.finalY + 8,
+    startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     theme: "striped",
     headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
     head: [["Data", "Histórico", "Módulo", "Entrada", "Saída", "Saldo"]],
@@ -1509,7 +1514,7 @@ export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseRac
   });
 
   autoTable(doc, {
-    startY: (doc as any).lastAutoTable.finalY + 8,
+    startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     theme: "grid",
     headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
     head: [["Fechamento financeiro", "Valor"]],
@@ -1526,7 +1531,7 @@ export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseRac
   });
 
   autoTable(doc, {
-    startY: (doc as any).lastAutoTable.finalY + 8,
+    startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     theme: "striped",
     headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
     head: [["Fase", "Período", "g/ave", "Total no lote"]],
@@ -1567,7 +1572,7 @@ export function gerarComparativoLotesPDF(dados: FechamentoLote[]) {
   });
 
   autoTable(doc, {
-    startY: (doc as any).lastAutoTable.finalY + 8,
+    startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     theme: "striped",
     headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
     head: [

@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -319,7 +320,9 @@ function CalendarioSanitario() {
                 <Label className="text-xs">Status</Label>
                 <select
                   value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value as any })}
+                  onChange={(e) =>
+                    setForm({ ...form, status: e.target.value as typeof form.status })
+                  }
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="feito">Feito</option>
@@ -371,7 +374,7 @@ function Kpi({
   hint,
   tone,
 }: {
-  icon: any;
+  icon: ElementType;
   label: string;
   value: string;
   hint: string;

@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -651,7 +652,7 @@ function KpiTile({
   sub,
   tone,
 }: {
-  icon: any;
+  icon: ElementType;
   label: string;
   value: string;
   sub?: string;

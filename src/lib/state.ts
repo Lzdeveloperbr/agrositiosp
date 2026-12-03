@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 // Camada de sync: useLocalStorage virou useCloud — mesma assinatura [items, setItems],
 // mas guarda no Supabase com realtime e mapeia camelCase <-> snake_case.
 import { useEffect, useState, useCallback, useRef } from "react";
@@ -19,15 +20,14 @@ import type {
 import type { Plantio } from "@/lib/agro";
 
 // ====== mapeamento por tabela ======
-type Mapper<T> = { toRow: (v: T) => any; fromRow: (r: any) => T };
-
-const passthrough = <T extends Record<string, any>>(): Mapper<T> => ({
-  toRow: (v) => v,
-  fromRow: (r) => r as T,
-});
+// Cada tabela converte a linha tipada do banco (Tables<"tabela">) para o tipo do app e vice-versa.
+type Mapper<T, R = Record<string, unknown>> = {
+  toRow: (v: T) => Record<string, unknown>;
+  fromRow: (r: R) => T;
+};
 
 // Lote: campos camelCase no app, snake_case no DB
-const loteMap: Mapper<Lote> = {
+const loteMap: Mapper<Lote, Tables<"lotes">> = {
   toRow: (l) => ({
     id: l.id,
     numero: l.numero,
@@ -54,15 +54,15 @@ const loteMap: Mapper<Lote> = {
     percentualLucro: Number(r.percentual_lucro),
     precoKgVivo: r.preco_kg_vivo ?? undefined,
     encerrado: !!r.encerrado,
-    entries: r.entries ?? [],
-    aplicacoes: r.aplicacoes ?? [],
-    linhagem: r.linhagem ?? "ross_ap95",
-    sexo: r.sexo ?? "misto",
+    entries: (r.entries ?? []) as unknown as Lote["entries"],
+    aplicacoes: (r.aplicacoes ?? []) as unknown as Lote["aplicacoes"],
+    linhagem: (r.linhagem ?? "ross_ap95") as unknown as Lote["linhagem"],
+    sexo: (r.sexo ?? "misto") as unknown as Lote["sexo"],
     galpao: r.galpao ?? undefined,
   }),
 };
 
-const medidorMap: Mapper<Medidor> = {
+const medidorMap: Mapper<Medidor, Tables<"medidores">> = {
   toRow: (m) => ({
     id: m.id,
     nome: m.nome,
@@ -75,11 +75,11 @@ const medidorMap: Mapper<Medidor> = {
     nome: r.nome,
     codigoInstalacao: r.codigo_instalacao ?? "",
     codigoRelogio: r.codigo_relogio ?? "",
-    leituras: r.leituras ?? [],
+    leituras: (r.leituras ?? []) as unknown as Medidor["leituras"],
   }),
 };
 
-const animalMap: Mapper<Animal> = {
+const animalMap: Mapper<Animal, Tables<"animais">> = {
   toRow: (a) => ({
     id: a.id,
     brinco: a.brinco,
@@ -106,31 +106,31 @@ const animalMap: Mapper<Animal> = {
     id: r.id,
     brinco: r.brinco,
     nome: r.nome ?? undefined,
-    sexo: r.sexo,
+    sexo: r.sexo as unknown as Animal["sexo"],
     raca: r.raca ?? undefined,
-    categoria: r.categoria ?? undefined,
+    categoria: (r.categoria ?? undefined) as unknown as Animal["categoria"],
     nascimento: r.nascimento ?? undefined,
     pesoEntradaKg: r.peso_entrada_kg ?? undefined,
     dataEntrada: r.data_entrada,
-    origem: r.origem ?? undefined,
+    origem: (r.origem ?? undefined) as unknown as Animal["origem"],
     precoCompra: r.preco_compra ?? undefined,
     pastoId: r.pasto_id ?? undefined,
-    status: r.status,
+    status: r.status as unknown as Animal["status"],
     saidaData: r.saida_data ?? undefined,
     saidaMotivo: r.saida_motivo ?? undefined,
     precoVenda: r.preco_venda ?? undefined,
     pesoVendaKg: r.peso_venda_kg ?? undefined,
     observacoes: r.observacoes ?? undefined,
-    pesagens: r.pesagens ?? [],
-    sanidade: r.sanidade ?? [],
-    reproducao: r.reproducao ?? [],
+    pesagens: (r.pesagens ?? []) as unknown as Animal["pesagens"],
+    sanidade: (r.sanidade ?? []) as unknown as Animal["sanidade"],
+    reproducao: (r.reproducao ?? []) as unknown as Animal["reproducao"],
   }),
 };
 // Adiciona reproducao no toRow do animal
 const _origAnimalToRow = animalMap.toRow;
 animalMap.toRow = (a: Animal) => ({ ..._origAnimalToRow(a), reproducao: a.reproducao ?? [] });
 
-const pastoMap: Mapper<Pasto> = {
+const pastoMap: Mapper<Pasto, Tables<"pastos">> = {
   toRow: (p) => ({
     id: p.id,
     nome: p.nome,
@@ -147,7 +147,7 @@ const pastoMap: Mapper<Pasto> = {
   }),
 };
 
-const diarioMap: Mapper<DiarioEntry> = {
+const diarioMap: Mapper<DiarioEntry, Tables<"diario">> = {
   toRow: (d) => ({
     id: d.id,
     data: d.data,
@@ -162,15 +162,15 @@ const diarioMap: Mapper<DiarioEntry> = {
     id: r.id,
     data: r.data,
     titulo: r.titulo,
-    categoria: r.categoria,
+    categoria: r.categoria as unknown as DiarioEntry["categoria"],
     texto: r.texto ?? "",
-    clima: r.clima ?? undefined,
-    gps: r.gps ?? undefined,
-    fotos: r.fotos ?? [],
+    clima: (r.clima ?? undefined) as unknown as DiarioEntry["clima"],
+    gps: (r.gps ?? undefined) as unknown as DiarioEntry["gps"],
+    fotos: (r.fotos ?? []) as unknown as DiarioEntry["fotos"],
   }),
 };
 
-const tarefaMap: Mapper<Tarefa> = {
+const tarefaMap: Mapper<Tarefa, Tables<"tarefas">> = {
   toRow: (t) => ({
     id: t.id,
     titulo: t.titulo,
@@ -185,14 +185,14 @@ const tarefaMap: Mapper<Tarefa> = {
     titulo: r.titulo,
     descricao: r.descricao ?? undefined,
     vencimento: r.vencimento ?? undefined,
-    prioridade: r.prioridade,
-    categoria: r.categoria,
+    prioridade: r.prioridade as unknown as Tarefa["prioridade"],
+    categoria: r.categoria as unknown as Tarefa["categoria"],
     concluida: !!r.concluida,
     criadaEm: r.created_at,
   }),
 };
 
-const estoqueMap: Mapper<ItemEstoque> = {
+const estoqueMap: Mapper<ItemEstoque, Tables<"estoque">> = {
   toRow: (i) => ({
     id: i.id,
     nome: i.nome,
@@ -207,17 +207,17 @@ const estoqueMap: Mapper<ItemEstoque> = {
   fromRow: (r) => ({
     id: r.id,
     nome: r.nome,
-    categoria: r.categoria,
+    categoria: r.categoria as unknown as ItemEstoque["categoria"],
     unidade: r.unidade,
     quantidade: Number(r.quantidade),
     minimo: r.minimo ?? undefined,
     observacoes: r.observacoes ?? undefined,
     loteId: r.lote_id ?? undefined,
-    movimentacoes: r.movimentacoes ?? [],
+    movimentacoes: (r.movimentacoes ?? []) as unknown as ItemEstoque["movimentacoes"],
   }),
 };
 
-const finMap: Mapper<Lancamento> = {
+const finMap: Mapper<Lancamento, Tables<"financeiro">> = {
   toRow: (l) => ({
     id: l.id,
     data: l.data,
@@ -233,18 +233,18 @@ const finMap: Mapper<Lancamento> = {
   fromRow: (r) => ({
     id: r.id,
     data: r.data,
-    tipo: r.tipo,
+    tipo: r.tipo as unknown as Lancamento["tipo"],
     categoria: r.categoria,
     descricao: r.descricao,
     valor: Number(r.valor),
-    modulo: r.modulo ?? undefined,
+    modulo: (r.modulo ?? undefined) as unknown as Lancamento["modulo"],
     vencimento: r.vencimento ?? undefined,
-    status: (r.status ?? "pago") as any,
+    status: (r.status ?? "pago") as Lancamento["status"],
     dataPagamento: r.data_pagamento ?? undefined,
   }),
 };
 
-const maquinaMap: Mapper<Maquina> = {
+const maquinaMap: Mapper<Maquina, Tables<"maquinas">> = {
   toRow: (m) => ({
     id: m.id,
     nome: m.nome,
@@ -261,18 +261,18 @@ const maquinaMap: Mapper<Maquina> = {
   fromRow: (r) => ({
     id: r.id,
     nome: r.nome,
-    tipo: r.tipo,
+    tipo: r.tipo as unknown as Maquina["tipo"],
     marca: r.marca ?? undefined,
     modelo: r.modelo ?? undefined,
     ano: r.ano ?? undefined,
     placa: r.placa ?? undefined,
     horimetro: Number(r.horimetro ?? 0),
     observacoes: r.observacoes ?? undefined,
-    abastecimentos: r.abastecimentos ?? [],
-    manutencoes: r.manutencoes ?? [],
+    abastecimentos: (r.abastecimentos ?? []) as unknown as Maquina["abastecimentos"],
+    manutencoes: (r.manutencoes ?? []) as unknown as Maquina["manutencoes"],
   }),
 };
-const chuvaMap: Mapper<Chuva> = {
+const chuvaMap: Mapper<Chuva, Tables<"chuvas">> = {
   toRow: (c) => ({
     id: c.id,
     data: c.data,
@@ -288,7 +288,7 @@ const chuvaMap: Mapper<Chuva> = {
     observacoes: r.observacoes ?? undefined,
   }),
 };
-const monitMap: Mapper<Monitoramento> = {
+const monitMap: Mapper<Monitoramento, Tables<"monitoramentos">> = {
   toRow: (m) => ({
     id: m.id,
     data: m.data,
@@ -306,19 +306,19 @@ const monitMap: Mapper<Monitoramento> = {
   fromRow: (r) => ({
     id: r.id,
     data: r.data,
-    modulo: r.modulo,
+    modulo: r.modulo as unknown as Monitoramento["modulo"],
     alvo: r.alvo,
-    severidade: r.severidade,
+    severidade: r.severidade as unknown as Monitoramento["severidade"],
     acao: r.acao ?? undefined,
     produto: r.produto ?? undefined,
     dose: r.dose ?? undefined,
     local: r.local ?? undefined,
-    gps: r.gps ?? undefined,
-    fotos: r.fotos ?? [],
+    gps: (r.gps ?? undefined) as unknown as Monitoramento["gps"],
+    fotos: (r.fotos ?? []) as unknown as Monitoramento["fotos"],
     observacoes: r.observacoes ?? undefined,
   }),
 };
-const compraMap: Mapper<Compra> = {
+const compraMap: Mapper<Compra, Tables<"compras">> = {
   toRow: (c) => ({
     id: c.id,
     data: c.data,
@@ -335,9 +335,9 @@ const compraMap: Mapper<Compra> = {
     id: r.id,
     data: r.data,
     fornecedor: r.fornecedor ?? undefined,
-    status: r.status,
+    status: r.status as unknown as Compra["status"],
     solicitante: r.solicitante ?? undefined,
-    itens: r.itens ?? [],
+    itens: (r.itens ?? []) as unknown as Compra["itens"],
     total: Number(r.total ?? 0),
     dataPedido: r.data_pedido ?? undefined,
     dataRecebimento: r.data_recebimento ?? undefined,
@@ -346,7 +346,7 @@ const compraMap: Mapper<Compra> = {
 };
 
 // ====== hook genérico ======
-function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
+function useCloud<T extends { id: string }, R>(table: string, mapper: Mapper<T, R>) {
   const { client, fazendaId, codigo, operador } = useFazenda();
   const [items, setLocal] = useState<T[]>([]);
   const prevRef = useRef<T[]>([]);
@@ -372,7 +372,7 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
           console.error(`[${table}]`, error);
           return;
         }
-        setLocal(((data as any[]) || []).map(mapper.fromRow));
+        setLocal((data || []).map(mapper.fromRow));
       });
 
     const ch = client
@@ -383,16 +383,16 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
         (payload) => {
           setLocal((prev) => {
             if (payload.eventType === "INSERT") {
-              const it = mapper.fromRow(payload.new);
+              const it = mapper.fromRow(payload.new as unknown as R);
               if (prev.some((p) => p.id === it.id)) return prev;
               return [it, ...prev];
             }
             if (payload.eventType === "UPDATE") {
-              const it = mapper.fromRow(payload.new);
+              const it = mapper.fromRow(payload.new as unknown as R);
               return prev.map((p) => (p.id === it.id ? it : p));
             }
             if (payload.eventType === "DELETE") {
-              return prev.filter((p) => p.id !== (payload.old as any).id);
+              return prev.filter((p) => p.id !== (payload.old as { id?: string }).id);
             }
             return prev;
           });
@@ -402,9 +402,9 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
 
     // Linhas gravadas fora deste hook (ex.: fila de lançamentos) entram sem nova sincronização.
     const onRow = (e: Event) => {
-      const d = (e as CustomEvent<{ table: string; row: any }>).detail;
+      const d = (e as CustomEvent<{ table: string; row: unknown }>).detail;
       if (d?.table !== table || !d.row) return;
-      const it = mapper.fromRow(d.row);
+      const it = mapper.fromRow(d.row as R);
       setLocal((prev) =>
         prev.some((p) => p.id === it.id)
           ? prev.map((p) => (p.id === it.id ? it : p))
@@ -428,7 +428,7 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
       // a sincronização com a nuvem deve acontecer uma única vez por chamada.
       let sincronizado = false;
       setLocal((prev) => {
-        const next = typeof v === "function" ? (v as any)(prev) : v;
+        const next = typeof v === "function" ? (v as (prev: T[]) => T[])(prev) : v;
         if (sincronizado) return next;
         sincronizado = true;
         // diff
@@ -446,7 +446,7 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
                 if (error) console.error(`[${table}] insert`, error);
               });
           } else if (JSON.stringify(prevMap.get(id)) !== JSON.stringify(item)) {
-            const row: any = mapper.toRow(item);
+            const row = mapper.toRow(item);
             delete row.id;
             client
               .from(table)
@@ -479,20 +479,20 @@ function useCloud<T extends { id: string }>(table: string, mapper: Mapper<T>) {
 }
 
 // ====== hooks usados pelo app ======
-export const useLotes = () => useCloud<Lote>("lotes", loteMap);
-export const useMedidores = () => useCloud<Medidor>("medidores", medidorMap);
-export const useAnimais = () => useCloud<Animal>("animais", animalMap);
-export const usePastos = () => useCloud<Pasto>("pastos", pastoMap);
-export const useDiario = () => useCloud<DiarioEntry>("diario", diarioMap);
-export const useTarefas = () => useCloud<Tarefa>("tarefas", tarefaMap);
-export const useEstoque = () => useCloud<ItemEstoque>("estoque", estoqueMap);
-export const useFinanceiro = () => useCloud<Lancamento>("financeiro", finMap);
-export const useMaquinas = () => useCloud<Maquina>("maquinas", maquinaMap);
-export const useChuvas = () => useCloud<Chuva>("chuvas", chuvaMap);
-export const useMonitoramentos = () => useCloud<Monitoramento>("monitoramentos", monitMap);
-export const useCompras = () => useCloud<Compra>("compras", compraMap);
+export const useLotes = () => useCloud("lotes", loteMap);
+export const useMedidores = () => useCloud("medidores", medidorMap);
+export const useAnimais = () => useCloud("animais", animalMap);
+export const usePastos = () => useCloud("pastos", pastoMap);
+export const useDiario = () => useCloud("diario", diarioMap);
+export const useTarefas = () => useCloud("tarefas", tarefaMap);
+export const useEstoque = () => useCloud("estoque", estoqueMap);
+export const useFinanceiro = () => useCloud("financeiro", finMap);
+export const useMaquinas = () => useCloud("maquinas", maquinaMap);
+export const useChuvas = () => useCloud("chuvas", chuvaMap);
+export const useMonitoramentos = () => useCloud("monitoramentos", monitMap);
+export const useCompras = () => useCloud("compras", compraMap);
 
-const plantioMap: Mapper<Plantio> = {
+const plantioMap: Mapper<Plantio, Tables<"plantios">> = {
   toRow: (p) => ({
     id: p.id,
     cultura: p.cultura,
@@ -525,12 +525,12 @@ const plantioMap: Mapper<Plantio> = {
     dataColheita: r.data_colheita ?? undefined,
     produtividadeKg: r.produtividade_kg ?? undefined,
     precoKg: r.preco_kg ?? undefined,
-    status: r.status,
-    tratos: r.tratos ?? [],
+    status: r.status as unknown as Plantio["status"],
+    tratos: (r.tratos ?? []) as unknown as Plantio["tratos"],
     observacoes: r.observacoes ?? undefined,
   }),
 };
-export const usePlantios = () => useCloud<Plantio>("plantios", plantioMap);
+export const usePlantios = () => useCloud("plantios", plantioMap);
 
 // Mantido para compatibilidade do botão de Backup (agora apaga local apenas).
 export const STORAGE_KEYS = [
@@ -543,6 +543,3 @@ export const STORAGE_KEYS = [
   "agro:estoque",
   "agro:financeiro",
 ];
-
-// Suprimir aviso TS sobre passthrough não usado
-void passthrough;

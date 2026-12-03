@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { Tarefa } from "@/lib/types";
 import { useState, useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
@@ -60,8 +61,8 @@ function TarefasPage() {
     titulo: "",
     descricao: "",
     vencimento: "",
-    prioridade: "media" as any,
-    categoria: "geral" as any,
+    prioridade: "media" as Tarefa["prioridade"],
+    categoria: "geral" as Tarefa["categoria"],
   });
 
   const criar = () => {
@@ -153,7 +154,9 @@ function TarefasPage() {
                   <Field label="Prioridade">
                     <Select
                       value={form.prioridade}
-                      onValueChange={(v) => setForm({ ...form, prioridade: v })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, prioridade: v as typeof form.prioridade })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -168,7 +171,9 @@ function TarefasPage() {
                   <Field label="Categoria">
                     <Select
                       value={form.categoria}
-                      onValueChange={(v) => setForm({ ...form, categoria: v })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, categoria: v as typeof form.categoria })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />

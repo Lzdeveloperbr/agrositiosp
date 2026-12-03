@@ -112,7 +112,7 @@ export function gerarPdfQuizDiario(q: QuizDia) {
       styles: { fontSize: 9 },
       columnStyles: { 0: { cellWidth: 50, fontStyle: "bold" } },
     });
-    y = (doc as any).lastAutoTable.finalY + 6;
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
   }
 
   // ===== Energia =====
@@ -140,7 +140,7 @@ export function gerarPdfQuizDiario(q: QuizDia) {
       footStyles: { fillColor: [240, 240, 240], textColor: 40, fontStyle: "bold" },
       styles: { fontSize: 9 },
     });
-    y = (doc as any).lastAutoTable.finalY + 6;
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
   }
 
   // ===== Respostas do quiz =====
@@ -157,7 +157,7 @@ export function gerarPdfQuizDiario(q: QuizDia) {
       2: { cellWidth: 40, fontStyle: "bold" },
     },
   });
-  y = (doc as any).lastAutoTable.finalY + 6;
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
 
   // ===== Fotos =====
   if (q.fotos && q.fotos.length) {
@@ -181,7 +181,9 @@ export function gerarPdfQuizDiario(q: QuizDia) {
         doc.text(`Foto ${++count}${f.legenda ? ` — ${f.legenda}` : ""}`, x, y + cellH + 4, {
           maxWidth: cellW,
         });
-      } catch {}
+      } catch {
+        /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+      }
       x += cellW + gap;
       if (x + cellW > 196) {
         x = 14;

@@ -77,10 +77,10 @@ export function avaliar(
       const range = /^([A-Z]+\d+):([A-Z]+\d+)$/i.exec(t);
       if (range) {
         for (const k of expandRange(range[1]!, range[2]!)) {
-          nums.push(numeroDe(avaliar(k, celulas, vars, cache, visitando) as any));
+          nums.push(numeroDe(avaliar(k, celulas, vars, cache, visitando)));
         }
       } else if (/^[A-Z]+\d+$/i.test(t)) {
-        nums.push(numeroDe(avaliar(t.toUpperCase(), celulas, vars, cache, visitando) as any));
+        nums.push(numeroDe(avaliar(t.toUpperCase(), celulas, vars, cache, visitando)));
       } else {
         nums.push(numeroDe(t));
       }
@@ -90,7 +90,7 @@ export function avaliar(
 
   // Referências simples
   expr = expr.replace(/\b([A-Z]+\d+)\b/gi, (ref) =>
-    String(numeroDe(avaliar(ref.toUpperCase(), celulas, vars, cache, visitando) as any)),
+    String(numeroDe(avaliar(ref.toUpperCase(), celulas, vars, cache, visitando))),
   );
 
   visitando.delete(key);

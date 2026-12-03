@@ -31,7 +31,9 @@ function write(items: PdfHistoryItem[]) {
       try {
         localStorage.setItem(KEY, JSON.stringify(items));
         return;
-      } catch {}
+      } catch {
+        /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+      }
     }
   }
   window.dispatchEvent(new Event("pdf-history-changed"));
@@ -97,5 +99,7 @@ export function savePdf(
       write(items.slice(0, MAX_ITEMS));
     };
     reader.readAsDataURL(blob);
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }

@@ -1,5 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 
+// Formato mínimo da API de chat compatível com OpenAI usado aqui.
+type ChatCompletion = { choices?: { message?: { content?: string } }[] };
+type ParteMensagem =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string }; _label?: string };
+
 export type AIInsightInput = {
   context: string;
   question?: string;
@@ -46,7 +52,7 @@ Seja direto, sem rodeios, use números reais do contexto. Responda em Markdown l
       throw new Error("Créditos de IA esgotados. Adicione créditos nas configurações.");
     if (!res.ok) throw new Error(`Falha IA (${res.status})`);
 
-    const j: any = await res.json();
+    const j = (await res.json()) as ChatCompletion;
     const texto = j?.choices?.[0]?.message?.content ?? "";
     return { texto };
   });
@@ -95,13 +101,13 @@ Escreva um RELATÓRIO em PORTUGUÊS, em Markdown limpo (use **negrito** e listas
 
 Seja técnico, direto, sem encheção. Não invente dados que não estão no contexto ou nas fotos. Cite números reais quando houver.`;
 
-    const userParts: any[] = [
+    const userParts: ParteMensagem[] = [
       {
         type: "text",
         text: `Contexto do dia (JSON):\n${data.context}\n\n${data.instrucoes ?? "Gere o relatório completo conforme as instruções."}`,
       },
       ...data.fotos.map((url, i) => ({
-        type: "image_url",
+        type: "image_url" as const,
         image_url: { url },
         _label: `Foto ${i + 1}`,
       })),
@@ -127,7 +133,7 @@ Seja técnico, direto, sem encheção. Não invente dados que não estão no con
       const t = await res.text().catch(() => "");
       throw new Error(`Falha IA (${res.status}) ${t.slice(0, 120)}`);
     }
-    const j: any = await res.json();
+    const j = (await res.json()) as ChatCompletion;
     const texto = j?.choices?.[0]?.message?.content ?? "";
     return { texto };
   });
@@ -208,12 +214,12 @@ Escreva em PORTUGUÊS, Markdown limpo (use **negrito** e listas, sem H1), EXATAM
 
 Seja técnico, direto, use TERMOS TÉCNICOS corretos (CA, GPD, viabilidade, refugagem, pododermatite, ascite, etc). Cite números reais quando houver. NUNCA invente patologia sem evidência visual. Se a foto não permitir afirmar algo, diga "Não é possível avaliar com base na foto".`;
 
-    const userParts: any[] = [
+    const userParts: ParteMensagem[] = [
       {
         type: "text",
         text: `Dados do lote (JSON):\n${data.context}\n\nAnalise as ${data.fotos.length} foto(s) abaixo e gere o laudo completo conforme as instruções.`,
       },
-      ...data.fotos.map((url) => ({ type: "image_url", image_url: { url } })),
+      ...data.fotos.map((url) => ({ type: "image_url" as const, image_url: { url } })),
     ];
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -236,7 +242,7 @@ Seja técnico, direto, use TERMOS TÉCNICOS corretos (CA, GPD, viabilidade, refu
       const t = await res.text().catch(() => "");
       throw new Error(`Falha IA (${res.status}) ${t.slice(0, 120)}`);
     }
-    const j: any = await res.json();
+    const j = (await res.json()) as ChatCompletion;
     const texto = j?.choices?.[0]?.message?.content ?? "";
     return { texto };
   });

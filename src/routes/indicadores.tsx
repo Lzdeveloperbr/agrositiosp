@@ -292,7 +292,7 @@ function IndicadoresPage() {
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="mes" fontSize={11} />
                     <YAxis fontSize={11} />
-                    <Tooltip formatter={(v: any) => fmtBRL(Number(v))} />
+                    <Tooltip formatter={(v) => fmtBRL(Number(v))} />
                     <Legend />
                     <Line
                       type="monotone"
@@ -327,7 +327,7 @@ function IndicadoresPage() {
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis type="number" fontSize={11} />
                     <YAxis type="category" dataKey="categoria" width={110} fontSize={11} />
-                    <Tooltip formatter={(v: any) => fmtBRL(Number(v))} />
+                    <Tooltip formatter={(v) => fmtBRL(Number(v))} />
                     <Bar dataKey="valor" fill="var(--destructive)" radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

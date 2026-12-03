@@ -68,7 +68,7 @@ export function useCloudCollection<T extends WithId>(
   const add = useCallback(
     async (row: Partial<T>) => {
       if (!fazendaId) return null;
-      const payload: any = { ...row, fazenda_id: fazendaId };
+      const payload: Record<string, unknown> = { ...row, fazenda_id: fazendaId };
       delete payload.id;
       const { data, error } = await client.from(table).insert(payload).select().single();
       if (error) {
@@ -89,7 +89,7 @@ export function useCloudCollection<T extends WithId>(
 
   const update = useCallback(
     async (id: string, patch: Partial<T>) => {
-      const clean: any = { ...patch };
+      const clean: Record<string, unknown> = { ...patch };
       delete clean.id;
       delete clean.fazenda_id;
       delete clean.created_at;

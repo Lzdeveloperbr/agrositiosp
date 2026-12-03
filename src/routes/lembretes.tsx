@@ -179,7 +179,9 @@ function LembretesPage() {
                       <Label>Categoria</Label>
                       <Select
                         value={edit.categoria}
-                        onValueChange={(v) => setEdit({ ...edit, categoria: v as any })}
+                        onValueChange={(v) =>
+                          setEdit({ ...edit, categoria: v as typeof edit.categoria })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />

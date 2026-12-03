@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 // Fonte única de verdade da navegação do app (sidebar, menu mobile, busca e hub /modulos).
 import {
   LayoutDashboard,
@@ -29,13 +30,13 @@ import {
 export type NavItem = {
   to: string;
   label: string;
-  icon: any;
+  icon: ElementType;
   desc: string;
   short?: string;
   tags?: string[];
 };
 
-export type NavGroup = { label: string; icon: any; items: NavItem[] };
+export type NavGroup = { label: string; icon: ElementType; items: NavItem[] };
 
 export const NAV_GROUPS: NavGroup[] = [
   {

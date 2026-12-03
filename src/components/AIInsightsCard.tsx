@@ -16,8 +16,8 @@ export function AIInsightsCard({ context }: { context: string }) {
     try {
       const r = await fn({ data: { context } });
       setTexto(r.texto);
-    } catch (e: any) {
-      toast.error(e.message ?? "Falha ao gerar análise");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao gerar análise");
     } finally {
       setLoading(false);
     }

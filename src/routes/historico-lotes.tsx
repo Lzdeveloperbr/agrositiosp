@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -303,7 +304,7 @@ function Recorde({
   valor,
   id,
 }: {
-  icon: any;
+  icon: ElementType;
   label: string;
   lote: string;
   valor: string;

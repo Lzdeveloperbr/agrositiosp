@@ -64,7 +64,8 @@ describe("contexto do assistente", () => {
     process.env.SUPABASE_URL = "https://x.supabase.co";
     process.env.SUPABASE_PUBLISHABLE_KEY = "k";
     const { getPoultryContext } = await import("./poultry-context.server");
-    const ctx = (await getPoultryContext("GRANJA")) as Record<string, any>;
+    const ctx = await getPoultryContext("GRANJA");
+    if (!("analises" in ctx) || !ctx.analises) throw new Error("sem análises");
     const a = ctx.analises;
     expect(a.piloto_automatico.indice_0_100).toBeGreaterThan(0);
     expect(
@@ -72,8 +73,8 @@ describe("contexto do assistente", () => {
         /Estresse calórico/.test(x.acao),
       ),
     ).toBe(true);
-    expect(a.fases_racao.fase_atual).toBe("Crescimento");
-    expect(a.diagnostico_conversao_peso.consumo_medido_por_pesagem_do_silo).toBe(false);
-    expect(a.abate.dia_maior_iep).toBeGreaterThanOrEqual(28);
+    expect(a.fases_racao?.fase_atual).toBe("Crescimento");
+    expect(a.diagnostico_conversao_peso?.consumo_medido_por_pesagem_do_silo).toBe(false);
+    expect(a.abate?.dia_maior_iep).toBeGreaterThanOrEqual(28);
   });
 });

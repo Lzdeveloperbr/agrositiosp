@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -122,7 +123,7 @@ function Comparativo() {
             </Button>
             <select
               value={filtro}
-              onChange={(e) => setFiltro(e.target.value as any)}
+              onChange={(e) => setFiltro(e.target.value as typeof filtro)}
               className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
             >
               <option value="todos">Todos os lotes</option>
@@ -305,7 +306,7 @@ function Kpi({
   value,
   tone,
 }: {
-  icon: any;
+  icon: ElementType;
   label: string;
   value: string;
   tone: "primary" | "accent" | "destructive" | "muted";

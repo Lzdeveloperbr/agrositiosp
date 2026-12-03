@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { ItemEstoque } from "@/lib/types";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
@@ -96,7 +97,7 @@ function EstoquePage() {
 
   const [form, setForm] = useState({
     nome: "",
-    categoria: "racao" as any,
+    categoria: "racao" as ItemEstoque["categoria"],
     unidade: "kg",
     quantidade: 0,
     minimo: undefined as number | undefined,
@@ -182,7 +183,9 @@ function EstoquePage() {
                 <Field label="Categoria">
                   <Select
                     value={form.categoria}
-                    onValueChange={(v) => setForm({ ...form, categoria: v })}
+                    onValueChange={(v) =>
+                      setForm({ ...form, categoria: v as typeof form.categoria })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />

@@ -282,7 +282,9 @@ export function salvarQuiz(q: QuizDia) {
     const all = JSON.parse(localStorage.getItem(KEY) || "{}") as Record<string, QuizDia>;
     all[q.data] = q;
     localStorage.setItem(KEY, JSON.stringify(all));
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }
 
 export function listarQuizzes(): QuizDia[] {

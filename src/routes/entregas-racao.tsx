@@ -131,7 +131,7 @@ function EntregasRacaoPage() {
       .order("data", { ascending: false })
       .then(({ data }) => {
         if (cancel) return;
-        setTodas((data as any[]) || []);
+        setTodas(data || []);
         setLoading(false);
       });
     return () => {
@@ -194,7 +194,7 @@ function EntregasRacaoPage() {
       toast.error("Erro: " + error.message);
       return;
     }
-    setEntregas((prev) => [data as any, ...prev]);
+    setEntregas((prev) => [data, ...prev]);
     toast.success("Entrega registrada");
   }
   async function delEntrega(id: string) {
@@ -307,7 +307,7 @@ function EntregasRacaoPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis dataKey="data" fontSize={11} />
                 <YAxis fontSize={11} />
-                <Tooltip formatter={(v: any) => fmtKg(Number(v))} />
+                <Tooltip formatter={(v) => fmtKg(Number(v))} />
                 <Bar
                   dataKey="kg"
                   name="Entregue (kg)"
@@ -428,8 +428,8 @@ function EntregaForm({ onSave }: { onSave: (e: Omit<Entrega, "id">) => Promise<v
       const url = await uploadFotoBlob(blob, fazendaId, codigo);
       setF((prev) => ({ ...prev, [field]: url }));
       toast.success(field === "documento_url" ? "Nota enviada" : "Foto do caminhão enviada");
-    } catch (err: any) {
-      toast.error("Erro no upload: " + err.message);
+    } catch (err) {
+      toast.error("Erro no upload: " + (err instanceof Error ? err.message : String(err)));
     } finally {
       setUp(false);
     }

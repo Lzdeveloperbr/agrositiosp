@@ -1,3 +1,4 @@
+import type { DailyEntry } from "@/lib/types";
 // Variáveis vivas do sistema (@leite.*, @engorda.*, @granja.*, @financeiro.*, @mercado.*)
 // usadas pelas Planilhas Inteligentes e pelo painel unificado da propriedade.
 import { useEffect, useState, useCallback } from "react";
@@ -42,7 +43,7 @@ export const RESUMO_VAZIO: ResumoPropriedade = {
 
 const hoje = () => hojeISO();
 const inicioMes = () => `${new Date().toISOString().slice(0, 7)}-01`;
-const num = (v: any) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 export function resumoParaVars(r: ResumoPropriedade): Record<string, number> {
   return {
@@ -111,12 +112,12 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     const r: ResumoPropriedade = JSON.parse(JSON.stringify(RESUMO_VAZIO));
 
     // Leite
-    const linhasProd = (prod.data as any[]) ?? [];
+    const linhasProd = prod.data ?? [];
     r.leite.litrosMes = linhasProd.reduce((s, l) => s + num(l.total), 0);
     r.leite.litrosHoje = linhasProd
       .filter((l) => l.data === hoje())
       .reduce((s, l) => s + num(l.total), 0);
-    const rebanho = ((vacas.data as any[]) ?? []).filter((a) => a.status === "ativo");
+    const rebanho = (vacas.data ?? []).filter((a) => a.status === "ativo");
     r.leite.rebanho = rebanho.length;
     r.leite.vacasLactacao = rebanho.filter((a) =>
       String(a.categoria).toLowerCase().includes("lacta"),
@@ -124,11 +125,11 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     r.leite.mediaVaca = r.leite.vacasLactacao ? r.leite.litrosHoje / r.leite.vacasLactacao : 0;
 
     // Engorda
-    const lotesE = ((lotesEng.data as any[]) ?? []).filter((l) => !l.encerrado);
+    const lotesE = (lotesEng.data ?? []).filter((l) => !l.encerrado);
     r.engorda.lotes = lotesE.length;
-    const animais = ((animEng.data as any[]) ?? []).filter((a) => a.status === "ativo");
+    const animais = (animEng.data ?? []).filter((a) => a.status === "ativo");
     r.engorda.cabecas = animais.length || lotesE.reduce((s, l) => s + num(l.quantidade), 0);
-    const pesagens = (pesEng.data as any[]) ?? [];
+    const pesagens = pesEng.data ?? [];
     r.engorda.pesoMedio = pesagens.length ? num(pesagens[0].peso_medio_kg) : 0;
     const entradas = animais.map((a) => num(a.peso_entrada_kg)).filter(Boolean);
     r.engorda.pesoEntrada = entradas.length
@@ -144,9 +145,9 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     r.engorda.arrobasTotais = ((r.engorda.pesoMedio * 0.52) / 15) * r.engorda.cabecas;
 
     // Granja (lote ativo)
-    const lote = ((lotes.data as any[]) ?? [])[0];
+    const lote = (lotes.data ?? [])[0];
     if (lote) {
-      const entries: any[] = lote.entries ?? [];
+      const entries = (Array.isArray(lote.entries) ? lote.entries : []) as unknown as DailyEntry[];
       const mortos = entries.reduce((s, e) => s + num(e.mortalidade) + num(e.eliminados), 0);
       r.granja.lote = lote.numero;
       r.granja.alojadas = num(lote.quantidade_inicial);
@@ -160,14 +161,14 @@ export function useResumoPropriedade(intervaloMs = 60_000) {
     }
 
     // Financeiro
-    for (const l of (fin.data as any[]) ?? []) {
+    for (const l of fin.data ?? []) {
       if (l.tipo === "receita") r.financeiro.receitasMes += num(l.valor);
       else r.financeiro.despesasMes += num(l.valor);
     }
     r.financeiro.saldoMes = r.financeiro.receitasMes - r.financeiro.despesasMes;
 
     // Mercado
-    for (const c of (cot.data as any[]) ?? []) {
+    for (const c of cot.data ?? []) {
       const p = String(c.produto).toLowerCase();
       if (!r.mercado.arroba && (p.includes("boi") || p.includes("arroba")))
         r.mercado.arroba = num(c.valor);

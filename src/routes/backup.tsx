@@ -42,7 +42,7 @@ function BackupPage() {
       "estoque",
       "financeiro",
     ];
-    const dump: Record<string, any> = {
+    const dump: Record<string, unknown> = {
       _exportadoEm: new Date().toISOString(),
       fazenda: { id: fazendaId, nome: fazendaNome, codigo },
     };

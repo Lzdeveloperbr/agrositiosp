@@ -14,7 +14,9 @@ function getSent(): Record<string, number> {
 function setSent(map: Record<string, number>) {
   try {
     localStorage.setItem(KEY, JSON.stringify(map));
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }
 
 export function notifSupportada(): boolean {

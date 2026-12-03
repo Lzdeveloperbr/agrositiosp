@@ -30,12 +30,12 @@ export function ChatNotifier() {
         .limit(10);
       if (cancel || error || !data?.length) return;
 
-      const novas = (data as any[])
+      const novas = data
         .filter((m) => !ultimo || m.created_at > ultimo)
         .filter((m) => (m.autor || "").trim() !== (operadorRef.current || "").trim())
         .reverse();
 
-      ultimo = (data as any[])[0].created_at;
+      ultimo = data[0].created_at;
       localStorage.setItem(SEEN_KEY, ultimo);
 
       const noChat = pathRef.current === "/chat" && !document.hidden;

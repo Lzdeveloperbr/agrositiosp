@@ -1,3 +1,4 @@
+import type { ElementType, ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -205,7 +206,17 @@ function HistoricoPdfs() {
   );
 }
 
-function Big({ icon: Icon, title, desc, action }: any) {
+function Big({
+  icon: Icon,
+  title,
+  desc,
+  action,
+}: {
+  icon: ElementType;
+  title: ReactNode;
+  desc: ReactNode;
+  action: () => void;
+}) {
   return (
     <Card
       className="p-6 relative overflow-hidden group cursor-pointer hover:border-primary/40 transition-all"

@@ -1,3 +1,4 @@
+import type { ElementType, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { fetchWeather, wmoEmoji, wmoLabel, geocode, type WeatherSnapshot } from "@/lib/weather";
@@ -278,7 +279,15 @@ export function WeatherWidget({ compact }: { compact?: boolean }) {
   );
 }
 
-function Metric({ icon: Icon, value, label }: any) {
+function Metric({
+  icon: Icon,
+  value,
+  label,
+}: {
+  icon: ElementType;
+  value: ReactNode;
+  label: string;
+}) {
   return (
     <div className="rounded-lg bg-muted/40 p-2 text-center">
       <Icon className="h-3.5 w-3.5 mx-auto text-primary mb-0.5" />

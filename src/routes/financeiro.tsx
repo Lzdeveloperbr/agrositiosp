@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { Lancamento } from "@/lib/types";
 import { useState, useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
@@ -61,7 +62,7 @@ function FinanceiroPage() {
     categoria: "",
     descricao: "",
     valor: 0,
-    modulo: "geral" as any,
+    modulo: "geral" as NonNullable<Lancamento["modulo"]>,
     vencimento: "",
     status: "pago" as "pago" | "pendente" | "atrasado",
   });
@@ -130,7 +131,7 @@ function FinanceiroPage() {
                 <Field label="Tipo">
                   <Select
                     value={form.tipo}
-                    onValueChange={(v) => setForm({ ...form, tipo: v as any })}
+                    onValueChange={(v) => setForm({ ...form, tipo: v as typeof form.tipo })}
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -166,7 +167,7 @@ function FinanceiroPage() {
                 <Field label="Módulo">
                   <Select
                     value={form.modulo}
-                    onValueChange={(v) => setForm({ ...form, modulo: v })}
+                    onValueChange={(v) => setForm({ ...form, modulo: v as typeof form.modulo })}
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -188,7 +189,7 @@ function FinanceiroPage() {
                 <Field label="Status">
                   <Select
                     value={form.status}
-                    onValueChange={(v) => setForm({ ...form, status: v as any })}
+                    onValueChange={(v) => setForm({ ...form, status: v as typeof form.status })}
                   >
                     <SelectTrigger>
                       <SelectValue />

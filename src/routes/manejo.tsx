@@ -975,13 +975,13 @@ function ManejoPage() {
       ]);
       if (cancelado) return;
       setEntregas(
-        ((ent.data as any[]) || []).map((item) => ({
+        (ent.data || []).map((item) => ({
           id: item.id,
           data: item.data,
           kg: Number(item.quantidade_kg) || 0,
         })),
       );
-      const c = (conf.data as any[])?.[0];
+      const c = conf.data?.[0];
       setCfgSilo(
         c
           ? {
@@ -2439,7 +2439,9 @@ function VazioSanitario() {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) setChecks(JSON.parse(raw));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
   }, []);
 
   const toggle = (key: string) => {

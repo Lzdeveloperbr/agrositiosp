@@ -195,15 +195,13 @@ function SiloPage() {
         client.from("silo_config").select("*").order("updated_at", { ascending: false }),
       ]);
       if (cancel) return;
-      const rows = (ent.data as any[]) || [];
+      const rows = ent.data || [];
       const doLote = loteAtivo ? rows.filter((r) => r.lote_id === loteAtivo.id) : [];
       setEntregas(
         doLote.map((r) => ({ id: r.id, data: r.data, kg: Number(r.quantidade_kg) || 0 })),
       );
-      setPesagens(
-        ((pes.data as any[]) || []).filter((p) => loteAtivo && p.lote_id === loteAtivo.id),
-      );
-      const configs = (conf.data as any[]) || [];
+      setPesagens((pes.data || []).filter((p) => loteAtivo && p.lote_id === loteAtivo.id));
+      const configs = conf.data || [];
       const c = loteAtivo ? configs.find((item) => item.lote_id === loteAtivo.id) : undefined;
       if (c) {
         setCfgId(c.id);
@@ -351,7 +349,7 @@ function SiloPage() {
     } else {
       const { data, error } = await client.from("silo_config").insert(row).select().single();
       if (error) return toast.error(error.message);
-      setCfgId((data as any).id);
+      setCfgId(data.id);
     }
     toast.success("Parâmetros do silo salvos");
   }
@@ -374,9 +372,7 @@ function SiloPage() {
       .select()
       .single();
     if (error) return toast.error(error.message);
-    setPesagens((prev) =>
-      [...prev, data as any].sort((a, b) => a.medido_em.localeCompare(b.medido_em)),
-    );
+    setPesagens((prev) => [...prev, data].sort((a, b) => a.medido_em.localeCompare(b.medido_em)));
     toast.success("Pesagem registrada — modelo recalibrado");
   }
 
@@ -629,7 +625,7 @@ function SiloPage() {
                           interval={Math.ceil(calc.projecao.length / 8)}
                         />
                         <YAxis fontSize={10} />
-                        <Tooltip formatter={(v: any) => kg(Number(v))} />
+                        <Tooltip formatter={(v) => kg(Number(v))} />
                         <ReferenceLine
                           y={cfg.estoqueMinimoKg}
                           stroke="var(--destructive)"
@@ -745,7 +741,7 @@ function SiloPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="label" fontSize={10} />
                         <YAxis fontSize={10} />
-                        <Tooltip formatter={(v: any) => kg(Number(v))} />
+                        <Tooltip formatter={(v) => kg(Number(v))} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Line
                           type="monotone"
@@ -833,7 +829,7 @@ function SiloPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="idade" fontSize={10} />
                         <YAxis fontSize={10} />
-                        <Tooltip formatter={(v: any) => `${num(Number(v), 0)} g`} />
+                        <Tooltip formatter={(v) => `${num(Number(v), 0)} g`} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Line
                           type="monotone"
@@ -881,7 +877,7 @@ function SiloPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="k" fontSize={11} />
                         <YAxis fontSize={11} />
-                        <Tooltip formatter={(v: any) => `${num(Number(v), 0)} g/dia`} />
+                        <Tooltip formatter={(v) => `${num(Number(v), 0)} g/dia`} />
                         <Bar dataKey="v" fill="var(--primary)" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>

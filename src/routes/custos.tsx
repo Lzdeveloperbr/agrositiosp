@@ -1,3 +1,4 @@
+import type { ElementType, ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -347,7 +348,19 @@ function CustosPage() {
   );
 }
 
-function Kpi({ label, value, hint, icon: Icon, tone }: any) {
+function Kpi({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  icon: ElementType;
+  tone?: string;
+}) {
   const toneCls =
     tone === "destructive"
       ? "text-destructive"
@@ -367,7 +380,19 @@ function Kpi({ label, value, hint, icon: Icon, tone }: any) {
     </Card>
   );
 }
-function Box({ label, value, sub, icon: Icon, positive }: any) {
+function Box({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  positive,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  icon: ElementType;
+  positive?: boolean;
+}) {
   return (
     <div className="p-3 rounded-lg border border-border/60 bg-background/40">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">

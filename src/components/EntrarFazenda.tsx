@@ -35,7 +35,7 @@ export function EntrarFazenda() {
       return;
     }
     toast.success(
-      modo === "entrar" ? `Bem-vindo a ${(r as any).nome ?? "granja"}` : "Granja criada",
+      modo === "entrar" ? `Bem-vindo a ${("nome" in r && r.nome) || "granja"}` : "Granja criada",
     );
   };
 

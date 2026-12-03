@@ -83,7 +83,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   u.searchParams.set("forecast_days", "7");
   const res = await fetch(u.toString());
   if (!res.ok) throw new Error("Falha ao buscar clima");
-  const j: any = await res.json();
+  const j = (await res.json()) as OpenMeteoForecast;
 
   const c = j.current;
   const d = j.daily;
@@ -138,14 +138,42 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   };
 }
 
+// Formato mínimo da resposta do Open-Meteo usado aqui.
+type OpenMeteoForecast = {
+  current: Record<string, number>;
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_sum: (number | null)[];
+    precipitation_probability_max: (number | null)[];
+    weather_code: number[];
+    sunrise: string[];
+    sunset: string[];
+  };
+  hourly: {
+    time: string[];
+    precipitation: (number | null)[];
+    precipitation_probability: (number | null)[];
+  };
+};
+
 export async function geocode(
   q: string,
 ): Promise<Array<{ name: string; lat: number; lon: number; admin?: string; country?: string }>> {
   const u = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=pt&format=json`;
   const res = await fetch(u);
   if (!res.ok) return [];
-  const j: any = await res.json();
-  return (j.results ?? []).map((r: any) => ({
+  const j = (await res.json()) as {
+    results?: {
+      name: string;
+      latitude: number;
+      longitude: number;
+      admin1?: string;
+      country?: string;
+    }[];
+  };
+  return (j.results ?? []).map((r) => ({
     name: r.name,
     lat: r.latitude,
     lon: r.longitude,

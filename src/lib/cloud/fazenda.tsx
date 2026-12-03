@@ -24,8 +24,11 @@ const Ctx = createContext<FazendaCtx | null>(null);
 
 function persist(k: string, v: string | null) {
   try {
-    v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
-  } catch {}
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }
 
 export function FazendaProvider({ children }: { children: ReactNode }) {
@@ -50,7 +53,9 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
       }
       setOperadorState(op);
       if (co) setCoordsState(JSON.parse(co));
-    } catch {}
+    } catch {
+      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+    }
     setPronto(true);
   }, []);
 
@@ -106,7 +111,7 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
     const code = cod.trim().toUpperCase();
     const { data, error } = await publicClient.rpc("entrar_fazenda", { p_codigo: code });
     if (error) return { ok: false, erro: error.message };
-    const row = (data as any[])?.[0];
+    const row = data?.[0];
     if (!row) return { ok: false, erro: "Código não encontrado" };
     applyAccess(code, row);
     return { ok: true, nome: row.nome };
@@ -119,7 +124,7 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
       p_codigo: code,
     });
     if (error) return { ok: false, erro: error.message };
-    const row = (data as any[])?.[0];
+    const row = data?.[0];
     if (!row) return { ok: false, erro: "Não foi possível criar" };
     applyAccess(code, row);
     return { ok: true };

@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
@@ -7,7 +8,7 @@ import { AlertTriangle, ShieldCheck, Info, TriangleAlert, ArrowRight } from "luc
 import { gerarAlertas, type Alerta, type Severidade } from "@/lib/alertas";
 import { useLotes, useEstoque, useFinanceiro, useTarefas } from "@/lib/state";
 
-const ESTILO: Record<Severidade, { cls: string; icon: any; label: string }> = {
+const ESTILO: Record<Severidade, { cls: string; icon: ElementType; label: string }> = {
   critico: {
     cls: "border-destructive/40 bg-destructive/10 text-destructive",
     icon: AlertTriangle,

@@ -134,13 +134,14 @@ describe("envio para a nuvem", () => {
 
   it("treats a thrown network error as temporary and keeps the queue", async () => {
     const store: Record<string, string> = {};
-    (globalThis as any).localStorage = {
+    const g = globalThis as unknown as Record<string, unknown>;
+    g.localStorage = {
       getItem: (k: string) => store[k] ?? null,
       setItem: (k: string, v: string) => (store[k] = v),
       removeItem: (k: string) => delete store[k],
     };
-    (globalThis as any).window = { dispatchEvent: () => true };
-    (globalThis as any).CustomEvent = class {
+    g.window = { dispatchEvent: () => true };
+    g.CustomEvent = class {
       constructor(
         public type: string,
         public init?: unknown,
