@@ -28,20 +28,21 @@ export type Database = {
           observacoes: string | null
           origem: string | null
           pasto_id: string | null
-          pesagens: Json
+          pesagens: NonNullable<Json>
           peso_entrada_kg: number | null
           peso_venda_kg: number | null
           preco_compra: number | null
           preco_venda: number | null
           raca: string | null
-          reproducao: Json
+          reproducao: NonNullable<Json>
           saida_data: string | null
           saida_motivo: string | null
-          sanidade: Json
+          sanidade: NonNullable<Json>
           sexo: string
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           brinco: string
@@ -55,16 +56,16 @@ export type Database = {
           observacoes?: string | null
           origem?: string | null
           pasto_id?: string | null
-          pesagens?: Json
+          pesagens?: NonNullable<Json>
           peso_entrada_kg?: number | null
           peso_venda_kg?: number | null
           preco_compra?: number | null
           preco_venda?: number | null
           raca?: string | null
-          reproducao?: Json
+          reproducao?: NonNullable<Json>
           saida_data?: string | null
           saida_motivo?: string | null
-          sanidade?: Json
+          sanidade?: NonNullable<Json>
           sexo: string
           status?: string
           updated_at?: string
@@ -82,16 +83,16 @@ export type Database = {
           observacoes?: string | null
           origem?: string | null
           pasto_id?: string | null
-          pesagens?: Json
+          pesagens?: NonNullable<Json>
           peso_entrada_kg?: number | null
           peso_venda_kg?: number | null
           preco_compra?: number | null
           preco_venda?: number | null
           raca?: string | null
-          reproducao?: Json
+          reproducao?: NonNullable<Json>
           saida_data?: string | null
           saida_motivo?: string | null
-          sanidade?: Json
+          sanidade?: NonNullable<Json>
           sexo?: string
           status?: string
           updated_at?: string
@@ -124,6 +125,7 @@ export type Database = {
           mm: number
           observacoes: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           created_at?: string
@@ -164,13 +166,14 @@ export type Database = {
           fazenda_id: string
           fornecedor: string | null
           id: string
-          itens: Json
+          itens: NonNullable<Json>
           observacoes: string | null
           solicitante: string | null
           status: string
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           created_at?: string
@@ -180,7 +183,7 @@ export type Database = {
           fazenda_id: string
           fornecedor?: string | null
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           solicitante?: string | null
           status?: string
@@ -196,7 +199,7 @@ export type Database = {
           fazenda_id?: string
           fornecedor?: string | null
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           solicitante?: string | null
           status?: string
@@ -228,6 +231,7 @@ export type Database = {
           valor: number
           variacao_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data?: string
@@ -274,12 +278,13 @@ export type Database = {
           created_at: string
           data: string
           fazenda_id: string
-          fotos: Json
+          fotos: NonNullable<Json>
           gps: Json | null
           id: string
           texto: string | null
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria?: string
@@ -287,7 +292,7 @@ export type Database = {
           created_at?: string
           data: string
           fazenda_id: string
-          fotos?: Json
+          fotos?: NonNullable<Json>
           gps?: Json | null
           id?: string
           texto?: string | null
@@ -300,7 +305,7 @@ export type Database = {
           created_at?: string
           data?: string
           fazenda_id?: string
-          fotos?: Json
+          fotos?: NonNullable<Json>
           gps?: Json | null
           id?: string
           texto?: string | null
@@ -331,6 +336,7 @@ export type Database = {
           url: string
           viagem: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           created_at?: string
@@ -379,6 +385,7 @@ export type Database = {
           updated_at: string
           valor_compra: number | null
         }
+        ComputedFields: never
         Insert: {
           brinco: string
           categoria?: string | null
@@ -454,6 +461,7 @@ export type Database = {
           updated_at: string
           valor_compra: number | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria?: string | null
@@ -525,6 +533,7 @@ export type Database = {
           quantidade: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           autor?: string | null
@@ -597,6 +606,7 @@ export type Database = {
           updated_at: string
           viagem: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           created_at?: string
@@ -645,13 +655,14 @@ export type Database = {
           id: string
           lote_id: string | null
           minimo: number | null
-          movimentacoes: Json
+          movimentacoes: NonNullable<Json>
           nome: string
           observacoes: string | null
           quantidade: number
           unidade: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           created_at?: string
@@ -659,7 +670,7 @@ export type Database = {
           id?: string
           lote_id?: string | null
           minimo?: number | null
-          movimentacoes?: Json
+          movimentacoes?: NonNullable<Json>
           nome: string
           observacoes?: string | null
           quantidade?: number
@@ -673,7 +684,7 @@ export type Database = {
           id?: string
           lote_id?: string | null
           minimo?: number | null
-          movimentacoes?: Json
+          movimentacoes?: NonNullable<Json>
           nome?: string
           observacoes?: string | null
           quantidade?: number
@@ -700,6 +711,7 @@ export type Database = {
           longitude: number | null
           nome: string
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           codigo_acesso: string
@@ -736,6 +748,7 @@ export type Database = {
           valor: number
           vencimento: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria: string
@@ -799,6 +812,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria?: string
@@ -873,6 +887,7 @@ export type Database = {
           updated_at: string
           valor_hora: number | null
         }
+        ComputedFields: never
         Insert: {
           admissao?: string | null
           ativo?: boolean
@@ -942,6 +957,7 @@ export type Database = {
           updated_at: string
           versao: string | null
         }
+        ComputedFields: never
         Insert: {
           caminho?: string | null
           confianca?: number | null
@@ -1004,6 +1020,7 @@ export type Database = {
           ultima_verificacao: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -1051,6 +1068,7 @@ export type Database = {
           qtd_galpoes: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           cidade?: string | null
@@ -1089,12 +1107,13 @@ export type Database = {
           chave: string | null
           confianca: number | null
           created_at: string
-          dados: Json
+          dados: NonNullable<Json>
           fazenda_id: string
           id: string
           registro_id: string | null
           tabela: string
         }
+        ComputedFields: never
         Insert: {
           acao?: string
           arquivo_id?: string | null
@@ -1102,7 +1121,7 @@ export type Database = {
           chave?: string | null
           confianca?: number | null
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           fazenda_id: string
           id?: string
           registro_id?: string | null
@@ -1115,7 +1134,7 @@ export type Database = {
           chave?: string | null
           confianca?: number | null
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           fazenda_id?: string
           id?: string
           registro_id?: string | null
@@ -1161,6 +1180,7 @@ export type Database = {
           updated_at: string
           valor_aquisicao: number | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           brinco: string
@@ -1236,6 +1256,7 @@ export type Database = {
           touro_semen: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           autor?: string | null
@@ -1308,6 +1329,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -1369,6 +1391,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           autor?: string | null
@@ -1436,6 +1459,7 @@ export type Database = {
           uniformidade_pct: number | null
           ventilacao: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           autor?: string | null
@@ -1493,12 +1517,12 @@ export type Database = {
       }
       lotes: {
         Row: {
-          aplicacoes: Json
+          aplicacoes: NonNullable<Json>
           autor: string | null
           created_at: string
           data_entrada: string
           encerrado: boolean
-          entries: Json
+          entries: NonNullable<Json>
           fazenda_id: string
           galpao: string | null
           id: string
@@ -1512,13 +1536,14 @@ export type Database = {
           sexo: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          aplicacoes?: Json
+          aplicacoes?: NonNullable<Json>
           autor?: string | null
           created_at?: string
           data_entrada: string
           encerrado?: boolean
-          entries?: Json
+          entries?: NonNullable<Json>
           fazenda_id: string
           galpao?: string | null
           id?: string
@@ -1533,12 +1558,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          aplicacoes?: Json
+          aplicacoes?: NonNullable<Json>
           autor?: string | null
           created_at?: string
           data_entrada?: string
           encerrado?: boolean
-          entries?: Json
+          entries?: NonNullable<Json>
           fazenda_id?: string
           galpao?: string | null
           id?: string
@@ -1564,14 +1589,14 @@ export type Database = {
       }
       maquinas: {
         Row: {
-          abastecimentos: Json
+          abastecimentos: NonNullable<Json>
           ano: number | null
           autor: string | null
           created_at: string
           fazenda_id: string
           horimetro: number | null
           id: string
-          manutencoes: Json
+          manutencoes: NonNullable<Json>
           marca: string | null
           modelo: string | null
           nome: string
@@ -1580,15 +1605,16 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          abastecimentos?: Json
+          abastecimentos?: NonNullable<Json>
           ano?: number | null
           autor?: string | null
           created_at?: string
           fazenda_id: string
           horimetro?: number | null
           id?: string
-          manutencoes?: Json
+          manutencoes?: NonNullable<Json>
           marca?: string | null
           modelo?: string | null
           nome: string
@@ -1598,14 +1624,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          abastecimentos?: Json
+          abastecimentos?: NonNullable<Json>
           ano?: number | null
           autor?: string | null
           created_at?: string
           fazenda_id?: string
           horimetro?: number | null
           id?: string
-          manutencoes?: Json
+          manutencoes?: NonNullable<Json>
           marca?: string | null
           modelo?: string | null
           nome?: string
@@ -1631,16 +1657,17 @@ export type Database = {
           created_at: string
           fazenda_id: string
           id: string
-          leituras: Json
+          leituras: NonNullable<Json>
           nome: string
         }
+        ComputedFields: never
         Insert: {
           codigo_instalacao?: string | null
           codigo_relogio?: string | null
           created_at?: string
           fazenda_id: string
           id?: string
-          leituras?: Json
+          leituras?: NonNullable<Json>
           nome: string
         }
         Update: {
@@ -1649,7 +1676,7 @@ export type Database = {
           created_at?: string
           fazenda_id?: string
           id?: string
-          leituras?: Json
+          leituras?: NonNullable<Json>
           nome?: string
         }
         Relationships: [
@@ -1670,6 +1697,7 @@ export type Database = {
           id: string
           texto: string
         }
+        ComputedFields: never
         Insert: {
           autor: string
           created_at?: string
@@ -1703,7 +1731,7 @@ export type Database = {
           data: string
           dose: string | null
           fazenda_id: string
-          fotos: Json
+          fotos: NonNullable<Json>
           gps: Json | null
           id: string
           local: string | null
@@ -1712,6 +1740,7 @@ export type Database = {
           produto: string | null
           severidade: string
         }
+        ComputedFields: never
         Insert: {
           acao?: string | null
           alvo: string
@@ -1720,7 +1749,7 @@ export type Database = {
           data: string
           dose?: string | null
           fazenda_id: string
-          fotos?: Json
+          fotos?: NonNullable<Json>
           gps?: Json | null
           id?: string
           local?: string | null
@@ -1737,7 +1766,7 @@ export type Database = {
           data?: string
           dose?: string | null
           fazenda_id?: string
-          fotos?: Json
+          fotos?: NonNullable<Json>
           gps?: Json | null
           id?: string
           local?: string | null
@@ -1777,6 +1806,7 @@ export type Database = {
           updated_at: string
           versao: string | null
         }
+        ComputedFields: never
         Insert: {
           caminho?: string | null
           confianca?: number | null
@@ -1840,6 +1870,7 @@ export type Database = {
           ultima_verificacao: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -1889,6 +1920,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ano: number
           atividade?: string
@@ -1937,6 +1969,7 @@ export type Database = {
           nome: string
           observacoes: string | null
         }
+        ComputedFields: never
         Insert: {
           area_ha?: number | null
           capacidade?: number | null
@@ -1969,9 +2002,9 @@ export type Database = {
         Row: {
           atividade: string | null
           autor: string | null
-          celulas: Json
-          colunas: Json
-          config: Json
+          celulas: NonNullable<Json>
+          colunas: NonNullable<Json>
+          config: NonNullable<Json>
           created_at: string
           fazenda_id: string
           id: string
@@ -1979,14 +2012,15 @@ export type Database = {
           modelo: string
           nome: string
           updated_at: string
-          vinculo: Json
+          vinculo: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           atividade?: string | null
           autor?: string | null
-          celulas?: Json
-          colunas?: Json
-          config?: Json
+          celulas?: NonNullable<Json>
+          colunas?: NonNullable<Json>
+          config?: NonNullable<Json>
           created_at?: string
           fazenda_id: string
           id?: string
@@ -1994,14 +2028,14 @@ export type Database = {
           modelo?: string
           nome: string
           updated_at?: string
-          vinculo?: Json
+          vinculo?: NonNullable<Json>
         }
         Update: {
           atividade?: string | null
           autor?: string | null
-          celulas?: Json
-          colunas?: Json
-          config?: Json
+          celulas?: NonNullable<Json>
+          colunas?: NonNullable<Json>
+          config?: NonNullable<Json>
           created_at?: string
           fazenda_id?: string
           id?: string
@@ -2009,7 +2043,7 @@ export type Database = {
           modelo?: string
           nome?: string
           updated_at?: string
-          vinculo?: Json
+          vinculo?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -2039,11 +2073,12 @@ export type Database = {
           quantidade_sementes: number | null
           status: string
           tipo_solo: string | null
-          tratos: Json
+          tratos: NonNullable<Json>
           unidade_sementes: string | null
           updated_at: string
           variedade: string | null
         }
+        ComputedFields: never
         Insert: {
           area_ha?: number
           autor?: string | null
@@ -2061,7 +2096,7 @@ export type Database = {
           quantidade_sementes?: number | null
           status?: string
           tipo_solo?: string | null
-          tratos?: Json
+          tratos?: NonNullable<Json>
           unidade_sementes?: string | null
           updated_at?: string
           variedade?: string | null
@@ -2083,7 +2118,7 @@ export type Database = {
           quantidade_sementes?: number | null
           status?: string
           tipo_solo?: string | null
-          tratos?: Json
+          tratos?: NonNullable<Json>
           unidade_sementes?: string | null
           updated_at?: string
           variedade?: string | null
@@ -2108,6 +2143,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atividade?: string | null
           autor?: string | null
@@ -2180,6 +2216,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria?: string
@@ -2256,6 +2293,7 @@ export type Database = {
           updated_at: string
           via: string | null
         }
+        ComputedFields: never
         Insert: {
           alvo: string
           autor?: string | null
@@ -2332,6 +2370,7 @@ export type Database = {
           perda_pct: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacidade_kg?: number
           capacidade_operacional_kg?: number | null
@@ -2386,6 +2425,7 @@ export type Database = {
           metodo: string
           observacoes: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           created_at?: string
@@ -2435,6 +2475,7 @@ export type Database = {
           titulo: string
           vencimento: string | null
         }
+        ComputedFields: never
         Insert: {
           autor?: string | null
           categoria?: string
@@ -2499,7 +2540,7 @@ export type Database = {
           nome: string
         }[]
       }
-      current_fazenda_id: { Args: never; Returns: string }
+      current_fazenda_id: { Args: Record<PropertyKey, never>; Returns: string }
       entrar_fazenda: {
         Args: { p_codigo: string }
         Returns: {
