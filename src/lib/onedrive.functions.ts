@@ -415,7 +415,7 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
               registro_id: c.id,
               acao: "inserido",
               confianca: r.confianca ?? null,
-              dados: c.dados as Json,
+              dados: c.dados as NonNullable<Json>,
             })),
           );
         }

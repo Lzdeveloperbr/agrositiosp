@@ -488,7 +488,7 @@ export const Route = createFileRoute("/api/public/whatsapp")({
             const { data, error } = await client
               .from("lotes")
               .update({
-                entries: nextEntries as unknown as Json,
+                entries: nextEntries as unknown as NonNullable<Json>,
                 autor: body.autor,
                 updated_at: new Date().toISOString(),
               })
