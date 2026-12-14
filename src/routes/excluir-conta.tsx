@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { PaginaPublica } from "@/components/PaginaPublica";
 import { EMAIL_CONTATO, NOME_APP } from "@/lib/legal";
 import { linkGerenciarAssinatura } from "@/lib/play-billing";
+import { ExcluirGranjaCard } from "@/components/ExcluirGranjaCard";
+import { useFazenda } from "@/lib/cloud/fazenda";
 
 export const Route = createFileRoute("/excluir-conta")({
   head: () => ({
@@ -28,6 +30,7 @@ const CORPO = [
 ].join("\n");
 
 function ExcluirConta() {
+  const { fazendaId } = useFazenda();
   const mailto = `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(ASSUNTO)}&body=${encodeURIComponent(CORPO)}`;
   return (
     <PaginaPublica titulo="Excluir conta e dados">
@@ -36,7 +39,17 @@ function ExcluirConta() {
         Você pode pedir a exclusão da granja e de todos os dados dela a qualquer momento.
       </p>
 
-      <h2 className="pt-4 text-xl font-bold">Como pedir</h2>
+      {fazendaId ? (
+        <ExcluirGranjaCard />
+      ) : (
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
+          Para excluir na hora, entre na granja pelo app e abra o menu{" "}
+          <strong>Privacidade e dados</strong> → <strong>Excluir conta e dados</strong>. Se não
+          conseguir entrar, peça por e-mail como explicado abaixo.
+        </p>
+      )}
+
+      <h2 className="pt-4 text-xl font-bold">Ou peça por e-mail</h2>
       <ol className="list-decimal space-y-1 pl-6">
         <li>
           Envie um e-mail para <strong>{EMAIL_CONTATO}</strong> com o assunto "{ASSUNTO}".
@@ -56,8 +69,9 @@ function ExcluirConta() {
       <p>
         Todos os dados da granja: lotes, lançamentos diários, pesagens, medições, silo e entregas de
         ração, estoque, tarefas, diário e fotos, chat da equipe, finanças e o registro da
-        assinatura. A exclusão é feita em até <strong>15 dias</strong> e não pode ser desfeita.
-        Antes, se quiser, exporte seus dados em <strong>Backup</strong> dentro do app.
+        assinatura. Pelo app, a exclusão é feita na hora; por e-mail, em até{" "}
+        <strong>15 dias</strong>. Não pode ser desfeita. Antes, se quiser, exporte seus dados em{" "}
+        <strong>Backup</strong> dentro do app.
       </p>
 
       <h2 className="pt-4 text-xl font-bold">O que pode ser mantido</h2>

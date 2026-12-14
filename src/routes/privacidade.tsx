@@ -141,7 +141,7 @@ function Privacidade() {
         <a className="text-primary underline" href={`mailto:${EMAIL_CONTATO}`}>
           {EMAIL_CONTATO}
         </a>
-        . Para apagar a granja, veja{" "}
+        . Para apagar a granja na hora, use{" "}
         <Link to="/excluir-conta" className="text-primary underline">
           Excluir conta e dados
         </Link>

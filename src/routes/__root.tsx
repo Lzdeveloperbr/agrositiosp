@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Outlet,
   Link,
@@ -10,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
 import { VitrinePlanos } from "@/components/VitrinePlanos";
+import { AvisoAssinatura } from "@/components/AvisoAssinatura";
 import { AssinaturaProvider, useAssinatura } from "@/lib/cloud/assinatura";
 
 import appCss from "../styles.css?url";
@@ -129,8 +131,47 @@ function Gate() {
 /** O app só abre com assinatura ativa; sem ela, mostra a vitrine de planos. */
 function PortaoAssinatura() {
   const { carregando, plano } = useAssinatura();
+  const { client, fazendaId } = useFazenda();
+  // Granja que já usava o app (tem lotes) e ainda não viu o aviso da mudança para assinatura.
+  const [aviso, setAviso] = useState<"verificando" | "mostrar" | "nao">("verificando");
+  useEffect(() => {
+    if (carregando || plano || !fazendaId) return;
+    const chave = `aviso-assinatura:${fazendaId}`;
+    try {
+      if (localStorage.getItem(chave)) return setAviso("nao");
+    } catch {
+      /* sem armazenamento: verifica pelos lotes */
+    }
+    let cancel = false;
+    void client
+      .from("lotes")
+      .select("id", { count: "exact", head: true })
+      .then(({ count, error }) => {
+        if (!cancel) setAviso(!error && (count ?? 0) > 0 ? "mostrar" : "nao");
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [carregando, plano, fazendaId, client]);
+
   if (carregando) return <Splash />;
-  if (!plano) return <VitrinePlanos obrigatoria />;
+  if (!plano) {
+    if (aviso === "verificando") return <Splash />;
+    if (aviso === "mostrar")
+      return (
+        <AvisoAssinatura
+          onVerPlanos={() => {
+            try {
+              localStorage.setItem(`aviso-assinatura:${fazendaId}`, "visto");
+            } catch {
+              /* sem armazenamento: mostra de novo na próxima vez */
+            }
+            setAviso("nao");
+          }}
+        />
+      );
+    return <VitrinePlanos obrigatoria />;
+  }
   return <Outlet />;
 }
 

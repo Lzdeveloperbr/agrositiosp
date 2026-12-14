@@ -6,6 +6,7 @@ import { useFazenda } from "@/lib/cloud/fazenda";
 import { Database, Download, Cloud, Users, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { hojeISO } from "@/lib/data";
+import { baixarCopiaGranja } from "@/lib/exportar-granja";
 
 export const Route = createFileRoute("/backup")({
   head: () => ({
@@ -32,31 +33,7 @@ function BackupPage() {
 
   const exportar = async () => {
     if (!fazendaId) return;
-    const tabelas = [
-      "lotes",
-      "medidores",
-      "animais",
-      "pastos",
-      "diario",
-      "tarefas",
-      "estoque",
-      "financeiro",
-    ];
-    const dump: Record<string, unknown> = {
-      _exportadoEm: new Date().toISOString(),
-      fazenda: { id: fazendaId, nome: fazendaNome, codigo },
-    };
-    for (const t of tabelas) {
-      const { data } = await client.from(t).select("*");
-      dump[t] = data || [];
-    }
-    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `agrositio-${codigo}-${hojeISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await baixarCopiaGranja(client, { id: fazendaId, nome: fazendaNome, codigo });
     toast.success("Backup baixado");
   };
 
