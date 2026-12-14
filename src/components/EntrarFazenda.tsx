@@ -128,6 +128,13 @@ export function EntrarFazenda() {
         <p className="text-center text-[10px] uppercase tracking-[0.28em] text-muted-foreground/60">
           Manejo · Nutrição · Sanidade · Resultados
         </p>
+        <p className="text-center text-xs text-muted-foreground">
+          Ao entrar, você concorda com a{" "}
+          <a href="/privacidade" className="text-primary underline">
+            política de privacidade
+          </a>
+          .
+        </p>
       </Card>
     </div>
   );

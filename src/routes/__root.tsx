@@ -1,4 +1,11 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  Link,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
@@ -7,6 +14,7 @@ import { AssinaturaProvider, useAssinatura } from "@/lib/cloud/assinatura";
 
 import appCss from "../styles.css?url";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
+import { ROTAS_PUBLICAS } from "@/lib/legal";
 
 function NotFoundComponent() {
   return (
@@ -110,6 +118,9 @@ function RootComponent() {
 
 function Gate() {
   const { fazendaId, pronto } = useFazenda();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Política de privacidade e exclusão de dados abrem para qualquer pessoa (exigência da Play Store).
+  if (ROTAS_PUBLICAS.includes(pathname)) return <Outlet />;
   if (!pronto) return <Splash />;
   if (!fazendaId) return <EntrarFazenda />;
   return <PortaoAssinatura />;
