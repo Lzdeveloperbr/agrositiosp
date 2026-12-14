@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Smartphone, Download, Share2, MoreVertical, CheckCircle2 } from "lucide-react";
 
 type InstallPromptEvent = Event & {
@@ -9,13 +15,17 @@ type InstallPromptEvent = Event & {
 };
 
 function isAppleMobile() {
-  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 function isInstalled() {
-  return window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
 }
 
 export function InstallAppButton({ size = "sm" as const }) {
@@ -50,17 +60,23 @@ export function InstallAppButton({ size = "sm" as const }) {
 
   const installAndroid = async () => {
     if (!deferred) {
-      setStatus("O Chrome não liberou a janela automática nesta visita. Use o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.");
+      setStatus(
+        "O Chrome não liberou a janela automática nesta visita. Use o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.",
+      );
       return;
     }
     try {
       await deferred.prompt();
       const result = await deferred.userChoice;
-      setStatus(result.outcome === "accepted"
-        ? "Instalação confirmada. Procure o ícone Aviário Pro na tela inicial."
-        : "Instalação cancelada. Você pode tentar novamente pelo menu do Chrome.");
+      setStatus(
+        result.outcome === "accepted"
+          ? "Instalação confirmada. Procure o ícone Aviário Pro na tela inicial."
+          : "Instalação cancelada. Você pode tentar novamente pelo menu do Chrome.",
+      );
     } catch {
-      setStatus("Não foi possível abrir a instalação automática. Use o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.");
+      setStatus(
+        "Não foi possível abrir a instalação automática. Use o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.",
+      );
     } finally {
       setDeferred(null);
     }
@@ -75,10 +91,14 @@ export function InstallAppButton({ size = "sm" as const }) {
           url: window.location.href,
         });
       }
-      setStatus("No menu aberto, toque em “Adicionar à Tela de Início” e depois em “Adicionar”. Se essa opção não aparecer, abra o endereço no Safari.");
+      setStatus(
+        "No menu aberto, toque em “Adicionar à Tela de Início” e depois em “Adicionar”. Se essa opção não aparecer, abra o endereço no Safari.",
+      );
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") {
-        setStatus("Abra o menu Compartilhar do navegador e escolha “Adicionar à Tela de Início”. No iPhone, o Safari costuma oferecer essa opção.");
+        setStatus(
+          "Abra o menu Compartilhar do navegador e escolha “Adicionar à Tela de Início”. No iPhone, o Safari costuma oferecer essa opção.",
+        );
       }
     }
   };
@@ -101,7 +121,12 @@ export function InstallAppButton({ size = "sm" as const }) {
 
   return (
     <>
-      <Button onClick={handleClick} variant="outline" size={size} className="gap-1.5 w-full sm:w-auto">
+      <Button
+        onClick={handleClick}
+        variant="outline"
+        size={size}
+        className="gap-1.5 w-full sm:w-auto"
+      >
         <Smartphone className="h-4 w-4" />
         {ios ? "Adicionar no iPhone" : "Instalar aplicativo"}
       </Button>
@@ -122,7 +147,9 @@ export function InstallAppButton({ size = "sm" as const }) {
           {ios ? (
             <div className="space-y-4 text-sm">
               <div className="rounded-xl border border-border p-4">
-                <p className="mb-3 flex items-center gap-2 font-semibold"><Share2 className="h-4 w-4" /> No iPhone ou iPad</p>
+                <p className="mb-3 flex items-center gap-2 font-semibold">
+                  <Share2 className="h-4 w-4" /> No iPhone ou iPad
+                </p>
                 <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
                   <li>Toque em “Abrir compartilhamento” abaixo.</li>
                   <li>No menu, escolha “Adicionar à Tela de Início”.</li>
@@ -132,41 +159,70 @@ export function InstallAppButton({ size = "sm" as const }) {
                   <Share2 className="mr-2 h-4 w-4" /> Abrir compartilhamento
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Se a opção não aparecer no Chrome, copie o endereço e abra no Safari. O iPhone exige a confirmação manual; nenhum site consegue instalar sozinho.</p>
+              <p className="text-xs text-muted-foreground">
+                Se a opção não aparecer no Chrome, copie o endereço e abra no Safari. O iPhone exige
+                a confirmação manual; nenhum site consegue instalar sozinho.
+              </p>
             </div>
           ) : (
             <div className="space-y-4 text-sm">
               <div className="rounded-xl border border-border p-4">
-                <p className="mb-3 flex items-center gap-2 font-semibold"><Smartphone className="h-4 w-4" /> Android — Google Chrome</p>
+                <p className="mb-3 flex items-center gap-2 font-semibold">
+                  <Smartphone className="h-4 w-4" /> Android — Google Chrome
+                </p>
                 {deferred ? (
                   <>
-                    <p className="mb-3 text-muted-foreground">O Chrome liberou a instalação automática para este dispositivo.</p>
+                    <p className="mb-3 text-muted-foreground">
+                      O Chrome liberou a instalação automática para este dispositivo.
+                    </p>
                     <Button className="w-full" onClick={() => void installAndroid()}>
                       <Download className="mr-2 h-4 w-4" /> Instalar agora
                     </Button>
                   </>
                 ) : (
                   <>
-                    <p className="mb-3 text-muted-foreground">Mesmo quando o Chrome não mostra a janela automática, você pode adicionar o app pelo menu:</p>
+                    <p className="mb-3 text-muted-foreground">
+                      Mesmo quando o Chrome não mostra a janela automática, você pode adicionar o
+                      app pelo menu:
+                    </p>
                     <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-                      <li>Toque nos três pontinhos <MoreVertical className="mx-1 inline h-4 w-4" /> no alto do Chrome.</li>
+                      <li>
+                        Toque nos três pontinhos <MoreVertical className="mx-1 inline h-4 w-4" /> no
+                        alto do Chrome.
+                      </li>
                       <li>Escolha “Instalar app” ou “Adicionar à tela inicial”.</li>
                       <li>Confirme em “Instalar” ou “Adicionar”.</li>
                     </ol>
-                    <Button variant="outline" className="mt-4 w-full" onClick={() => setStatus("Abra agora o menu ⋮ do Chrome. Se aparecer “Instalar app” ou “Adicionar à tela inicial”, toque nessa opção e confirme.")}>
+                    <Button
+                      variant="outline"
+                      className="mt-4 w-full"
+                      onClick={() =>
+                        setStatus(
+                          "Abra agora o menu ⋮ do Chrome. Se aparecer “Instalar app” ou “Adicionar à tela inicial”, toque nessa opção e confirme.",
+                        )
+                      }
+                    >
                       <MoreVertical className="mr-2 h-4 w-4" /> Entendi, mostrar no Chrome
                     </Button>
                   </>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">Se nenhuma opção aparecer, atualize o Chrome, abra o endereço diretamente nele (não dentro de outro aplicativo) e tente novamente.</p>
+              <p className="text-xs text-muted-foreground">
+                Se nenhuma opção aparecer, atualize o Chrome, abra o endereço diretamente nele (não
+                dentro de outro aplicativo) e tente novamente.
+              </p>
             </div>
           )}
 
-          {status && <p role="status" className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">{status}</p>}
+          {status && (
+            <p role="status" className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+              {status}
+            </p>
+          )}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
-            Seus dados da granja continuam protegidos; a instalação não compartilha suas informações.
+            Seus dados da granja continuam protegidos; a instalação não compartilha suas
+            informações.
           </div>
         </DialogContent>
       </Dialog>

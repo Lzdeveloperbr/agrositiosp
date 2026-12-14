@@ -9,13 +9,17 @@ type InstallPromptEvent = Event & {
 };
 
 function isStandalone() {
-  return window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
 }
 
 function detectAppleMobile() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 export function InstallAppBanner() {
@@ -56,7 +60,9 @@ export function InstallAppBanner() {
 
   const installAndroid = async () => {
     if (!promptEvent) {
-      setMessage("Este navegador não liberou a instalação direta. Abra o Aviário Pro em um navegador compatível com instalação de aplicativos.");
+      setMessage(
+        "Este navegador não liberou a instalação direta. Abra o Aviário Pro em um navegador compatível com instalação de aplicativos.",
+      );
       return;
     }
     await promptEvent.prompt();
@@ -78,7 +84,9 @@ export function InstallAppBanner() {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share(shareData);
-        setMessage("No menu aberto, selecione “Adicionar à Tela de Início” para concluir a instalação.");
+        setMessage(
+          "No menu aberto, selecione “Adicionar à Tela de Início” para concluir a instalação.",
+        );
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           setMessage("Não foi possível abrir o menu de compartilhamento neste navegador.");
@@ -100,20 +108,44 @@ export function InstallAppBanner() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Instale o Aviário Pro</p>
-          <p className="text-xs text-muted-foreground">Adicione o app à tela inicial do seu celular.</p>
+          <p className="text-xs text-muted-foreground">
+            Adicione o app à tela inicial do seu celular.
+          </p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:px-4 sm:pb-4">
-        <Button size="sm" onClick={installAndroid} disabled={isIos} variant={isIos ? "outline" : "default"}>
+        <Button
+          size="sm"
+          onClick={installAndroid}
+          disabled={isIos}
+          variant={isIos ? "outline" : "default"}
+        >
           <Download className="mr-1.5 h-4 w-4" /> Android
         </Button>
-        <Button size="sm" onClick={installIphone} disabled={!isIos} variant={!isIos ? "outline" : "default"}>
+        <Button
+          size="sm"
+          onClick={installIphone}
+          disabled={!isIos}
+          variant={!isIos ? "outline" : "default"}
+        >
           <Share className="mr-1.5 h-4 w-4" /> iPhone
         </Button>
       </div>
-      {message && <p role="status" className="border-t border-border px-4 py-2 text-xs text-muted-foreground">{message}</p>}
-      {!isIos && !promptEvent && <p className="px-4 pb-3 text-xs text-muted-foreground">A instalação direta depende de o navegador oferecer o recurso de instalação.</p>}
-      {isIos && <p className="px-4 pb-3 text-xs text-muted-foreground">No iPhone, o iOS exige confirmar “Adicionar à Tela de Início” no menu que será aberto.</p>}
+      {message && (
+        <p role="status" className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          {message}
+        </p>
+      )}
+      {!isIos && !promptEvent && (
+        <p className="px-4 pb-3 text-xs text-muted-foreground">
+          A instalação direta depende de o navegador oferecer o recurso de instalação.
+        </p>
+      )}
+      {isIos && (
+        <p className="px-4 pb-3 text-xs text-muted-foreground">
+          No iPhone, o iOS exige confirmar “Adicionar à Tela de Início” no menu que será aberto.
+        </p>
+      )}
     </Card>
   );
 }

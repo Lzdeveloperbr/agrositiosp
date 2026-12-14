@@ -1,12 +1,19 @@
 import type { Lote } from "./types";
 import { CURVAS, resolveLinhagem, type Linhagem } from "./linhagens";
-import { diffDias } from "./data";
+import { diffDias, parseData } from "./data";
+import { calcularResumoLote } from "./granja";
+import { refCA, refConsumoAcumG, refPesoG } from "./silo";
 
-function interp(curva: { dia: number; peso: number; consumoAcum: number; ca: number }[], dia: number, key: "peso" | "consumoAcum" | "ca"): number {
+function interp(
+  curva: { dia: number; peso: number; consumoAcum: number; ca: number }[],
+  dia: number,
+  key: "peso" | "consumoAcum" | "ca",
+): number {
   if (dia <= curva[0].dia) return curva[0][key];
   if (dia >= curva[curva.length - 1].dia) return curva[curva.length - 1][key];
   for (let i = 0; i < curva.length - 1; i++) {
-    const a = curva[i], b = curva[i + 1];
+    const a = curva[i],
+      b = curva[i + 1];
     if (dia >= a.dia && dia <= b.dia) {
       const t = (dia - a.dia) / (b.dia - a.dia);
       return a[key] + (b[key] - a[key]) * t;
@@ -45,9 +52,9 @@ export type FechamentoLote = {
 };
 
 export type CustosLote = {
-  precoPintinho?: number;     // R$ por pintinho
-  precoRacaoKg?: number;      // R$ por kg de ração
-  outrosCustos?: number;      // medicamento, energia, etc.
+  precoPintinho?: number; // R$ por pintinho
+  precoRacaoKg?: number; // R$ por kg de ração
+  outrosCustos?: number; // medicamento, energia, etc.
 };
 
 const DEFAULTS: Required<CustosLote> = {
@@ -56,38 +63,51 @@ const DEFAULTS: Required<CustosLote> = {
   outrosCustos: 0,
 };
 
-export function fechamentoLote(lote: Lote, linhagem: Linhagem = resolveLinhagem(lote.linhagem), custos: CustosLote = {}): FechamentoLote {
+export function fechamentoLote(
+  lote: Lote,
+  linhagem: Linhagem = resolveLinhagem(lote.linhagem),
+  custos: CustosLote = {},
+): FechamentoLote {
   const c = { ...DEFAULTS, ...custos };
-  const curva = CURVAS[linhagem];
+  const sexo = lote.sexo ?? "misto";
   const previsao = lote.previsaoAbateDias || 42;
-  const idade = Math.max(0, diffDias(lote.dataEntrada));
-  const diasRef = lote.encerrado ? Math.min(idade, previsao) : idade;
-
   const entries = [...lote.entries].sort((a, b) => a.date.localeCompare(b.date));
-  const totalMort = entries.reduce((s, e) => s + (e.mortalidade || 0), 0);
-  const totalElim = entries.reduce((s, e) => s + (e.eliminados || 0), 0);
-  const baixas = totalMort + totalElim;
-  const vivas = Math.max(0, lote.quantidadeInicial - baixas);
-  const mortPct = lote.quantidadeInicial > 0 ? (baixas / lote.quantidadeInicial) * 100 : 0;
+  // Lote encerrado: idade congelada no último registro (não cresce com o calendário).
+  const ultimaData = entries.at(-1)?.date ?? null;
+  const idade =
+    lote.encerrado && ultimaData
+      ? Math.max(0, diffDias(lote.dataEntrada, ultimaData))
+      : Math.max(0, diffDias(lote.dataEntrada));
+  const diasRef = lote.encerrado ? Math.min(idade, previsao) : idade;
+  const referencia = (lote.encerrado && ultimaData && parseData(ultimaData)) || new Date();
+  referencia.setHours(12);
+  // Mesmos motores da granja/silo: linhagem e sexo do lote, previsão ancorada nas pesagens.
+  const r = calcularResumoLote(lote, linhagem, sexo, referencia);
+  const baixas = r.baixas;
+  const vivas = r.vivas;
+  const mortPct = r.mortalidadePct;
   const viabilidade = 100 - mortPct;
 
-  const ultPesagem = [...entries].reverse().find((e) => e.pesoMedioG && e.pesoMedioG > 0)?.pesoMedioG ?? null;
-  const pesoMetaG = interp(curva, diasRef, "peso");
-  const pesoFinalG = ultPesagem ?? (lote.encerrado ? interp(curva, previsao, "peso") : pesoMetaG);
-  const pesoVsMetaPct = ultPesagem ? ((ultPesagem - pesoMetaG) / pesoMetaG) * 100 : 0;
+  const ultPesagem = r.ultimaPesagem?.pesoG ?? null;
+  // A pesagem é comparada com a referência da idade em que foi feita.
+  const pesoMetaG = r.ultimaPesagem
+    ? refPesoG(r.ultimaPesagem.idade, linhagem, sexo)
+    : refPesoG(diasRef, linhagem, sexo);
+  const pesoVsMetaPct = r.diferencaPesoPct ?? 0;
+  const pesoFinalG = lote.encerrado
+    ? (ultPesagem ?? refPesoG(previsao, linhagem, sexo))
+    : r.pesoProjetadoHojeG;
   const pesoVivoKg = (vivas * pesoFinalG) / 1000;
 
-  const consumoPorAve = interp(curva, diasRef, "consumoAcum") / 1000; // kg/ave
-  const consumoTotalPorAve = interp(curva, previsao, "consumoAcum") / 1000;
+  const consumoPorAve = refConsumoAcumG(diasRef, linhagem, sexo) / 1000; // kg/ave
+  const consumoTotalPorAve = refConsumoAcumG(previsao, linhagem, sexo) / 1000;
   const racaoConsumidaKg = consumoPorAve * vivas;
   const racaoTotalKg = consumoTotalPorAve * lote.quantidadeInicial;
   const racaoRestanteKg = Math.max(0, racaoTotalKg - racaoConsumidaKg);
-  const caEstimado = interp(curva, diasRef, "ca");
+  const caEstimado = refCA(diasRef, linhagem, sexo); // CA de referência da linhagem (não medida)
 
   const precoKg = lote.precoKgVivo ?? 5.5;
-  const pesoVivoFinalKg = lote.encerrado
-    ? pesoVivoKg
-    : (vivas * interp(curva, previsao, "peso")) / 1000;
+  const pesoVivoFinalKg = lote.encerrado ? pesoVivoKg : (vivas * r.pesoProjetadoAbateG) / 1000;
   const receitaEstimada = pesoVivoFinalKg * precoKg;
 
   const racaoFinalKg = lote.encerrado ? racaoConsumidaKg : racaoTotalKg;

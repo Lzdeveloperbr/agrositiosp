@@ -5,24 +5,35 @@ export type PdfHistoryItem = {
   filename: string;
   titulo: string;
   modulo: string;
-  ref?: string;       // ex: número do lote, brinco
-  data: string;       // ISO datetime
-  size: number;       // bytes
-  dataUrl: string;    // data:application/pdf;base64,...
+  ref?: string; // ex: número do lote, brinco
+  data: string; // ISO datetime
+  size: number; // bytes
+  dataUrl: string; // data:application/pdf;base64,...
 };
 
 const KEY = "pdf-history-v1";
 const MAX_ITEMS = 40;
 
 function read(): PdfHistoryItem[] {
-  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || "[]");
+  } catch {
+    return [];
+  }
 }
 function write(items: PdfHistoryItem[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+  } catch {
     // quota — drop oldest until it fits
     while (items.length > 1) {
       items.pop();
-      try { localStorage.setItem(KEY, JSON.stringify(items)); return; } catch {}
+      try {
+        localStorage.setItem(KEY, JSON.stringify(items));
+        return;
+      } catch {
+        /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+      }
     }
   }
   window.dispatchEvent(new Event("pdf-history-changed"));
@@ -51,8 +62,13 @@ export function downloadFromHistory(item: PdfHistoryItem) {
 
 export function printFromHistory(item: PdfHistoryItem) {
   const w = window.open("", "_blank");
-  if (!w) { downloadFromHistory(item); return; }
-  w.document.write(`<iframe src="${item.dataUrl}" style="border:0;width:100%;height:100vh" onload="this.contentWindow.focus();this.contentWindow.print();"></iframe>`);
+  if (!w) {
+    downloadFromHistory(item);
+    return;
+  }
+  w.document.write(
+    `<iframe src="${item.dataUrl}" style="border:0;width:100%;height:100vh" onload="this.contentWindow.focus();this.contentWindow.print();"></iframe>`,
+  );
   w.document.close();
 }
 
@@ -83,5 +99,7 @@ export function savePdf(
       write(items.slice(0, MAX_ITEMS));
     };
     reader.readAsDataURL(blob);
-  } catch {}
+  } catch {
+    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
+  }
 }

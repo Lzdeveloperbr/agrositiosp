@@ -1,0 +1,8 @@
+# Chave de envio do app: guarde em local seguro, NUNCA no repositório.
+*.keystore
+*.jks
+*.aab
+*.apk
+app/
+build/
+.gradle/

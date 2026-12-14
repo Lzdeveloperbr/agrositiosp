@@ -3,6 +3,8 @@ import { temperaturaIdealC } from "@/lib/linhagens";
 import { refCA } from "@/lib/silo";
 import type { ResumoZootecnico } from "@/lib/granja";
 import { waterFeedRatio } from "@/lib/automation-checks";
+import { quedaAgua } from "@/lib/lancamento-rapido";
+import { uniformidadeRecente } from "@/lib/uniformidade";
 import type { Lote } from "@/lib/types";
 
 /**
@@ -117,6 +119,10 @@ export function calcularAutopilot(input: {
   resumo: ResumoZootecnico;
   medicoes: MedicaoGalpao[];
   silo: SiloResumo | null;
+  /** Previsão do tempo externa (Open-Meteo) para alertas de preparo — nunca usada como medição interna. */
+  previsaoExterna?: { data: string; tMaxC: number }[];
+  /** Programa de ração por fase (racao-desempenho), quando o motor do silo está disponível. */
+  racao?: { diasParaTroca: number | null; proxima: string | null; sobraKg: number } | null;
   hoje: string;
 }): Autopilot {
   const { lote, resumo, silo, hoje } = input;
@@ -372,6 +378,18 @@ export function calcularAutopilot(input: {
     });
   }
 
+  const agua = quedaAgua(input.medicoes, hoje);
+  if (agua && diffDias(agua.data, hoje) <= 1 && agua.pct <= -5) {
+    add({
+      id: "agua-queda",
+      prioridade: agua.pct <= -10 ? "alta" : "media",
+      titulo: `Água caiu ${fmt1(Math.abs(agua.pct))}% em um dia`,
+      detalhe: `${Math.round(agua.litros).toLocaleString("pt-BR")} L contra ${Math.round(agua.anterior).toLocaleString("pt-BR")} L no dia anterior. Queda de água costuma anteceder problema: confira linhas, pressão, temperatura e sinais de doença.`,
+      to: "/ambiencia",
+      label: "Registrar e conferir",
+    });
+  }
+
   const ratio = waterFeedRatio(
     medRecente?.consumo_agua_l ?? null,
     medRecente?.consumo_racao_kg ?? null,
@@ -396,13 +414,16 @@ export function calcularAutopilot(input: {
       label: "Conferir",
     });
   }
-  const unif = medRecente?.uniformidade_pct ?? null;
+  // Uniformidade digitada no dia ou, na falta, calculada da última amostra individual de pesagem.
+  const amostra = uniformidadeRecente(entries, hoje);
+  const unif = medRecente?.uniformidade_pct ?? amostra?.uniformidadePct ?? null;
+  const daAmostra = medRecente?.uniformidade_pct == null && amostra !== null;
   if (unif !== null && unif < 80) {
     add({
       id: "uniformidade",
-      prioridade: "media",
+      prioridade: unif < 70 ? "alta" : "media",
       titulo: `Uniformidade de ${Math.round(unif)}%`,
-      detalhe: "Abaixo de 80%. Revise espaço de comedouro por ave e distribuição de ração.",
+      detalhe: `Abaixo de 80%${daAmostra ? ` (amostra de ${amostra!.n} aves em ${amostra!.data.split("-").reverse().join("/")}, CV ${fmt1(amostra!.cvPct)}%)` : ""}. Revise espaço de comedouro por ave, distribuição de ração e acesso à água; lote desuniforme piora a CA e o rendimento no abate.`,
       to: "/excelencia-lote",
       label: "Excelência",
     });
@@ -431,15 +452,52 @@ export function calcularAutopilot(input: {
   }
 
   const faltam = (lote.previsaoAbateDias || 42) - idade;
-  if (faltam >= 0 && faltam <= 3) {
+  if (faltam >= 0 && faltam <= 7) {
     add({
       id: "abate",
-      prioridade: "media",
+      prioridade: faltam <= 2 ? "alta" : "media",
       titulo: faltam === 0 ? "Dia previsto de carregamento" : `Carregamento em ${faltam} dia(s)`,
       detalhe:
-        "Confirme horário com a integradora, programe jejum de 8–12 h e retirada dos comedouros.",
-      to: "/excelencia-lote",
-      label: "Pré-abate",
+        faltam <= 3
+          ? "Confirme horário com a integradora e monte o cronograma de jejum, caixas e caminhões."
+          : "Simule o dia ótimo de abate pela margem e pela densidade antes de confirmar a data.",
+      to: "/planejamento-abate",
+      label: "Planejar abate",
+    });
+  }
+
+  // Previsão do tempo EXTERNA (não é medição do galpão): prepara o manejo para dias quentes.
+  const quente = (input.previsaoExterna ?? []).find(
+    (d) => d.data >= hoje && d.data <= addDias(hoje, 1) && d.tMaxC >= 32,
+  );
+  if (quente && idade >= 21) {
+    const amanha = quente.data !== hoje;
+    add({
+      id: "previsao-calor",
+      prioridade: quente.tMaxC >= 35 ? "alta" : "media",
+      titulo: `Previsão externa de ${Math.round(quente.tMaxC)} °C ${amanha ? "amanhã" : "hoje"}`,
+      detalhe:
+        "Previsão do tempo da região, não é medição do galpão. Aves grandes sofrem mais: teste nebulização e exaustores, limpe bebedouros, evite manejo e pesagem nas horas quentes e registre a temperatura interna.",
+      to: "/ambiencia",
+      label: "Preparar ambiência",
+    });
+  }
+
+  const racao = input.racao;
+  if (racao && racao.proxima && racao.diasParaTroca !== null && racao.diasParaTroca <= 3) {
+    add({
+      id: "troca-racao",
+      prioridade: racao.diasParaTroca <= 1 ? "alta" : "media",
+      titulo:
+        racao.diasParaTroca === 0
+          ? `Trocar para ração ${racao.proxima.toLowerCase()} hoje`
+          : `Troca para ração ${racao.proxima.toLowerCase()} em ${racao.diasParaTroca} dia(s)`,
+      detalhe:
+        racao.sobraKg > 500
+          ? `O silo deve sobrar ~${Math.round(racao.sobraKg).toLocaleString("pt-BR")} kg da fase atual: não peça mais desta ração e confirme a próxima carga com a fábrica.`
+          : "Confirme com a fábrica que a próxima carga já é da nova fase.",
+      to: "/silo",
+      label: "Fases de ração",
     });
   }
 

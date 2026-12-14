@@ -9,9 +9,17 @@ export const Route = createFileRoute("/modulos")({
   head: () => ({
     meta: [
       { title: "Módulos — Aviário Pro" },
-      { name: "description", content: "Todas as ferramentas do Aviário Pro: operação, ração, sanidade e desempenho dos lotes." },
+      {
+        name: "description",
+        content:
+          "Todas as ferramentas do Aviário Pro: operação, ração, sanidade e desempenho dos lotes.",
+      },
       { property: "og:title", content: "Módulos — Aviário Pro" },
-      { property: "og:description", content: "Todas as ferramentas do Aviário Pro: operação, ração, sanidade e desempenho dos lotes." },
+      {
+        property: "og:description",
+        content:
+          "Todas as ferramentas do Aviário Pro: operação, ração, sanidade e desempenho dos lotes.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,11 +38,18 @@ function Modulos() {
         <header className="space-y-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-display font-bold">Ferramentas</h1>
-            <p className="text-sm text-muted-foreground mt-1">Ferramentas da granja organizadas por rotina.</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Ferramentas da granja organizadas por rotina.
+            </p>
           </div>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar módulo…" className="pl-9 h-11" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar módulo…"
+              className="pl-9 h-11"
+            />
           </div>
         </header>
 
@@ -42,8 +57,12 @@ function Modulos() {
           <section key={g.label} className="space-y-3">
             <div className="flex items-center gap-2">
               <g.icon className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{g.label}</h2>
-              <span className="text-xs text-muted-foreground/60 tabular-nums">{g.items.length}</span>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                {g.label}
+              </h2>
+              <span className="text-xs text-muted-foreground/60 tabular-nums">
+                {g.items.length}
+              </span>
             </div>
             {g.items.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nada encontrado.</p>
@@ -62,7 +81,9 @@ function Modulos() {
                       </span>
                       <span className="min-w-0">
                         <span className="block font-medium truncate">{it.label}</span>
-                        <span className="block text-xs text-muted-foreground leading-snug mt-0.5">{it.desc}</span>
+                        <span className="block text-xs text-muted-foreground leading-snug mt-0.5">
+                          {it.desc}
+                        </span>
                       </span>
                     </Link>
                   );

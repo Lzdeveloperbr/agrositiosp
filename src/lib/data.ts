@@ -58,7 +58,10 @@ export function addDias(v: string | Date, n: number): string {
 }
 
 /** Diferença em dias inteiros entre duas datas (b - a). Ignora horas. */
-export function diffDias(a: string | Date | null | undefined, b: string | Date | null | undefined = new Date()): number {
+export function diffDias(
+  a: string | Date | null | undefined,
+  b: string | Date | null | undefined = new Date(),
+): number {
   const da = parseData(a);
   const db = parseData(b);
   if (!da || !db) return 0;

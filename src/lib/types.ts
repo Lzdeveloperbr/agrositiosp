@@ -126,7 +126,13 @@ export type ItemEstoque = {
   observacoes?: string;
   /** Lote da granja ao qual o item pertence (usado na ração) */
   loteId?: string;
-  movimentacoes: { id: string; data: string; tipo: "entrada" | "saida"; quantidade: number; nota?: string }[];
+  movimentacoes: {
+    id: string;
+    data: string;
+    tipo: "entrada" | "saida";
+    quantidade: number;
+    nota?: string;
+  }[];
 };
 
 // ===== Financeiro (com contas a pagar/receber) =====
@@ -206,7 +212,13 @@ export type Monitoramento = {
 };
 
 // ===== Compras =====
-export type CompraItem = { id: string; nome: string; quantidade: number; unidade: string; precoUnit?: number };
+export type CompraItem = {
+  id: string;
+  nome: string;
+  quantidade: number;
+  unidade: string;
+  precoUnit?: number;
+};
 export type Compra = {
   id: string;
   data: string;

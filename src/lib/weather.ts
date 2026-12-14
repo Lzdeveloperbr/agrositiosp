@@ -24,16 +24,32 @@ export type WeatherSnapshot = {
 };
 
 export const wmoLabel: Record<number, string> = {
-  0: "Céu limpo", 1: "Predominantemente claro", 2: "Parcialmente nublado", 3: "Nublado",
-  45: "Neblina", 48: "Neblina com geada",
-  51: "Garoa fraca", 53: "Garoa", 55: "Garoa forte",
-  61: "Chuva fraca", 63: "Chuva", 65: "Chuva forte",
-  66: "Chuva congelante", 67: "Chuva congelante forte",
-  71: "Neve fraca", 73: "Neve", 75: "Neve forte",
+  0: "Céu limpo",
+  1: "Predominantemente claro",
+  2: "Parcialmente nublado",
+  3: "Nublado",
+  45: "Neblina",
+  48: "Neblina com geada",
+  51: "Garoa fraca",
+  53: "Garoa",
+  55: "Garoa forte",
+  61: "Chuva fraca",
+  63: "Chuva",
+  65: "Chuva forte",
+  66: "Chuva congelante",
+  67: "Chuva congelante forte",
+  71: "Neve fraca",
+  73: "Neve",
+  75: "Neve forte",
   77: "Granizo de neve",
-  80: "Pancadas de chuva", 81: "Pancadas fortes", 82: "Temporal",
-  85: "Pancadas de neve", 86: "Pancadas fortes de neve",
-  95: "Trovoada", 96: "Trovoada com granizo", 99: "Trovoada severa",
+  80: "Pancadas de chuva",
+  81: "Pancadas fortes",
+  82: "Temporal",
+  85: "Pancadas de neve",
+  86: "Pancadas fortes de neve",
+  95: "Trovoada",
+  96: "Trovoada com granizo",
+  99: "Trovoada severa",
 };
 
 export function wmoEmoji(code: number, day = true): string {
@@ -54,14 +70,20 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   const u = new URL("https://api.open-meteo.com/v1/forecast");
   u.searchParams.set("latitude", String(lat));
   u.searchParams.set("longitude", String(lon));
-  u.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,precipitation_probability");
+  u.searchParams.set(
+    "current",
+    "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,precipitation_probability",
+  );
   u.searchParams.set("hourly", "precipitation,precipitation_probability");
-  u.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset");
+  u.searchParams.set(
+    "daily",
+    "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset",
+  );
   u.searchParams.set("timezone", "auto");
   u.searchParams.set("forecast_days", "7");
   const res = await fetch(u.toString());
   if (!res.ok) throw new Error("Falha ao buscar clima");
-  const j: any = await res.json();
+  const j = (await res.json()) as OpenMeteoForecast;
 
   const c = j.current;
   const d = j.daily;
@@ -71,7 +93,11 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   for (let i = 0; i < (h.time?.length ?? 0); i++) {
     const t = new Date(h.time[i]);
     if (t < now) continue;
-    horas.push({ hora: h.time[i], mm: Number(h.precipitation[i] ?? 0), prob: Number(h.precipitation_probability[i] ?? 0) });
+    horas.push({
+      hora: h.time[i],
+      mm: Number(h.precipitation[i] ?? 0),
+      prob: Number(h.precipitation_probability[i] ?? 0),
+    });
     if (horas.length >= 24) break;
   }
 
@@ -91,7 +117,8 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   if (c.temperature_2m <= 8) alertas.push("⚠️ Frio intenso — proteger pintainhos e bezerros.");
   if (c.relative_humidity_2m < 35) alertas.push("⚠️ Umidade baixa — risco de queimada.");
   const chuva24 = horas.reduce((s, x) => s + x.mm, 0);
-  if (chuva24 >= 30) alertas.push(`⚠️ Chuva forte prevista nas próximas 24h (${chuva24.toFixed(0)} mm).`);
+  if (chuva24 >= 30)
+    alertas.push(`⚠️ Chuva forte prevista nas próximas 24h (${chuva24.toFixed(0)} mm).`);
   const ventoKmh = Number(c.wind_speed_10m);
   if (ventoKmh >= 50) alertas.push(`⚠️ Vento forte (${ventoKmh.toFixed(0)} km/h).`);
 
@@ -111,10 +138,46 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
   };
 }
 
-export async function geocode(q: string): Promise<Array<{ name: string; lat: number; lon: number; admin?: string; country?: string }>> {
+// Formato mínimo da resposta do Open-Meteo usado aqui.
+type OpenMeteoForecast = {
+  current: Record<string, number>;
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_sum: (number | null)[];
+    precipitation_probability_max: (number | null)[];
+    weather_code: number[];
+    sunrise: string[];
+    sunset: string[];
+  };
+  hourly: {
+    time: string[];
+    precipitation: (number | null)[];
+    precipitation_probability: (number | null)[];
+  };
+};
+
+export async function geocode(
+  q: string,
+): Promise<Array<{ name: string; lat: number; lon: number; admin?: string; country?: string }>> {
   const u = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=pt&format=json`;
   const res = await fetch(u);
   if (!res.ok) return [];
-  const j: any = await res.json();
-  return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, admin: r.admin1, country: r.country }));
+  const j = (await res.json()) as {
+    results?: {
+      name: string;
+      latitude: number;
+      longitude: number;
+      admin1?: string;
+      country?: string;
+    }[];
+  };
+  return (j.results ?? []).map((r) => ({
+    name: r.name,
+    lat: r.latitude,
+    lon: r.longitude,
+    admin: r.admin1,
+    country: r.country,
+  }));
 }

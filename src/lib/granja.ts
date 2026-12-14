@@ -11,7 +11,9 @@ export function calcularResumoLote(
   sexo: Sexo = lote.sexo ?? "misto",
   hoje = new Date(),
 ) {
-  const entries = [...(lote.entries || [])].filter((e) => e.date && e.date >= lote.dataEntrada && e.date <= isoLocal(hoje)).sort((a, b) => a.date.localeCompare(b.date));
+  const entries = [...(lote.entries || [])]
+    .filter((e) => e.date && e.date >= lote.dataEntrada && e.date <= isoLocal(hoje))
+    .sort((a, b) => a.date.localeCompare(b.date));
   const idade = Math.max(0, diffDias(lote.dataEntrada, hoje));
   const mortalidade = entries.reduce((s, e) => s + Math.max(0, Number(e.mortalidade) || 0), 0);
   const eliminados = entries.reduce((s, e) => s + Math.max(0, Number(e.eliminados) || 0), 0);
@@ -21,7 +23,11 @@ export function calcularResumoLote(
 
   const pesagens = entries
     .filter((e) => Number(e.pesoMedioG) > 0)
-    .map((e) => ({ data: e.date, idade: Math.max(0, diffDias(lote.dataEntrada, parseData(e.date))), pesoG: Number(e.pesoMedioG) }))
+    .map((e) => ({
+      data: e.date,
+      idade: Math.max(0, diffDias(lote.dataEntrada, parseData(e.date))),
+      pesoG: Number(e.pesoMedioG),
+    }))
     .sort((a, b) => a.data.localeCompare(b.data));
   const ultimaPesagem = pesagens.at(-1) ?? null;
   const penultimaPesagem = pesagens.at(-2) ?? null;
@@ -30,26 +36,47 @@ export function calcularResumoLote(
   const projetarPesoG = criarProjecaoPeso(pesagens, (dia) => refPesoG(dia, linhagem, sexo));
   const pesoProjetadoHojeG = projetarPesoG(idade);
   const diferencaPesoPct = ultimaPesagem
-    ? ((ultimaPesagem.pesoG - refPesoG(ultimaPesagem.idade, linhagem, sexo)) / Math.max(1, refPesoG(ultimaPesagem.idade, linhagem, sexo))) * 100
+    ? ((ultimaPesagem.pesoG - refPesoG(ultimaPesagem.idade, linhagem, sexo)) /
+        Math.max(1, refPesoG(ultimaPesagem.idade, linhagem, sexo))) *
+      100
     : null;
-  const gpdRecente = ultimaPesagem && penultimaPesagem && ultimaPesagem.idade > penultimaPesagem.idade
-    ? (ultimaPesagem.pesoG - penultimaPesagem.pesoG) / (ultimaPesagem.idade - penultimaPesagem.idade)
-    : null;
+  const gpdRecente =
+    ultimaPesagem && penultimaPesagem && ultimaPesagem.idade > penultimaPesagem.idade
+      ? (ultimaPesagem.pesoG - penultimaPesagem.pesoG) /
+        (ultimaPesagem.idade - penultimaPesagem.idade)
+      : null;
   const idadeAbate = Math.max(idade, lote.previsaoAbateDias || 42);
   const pesoProjetadoAbateG = projetarPesoG(idadeAbate);
   const consumoEsperadoKg = (refConsumoAcumG(idade, linhagem, sexo) * vivas) / 1000;
   const caEsperada = refCA(idade, linhagem, sexo);
 
-  const situacao = diferencaPesoPct === null
-    ? "sem_pesagem"
-    : diferencaPesoPct < -7 ? "critico"
-    : diferencaPesoPct < -3 ? "atencao"
-    : "meta";
+  const situacao =
+    diferencaPesoPct === null
+      ? "sem_pesagem"
+      : diferencaPesoPct < -7
+        ? "critico"
+        : diferencaPesoPct < -3
+          ? "atencao"
+          : "meta";
 
   return {
-    idade, mortalidade, eliminados, baixas, vivas, mortalidadePct,
-    pesagens, ultimaPesagem, diasSemPesar,
-    pesoEsperadoHojeG, pesoProjetadoHojeG, pesoProjetadoAbateG,
-    diferencaPesoPct, gpdRecente, consumoEsperadoKg, caEsperada, situacao, projetarPesoG,
+    idade,
+    mortalidade,
+    eliminados,
+    baixas,
+    vivas,
+    mortalidadePct,
+    pesagens,
+    ultimaPesagem,
+    diasSemPesar,
+    pesoEsperadoHojeG,
+    pesoProjetadoHojeG,
+    pesoProjetadoAbateG,
+    diferencaPesoPct,
+    gpdRecente,
+    consumoEsperadoKg,
+    caEsperada,
+    situacao,
+    projetarPesoG,
   };
 }

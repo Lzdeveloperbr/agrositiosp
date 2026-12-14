@@ -19,6 +19,44 @@ import { useLotes } from "@/lib/state";
 import { calcularResumoLote } from "@/lib/granja";
 import { hojeISO } from "@/lib/data";
 import { calcularAutopilot, type Acao, type Prioridade } from "@/lib/lote-autopilot";
+import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
+import { abrirLancamentoRapido, EVENTO_SALVO } from "@/components/LancamentoRapido";
+import { notificar } from "@/lib/notifications";
+import { benchmarkMesmaIdade } from "@/lib/benchmark";
+import { fetchWeather } from "@/lib/weather";
+import { useFazenda } from "@/lib/cloud/fazenda";
+
+// Ações resolvidas no próprio painel de lançamento, sem sair da Central.
+const LANCAVEIS = new Set(["diario", "medir", "agua-queda"]);
+import type { SiloCalc } from "@/lib/silo";
+import type { Lote } from "@/lib/types";
+
+function faseRacao(lote: Lote, silo: SiloCalc | null) {
+  if (!silo) return null;
+  let cortes = CORTES_PADRAO;
+  try {
+    cortes = {
+      ...CORTES_PADRAO,
+      ...JSON.parse(localStorage.getItem(`racao-fases:${lote.id}`) || "{}"),
+    };
+  } catch {
+    /* ignora */
+  }
+  const f = calcularFases({
+    alojamento: lote.dataEntrada,
+    agora: new Date(),
+    abateDias: lote.previsaoAbateDias || 42,
+    cortes,
+    estoqueAtualKg: silo.estoqueAtualKg,
+    tRuptura: silo.tRuptura,
+    integrarConsumo: (a, b) => silo.integrarConsumo(a, b),
+  });
+  return {
+    diasParaTroca: f.diasParaTroca,
+    proxima: f.proxima?.nome ?? null,
+    sobraKg: f.sobraFaseAtualKg,
+  };
+}
 
 const REFRESH_MS = 5 * 60 * 1000;
 
@@ -73,9 +111,31 @@ export function LoteAutopilotPanel() {
       setTick((t) => t + 1);
       setAtualizado(new Date());
     }, REFRESH_MS);
-    return () => window.clearInterval(id);
+    // Recalcula na hora quando um lançamento rápido é salvo.
+    const salvo = () => {
+      setTick((t) => t + 1);
+      setAtualizado(new Date());
+    };
+    window.addEventListener(EVENTO_SALVO, salvo);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener(EVENTO_SALVO, salvo);
+    };
   }, []);
   const op = usePoultryOperation(ativo, tick);
+  // Previsão do tempo externa só para alertas de preparo (nunca como medição do galpão).
+  const { coords } = useFazenda();
+  const [previsao, setPrevisao] = useState<{ data: string; tMaxC: number }[]>([]);
+  useEffect(() => {
+    if (!coords) return;
+    let cancel = false;
+    fetchWeather(coords.lat, coords.lon)
+      .then((w) => !cancel && setPrevisao(w.daily.map((d) => ({ data: d.date, tMaxC: d.tMax }))))
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [coords, tick]);
 
   const data = useMemo(() => {
     if (!ativo || !atualizado) return null;
@@ -87,9 +147,29 @@ export function LoteAutopilotPanel() {
       medicoes: op.medicoes,
       silo: op.silo,
       hoje,
+      racao: faseRacao(ativo, op.silo),
+      previsaoExterna: previsao,
     });
-    return { resumo, auto };
-  }, [ativo, op.medicoes, op.silo, atualizado]);
+    // Comparação com os lotes anteriores da granja: baixas na idade de hoje, peso na idade da última pesagem.
+    const histMort = benchmarkMesmaIdade(lotes, ativo, resumo.idade);
+    const histPeso = resumo.ultimaPesagem
+      ? benchmarkMesmaIdade(lotes, ativo, resumo.ultimaPesagem.idade)
+      : null;
+    return { resumo, auto, histMort, histPeso };
+  }, [ativo, lotes, op.medicoes, op.silo, atualizado, previsao]);
+
+  // Notifica no aparelho as ações críticas/altas novas (uma vez por dia cada).
+  useEffect(() => {
+    if (!ativo || !data) return;
+    for (const a of data.auto.acoes) {
+      if (a.prioridade !== "critica" && a.prioridade !== "alta") continue;
+      notificar(
+        `auto-${ativo.id}-${a.id}`,
+        `${a.prioridade === "critica" ? "🚨" : "⚠️"} Lote ${ativo.numero}: ${a.titulo}`,
+        a.detalhe,
+      );
+    }
+  }, [ativo, data]);
 
   if (!ativo || !data) return null;
   const { resumo, auto } = data;
@@ -152,6 +232,13 @@ export function LoteAutopilotPanel() {
               </li>
             ))}
           </ul>
+          <Historico
+            idade={resumo.idade}
+            mortPct={resumo.mortalidadePct}
+            mort={data.histMort}
+            peso={data.histPeso}
+            pesoAtual={resumo.ultimaPesagem}
+          />
         </Card>
       </div>
 
@@ -263,13 +350,89 @@ function AcaoItem({ acao, delay }: { acao: Acao; delay: number }) {
           <span className="text-[10px] font-bold uppercase opacity-70">{p.label}</span>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">{acao.detalhe}</p>
-        <Link
-          to={acao.to as never}
-          className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
-        >
-          {acao.label} <ArrowRight className="h-3 w-3" />
-        </Link>
+        {LANCAVEIS.has(acao.id) ? (
+          <button
+            type="button"
+            onClick={() => abrirLancamentoRapido()}
+            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+          >
+            {acao.label} <ArrowRight className="h-3 w-3" />
+          </button>
+        ) : (
+          <Link
+            to={acao.to as never}
+            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+          >
+            {acao.label} <ArrowRight className="h-3 w-3" />
+          </Link>
+        )}
       </div>
     </li>
+  );
+}
+
+function Historico({
+  idade,
+  mortPct,
+  mort,
+  peso,
+  pesoAtual,
+}: {
+  idade: number;
+  mortPct: number;
+  mort: ReturnType<typeof benchmarkMesmaIdade>;
+  peso: ReturnType<typeof benchmarkMesmaIdade> | null;
+  pesoAtual: { idade: number; pesoG: number } | null;
+}) {
+  const n = (v: number, d = 0) =>
+    v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
+  if (!mort.lotesComparados)
+    return (
+      <p className="mt-4 border-t border-border pt-3 text-[11px] text-muted-foreground">
+        Comparação com seus lotes anteriores aparece quando houver lotes encerrados com registros
+        até o D{idade}.
+      </p>
+    );
+  const linhas = [
+    mort.mortalidadeMediaPct !== null && {
+      rotulo: `Baixas até o D${idade}`,
+      atual: `${n(mortPct, 2)}%`,
+      media: `${n(mort.mortalidadeMediaPct, 2)}%`,
+      melhor: mortPct <= mort.mortalidadeMediaPct,
+    },
+    pesoAtual &&
+      peso?.pesoMedioG != null && {
+        rotulo: `Peso no D${pesoAtual.idade}`,
+        atual: `${n(pesoAtual.pesoG)} g`,
+        media: `${n(peso.pesoMedioG)} g`,
+        melhor: pesoAtual.pesoG >= peso.pesoMedioG,
+      },
+  ].filter(Boolean) as { rotulo: string; atual: string; media: string; melhor: boolean }[];
+  return (
+    <div className="mt-4 border-t border-border pt-3">
+      <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+        Você ×{" "}
+        {mort.lotesComparados === 1
+          ? "seu lote anterior"
+          : `seus ${mort.lotesComparados} lotes anteriores`}{" "}
+        na mesma idade
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {linhas.map((l) => (
+          <li key={l.rotulo} className="flex items-center justify-between gap-2 text-xs">
+            <span>{l.rotulo}</span>
+            <span className="tabular-nums">
+              <strong className={l.melhor ? "text-success" : "text-destructive"}>{l.atual}</strong>
+              <span className="text-muted-foreground"> · média {l.media}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {pesoAtual && !peso?.lotesComPeso && (
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Sem pesagens anteriores perto do D{pesoAtual.idade} para comparar o peso.
+        </p>
+      )}
+    </div>
   );
 }

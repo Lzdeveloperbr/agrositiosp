@@ -1,6 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+// Formato mínimo da resposta de geocodificação do Google usado aqui.
+type GeocodeResposta = {
+  results?: {
+    formatted_address: string;
+    address_components?: { types?: string[]; long_name?: string; short_name?: string }[];
+    geometry?: { location?: { lat: number; lng: number } };
+  }[];
+};
+
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
 export const geocodificarEndereco = createServerFn({ method: "GET" })
@@ -18,13 +27,13 @@ export const geocodificarEndereco = createServerFn({ method: "GET" })
       const body = await res.text();
       throw new Error(`Falha na busca de endereço [${res.status}]: ${body}`);
     }
-    const json: any = await res.json();
+    const json = (await res.json()) as GeocodeResposta;
     const r = json?.results?.[0];
     if (!r) return null;
     const comp = (t: string) =>
-      r.address_components?.find((c: any) => c.types?.includes(t))?.long_name ?? "";
+      r.address_components?.find((c) => c.types?.includes(t))?.long_name ?? "";
     const compShort = (t: string) =>
-      r.address_components?.find((c: any) => c.types?.includes(t))?.short_name ?? "";
+      r.address_components?.find((c) => c.types?.includes(t))?.short_name ?? "";
     return {
       endereco: r.formatted_address as string,
       cidade: comp("administrative_area_level_2") || comp("locality"),
@@ -50,13 +59,13 @@ export const reverterCoordenadas = createServerFn({ method: "GET" })
       const body = await res.text();
       throw new Error(`Falha ao ler endereço [${res.status}]: ${body}`);
     }
-    const json: any = await res.json();
+    const json = (await res.json()) as GeocodeResposta;
     const r = json?.results?.[0];
     if (!r) return null;
     const comp = (t: string) =>
-      r.address_components?.find((c: any) => c.types?.includes(t))?.long_name ?? "";
+      r.address_components?.find((c) => c.types?.includes(t))?.long_name ?? "";
     const compShort = (t: string) =>
-      r.address_components?.find((c: any) => c.types?.includes(t))?.short_name ?? "";
+      r.address_components?.find((c) => c.types?.includes(t))?.short_name ?? "";
     return {
       endereco: r.formatted_address as string,
       cidade: comp("administrative_area_level_2") || comp("locality"),

@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
-export type OcrNotaInput = { imagem: string };
+const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
+
+export type OcrNotaInput = { codigo: string; imagem: string };
 export type OcrNotaResult = {
   motorista?: string;
   placa?: string;
@@ -20,6 +22,9 @@ export const ocrNotaRacao = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }): Promise<OcrNotaResult> => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "racao_avancada");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY ausente");
 
@@ -50,14 +55,15 @@ Regras:
       }),
     });
 
-    if (res.status === 429) throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
+    if (res.status === 429)
+      throw new Error("Limite de IA atingido — tente novamente em alguns minutos.");
     if (res.status === 402) throw new Error("Créditos de IA esgotados.");
     if (!res.ok) throw new Error(`Falha OCR (${res.status})`);
 
-    const j: any = await res.json();
+    const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const raw: string = j?.choices?.[0]?.message?.content ?? "";
     const clean = raw.replace(/```json|```/g, "").trim();
-    let parsed: any = {};
+    let parsed: Record<string, unknown> = {};
     try {
       const match = clean.match(/\{[\s\S]*\}/);
       parsed = match ? JSON.parse(match[0]) : {};
@@ -65,13 +71,13 @@ Regras:
       parsed = {};
     }
     return {
-      motorista: parsed.motorista ?? undefined,
-      placa: parsed.placa ?? undefined,
+      motorista: texto(parsed.motorista),
+      placa: texto(parsed.placa),
       viagem: parsed.viagem ? String(parsed.viagem) : undefined,
       quantidadeKg: typeof parsed.quantidadeKg === "number" ? parsed.quantidadeKg : undefined,
-      cliente: parsed.cliente ?? undefined,
-      tipoRacao: parsed.tipoRacao ?? undefined,
-      data: parsed.data ?? undefined,
+      cliente: texto(parsed.cliente),
+      tipoRacao: texto(parsed.tipoRacao),
+      data: texto(parsed.data),
       bruto: raw.slice(0, 500),
     };
   });
