@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS public.assinaturas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   fazenda_id UUID NOT NULL UNIQUE REFERENCES public.fazendas(id) ON DELETE CASCADE,
   plano TEXT NOT NULL CHECK (plano IN ('essencial', 'profissional', 'premium')),
-  periodo TEXT CHECK (periodo IN ('mensal', 'anual')),
+  periodo TEXT CHECK (periodo IN ('mensal')),
   status TEXT NOT NULL CHECK (status IN ('ativa', 'teste', 'carencia', 'suspensa', 'pausada', 'cancelada', 'expirada', 'pendente')),
   origem TEXT NOT NULL DEFAULT 'google_play' CHECK (origem IN ('google_play', 'cortesia')),
   produto_id TEXT,

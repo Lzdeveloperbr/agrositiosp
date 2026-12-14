@@ -13,11 +13,13 @@ Guia do que já está pronto no código e do que o dono do app precisa fazer no 
 
 ## Planos e preços
 
-| Plano | Mensal | Anual (2 meses grátis) | O que libera |
-|---|---|---|---|
-| **Essencial** | R$ 19,90 | R$ 199,00 | 1 lote ativo, lançamento do dia offline, pesagem guiada, silo ao vivo (estoque, autonomia, pedido), checklist, manejo, sanidade, equipe |
-| **Profissional** (mais escolhido) | R$ 39,90 | R$ 399,00 | Tudo do Essencial + até 4 lotes, piloto automático e gêmeo 3D, alertas no celular, fases de ração, diagnóstico de conversão e peso, planejamento de abate, relatórios PDF, histórico e comparativo, custos e resultado |
-| **Premium** | R$ 69,90 | R$ 699,00 | Tudo do Profissional + lotes ilimitados, assistente IA (texto e voz), análise das aves por foto, bot do WhatsApp, integrações (OneDrive, AVI Smart), suporte prioritário |
+Somente planos mensais, com renovação automática todo mês.
+
+| Plano | Preço por mês | O que libera |
+|---|---|---|
+| **Essencial** | R$ 19,90 | 1 lote ativo, lançamento do dia offline, pesagem guiada, silo ao vivo (estoque, autonomia, pedido), checklist, manejo, sanidade, equipe |
+| **Profissional** (mais escolhido) | R$ 39,90 | Tudo do Essencial + até 4 lotes, piloto automático e gêmeo 3D, alertas no celular, fases de ração, diagnóstico de conversão e peso, planejamento de abate, relatórios PDF, histórico e comparativo, custos e resultado |
+| **Premium** | R$ 69,90 | Tudo do Profissional + lotes ilimitados, assistente IA (texto e voz), análise das aves por foto, bot do WhatsApp, integrações (OneDrive, AVI Smart), suporte prioritário |
 
 Todos com **7 dias grátis** para novos assinantes. Os preços e benefícios ficam em `src/lib/planos.ts`; os preços cobrados de verdade são os cadastrados no Play Console (o app mostra os da loja quando aberto pelo Android).
 
@@ -66,17 +68,14 @@ Envie o `app-release-bundle.aab` gerado. **Guarde a chave `aviario-pro-upload.ke
 2. Copie o **SHA-256 do certificado da chave de assinatura do app**.
 3. Me mande esse código (não é segredo). Eu coloco em `public/.well-known/assetlinks.json`. Sem isso o app abre com uma barra de endereço no topo.
 
-### 6. Criar os 6 produtos de assinatura
+### 6. Criar os 3 produtos de assinatura
 Play Console → **Monetizar → Produtos → Assinaturas**. Crie exatamente estes IDs:
 
 | ID do produto | Plano base | Período | Preço |
 |---|---|---|---|
 | `aviario_essencial_mensal` | `mensal` | 1 mês | R$ 19,90 |
-| `aviario_essencial_anual` | `anual` | 1 ano | R$ 199,00 |
 | `aviario_profissional_mensal` | `mensal` | 1 mês | R$ 39,90 |
-| `aviario_profissional_anual` | `anual` | 1 ano | R$ 399,00 |
 | `aviario_premium_mensal` | `mensal` | 1 mês | R$ 69,90 |
-| `aviario_premium_anual` | `anual` | 1 ano | R$ 699,00 |
 
 Em cada produto:
 - **Um único plano base**, com renovação automática, marcado como **compatível com versões anteriores** (backward compatible). O app Android usa esse plano.
@@ -84,7 +83,7 @@ Em cada produto:
 - **Período de carência**: 7 dias. **Suspensão de conta**: 30 dias.
 - Ative o produto.
 
-Para trocar de plano dentro da mesma assinatura (upgrade/downgrade), coloque os 6 produtos no mesmo **grupo de assinaturas**, se o console oferecer.
+Para trocar de plano dentro da mesma assinatura (upgrade/downgrade), coloque os 3 produtos no mesmo **grupo de assinaturas**, se o console oferecer.
 
 ### 7. Conta de serviço (para o servidor conferir as compras)
 1. Google Cloud Console → crie (ou use) um projeto → **APIs e serviços** → ative **Google Play Android Developer API**.
@@ -130,10 +129,10 @@ Contas pessoais criadas depois de novembro de 2023 precisam de um **teste fechad
 Depois do teste fechado: **Produção → Criar versão** → envie o mesmo `.aab` → revisão do Google (alguns dias).
 
 ## Sugestões para atrair assinantes
-- **7 dias grátis** em todos os planos e **anual com 2 meses grátis** (já configurados).
+- **7 dias grátis** em todos os planos (já configurado).
 - Oferta de lançamento: no Play Console dá para criar uma oferta de **primeiro mês com preço promocional** (ex.: Profissional a R$ 19,90 no primeiro mês).
 - **Códigos promocionais** do Play Console para técnicos e integradoras divulgarem.
-- Mensagem central da loja: "uma assinatura para toda a equipe da granja" e "menos de R$ 0,55 por dia".
+- Mensagem central da loja: "uma assinatura para toda a equipe da granja" e "cerca de R$ 0,66 por dia".
 
 ### Descrição curta (sugestão)
 Gestão do frango de corte: lote, silo ao vivo, pesagem e abate no celular.

@@ -4,7 +4,8 @@
  */
 
 export type PlanoId = "essencial" | "profissional" | "premium";
-export type Periodo = "mensal" | "anual";
+/** Somente planos mensais. */
+export type Periodo = "mensal";
 
 export type Recurso =
   | "base" // central, lotes, lançamento rápido offline, pesagem, silo (estoque e pedido), checklist, manejo, sanidade, equipe
@@ -23,7 +24,6 @@ export type Plano = {
   chamada: string;
   destaque?: string;
   precoMensal: number;
-  precoAnual: number;
   maxLotesAtivos: number | null; // null = ilimitado
   recursos: Recurso[];
   beneficios: string[];
@@ -46,7 +46,6 @@ export const PLANOS: Record<PlanoId, Plano> = {
     nome: "Essencial",
     chamada: "Organize o lote e nunca perca um lançamento",
     precoMensal: 19.9,
-    precoAnual: 199,
     maxLotesAtivos: 1,
     recursos: BASE,
     beneficios: [
@@ -64,7 +63,6 @@ export const PLANOS: Record<PlanoId, Plano> = {
     chamada: "Mais peso, melhor conversão e o melhor dia de abate",
     destaque: "Mais escolhido",
     precoMensal: 39.9,
-    precoAnual: 399,
     maxLotesAtivos: 4,
     recursos: PRO,
     beneficios: [
@@ -82,7 +80,6 @@ export const PLANOS: Record<PlanoId, Plano> = {
     nome: "Premium",
     chamada: "Seu técnico de bolso com inteligência artificial",
     precoMensal: 69.9,
-    precoAnual: 699,
     maxLotesAtivos: null,
     recursos: PREMIUM,
     beneficios: [
@@ -100,17 +97,15 @@ export const ORDEM_PLANOS: PlanoId[] = ["essencial", "profissional", "premium"];
 export const DIAS_TESTE_GRATIS = 7;
 
 /** IDs dos produtos de assinatura no Google Play (um produto por plano e período). */
-export const produtoPlay = (plano: PlanoId, periodo: Periodo) => `aviario_${plano}_${periodo}`;
+export const produtoPlay = (plano: PlanoId, periodo: Periodo = "mensal") =>
+  `aviario_${plano}_${periodo}`;
 
 export function lerProdutoPlay(id: string): { plano: PlanoId; periodo: Periodo } | null {
-  const m = /^aviario_(essencial|profissional|premium)_(mensal|anual)$/.exec(id);
+  const m = /^aviario_(essencial|profissional|premium)_(mensal)$/.exec(id);
   return m ? { plano: m[1] as PlanoId, periodo: m[2] as Periodo } : null;
 }
 
-export const TODOS_PRODUTOS_PLAY = ORDEM_PLANOS.flatMap((p) => [
-  produtoPlay(p, "mensal"),
-  produtoPlay(p, "anual"),
-]);
+export const TODOS_PRODUTOS_PLAY = ORDEM_PLANOS.map((p) => produtoPlay(p));
 
 export function planoLibera(plano: PlanoId | null, recurso: Recurso): boolean {
   return !!plano && PLANOS[plano].recursos.includes(recurso);
@@ -180,7 +175,5 @@ export const planoEfetivo = (a: Assinatura | null, agora = new Date()): PlanoId 
   temAcesso(a, agora) ? a!.plano : null;
 
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-/** Preço por dia no plano anual, para a vitrine ("menos de R$ 0,55 por dia"). */
-export const precoPorDia = (p: Plano) => p.precoAnual / 365;
-/** Economia do anual em relação a 12 meses do mensal. */
-export const economiaAnual = (p: Plano) => p.precoMensal * 12 - p.precoAnual;
+/** Preço por dia no plano mensal, para a vitrine ("cerca de R$ 0,66 por dia"). */
+export const precoPorDia = (p: Plano) => p.precoMensal / 30;

@@ -21,13 +21,11 @@ import { confirmarCompraPlay } from "@/lib/assinatura.functions";
 import {
   brl,
   DIAS_TESTE_GRATIS,
-  economiaAnual,
   ORDEM_PLANOS,
   PLANOS,
   precoPorDia,
   produtoPlay,
   temAcesso,
-  type Periodo,
   type PlanoId,
   type StatusAssinatura,
 } from "@/lib/planos";
@@ -57,7 +55,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   const { codigo, fazendaNome, sair } = useFazenda();
   const { assinatura, plano, recarregar } = useAssinatura();
   const confirmar = useServerFn(confirmarCompraPlay);
-  const [periodo, setPeriodo] = useState<Periodo>("anual");
   const [noApp, setNoApp] = useState<boolean | null>(null);
   const [precosLoja, setPrecosLoja] = useState<Record<string, string>>({});
   const [comprando, setComprando] = useState<PlanoId | "restaurar" | null>(null);
@@ -71,7 +68,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
   async function assinar(id: PlanoId) {
     if (!codigo) return;
-    const produtoId = produtoPlay(id, periodo);
+    const produtoId = produtoPlay(id);
     setComprando(id);
     try {
       const token = await comprarNoPlay(produtoId);
@@ -160,7 +157,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             {assinatura.origem === "google_play" && (
               <Button asChild variant="outline" size="sm">
                 <a
-                  href={linkGerenciarAssinatura(produtoPlay(assinatura.plano, "mensal"))}
+                  href={linkGerenciarAssinatura(produtoPlay(assinatura.plano))}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -171,33 +168,12 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
           </Card>
         )}
 
-        <div className="flex justify-center">
-          <div
-            role="tablist"
-            aria-label="Período"
-            className="inline-flex rounded-full border border-border bg-card p-1"
-          >
-            {(["mensal", "anual"] as const).map((p) => (
-              <button
-                key={p}
-                role="tab"
-                aria-selected={periodo === p}
-                onClick={() => setPeriodo(p)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${periodo === p ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-              >
-                {p === "mensal" ? "Mensal" : "Anual · 2 meses grátis"}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="grid gap-4 md:grid-cols-3">
           {ORDEM_PLANOS.map((id) => {
             const p = PLANOS[id];
             const atual = plano === id;
             const destaque = !!p.destaque;
-            const precoLoja = precosLoja[produtoPlay(id, periodo)];
-            const preco = precoLoja ?? brl(periodo === "mensal" ? p.precoMensal : p.precoAnual);
+            const preco = precosLoja[produtoPlay(id)] ?? brl(p.precoMensal);
             return (
               <Card
                 key={id}
@@ -212,14 +188,10 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                 <p className="mt-1 min-h-10 text-sm text-muted-foreground">{p.chamada}</p>
                 <p className="mt-4 text-4xl font-extrabold tabular-nums">
                   {preco}
-                  <span className="text-base font-medium text-muted-foreground">
-                    /{periodo === "mensal" ? "mês" : "ano"}
-                  </span>
+                  <span className="text-base font-medium text-muted-foreground">/mês</span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {periodo === "anual"
-                    ? `equivale a ${brl(p.precoAnual / 12)}/mês · economize ${brl(economiaAnual(p))}`
-                    : `ou ${brl(p.precoAnual)}/ano (menos de ${brl(Math.ceil(precoPorDia(p) * 100) / 100)} por dia)`}
+                  cerca de {brl(Math.round(precoPorDia(p) * 100) / 100)} por dia · renova todo mês
                 </p>
                 <ul className="mt-5 flex-1 space-y-2">
                   {p.beneficios.map((b) => (

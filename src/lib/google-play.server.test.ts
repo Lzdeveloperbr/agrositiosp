@@ -90,12 +90,12 @@ describe("Google Play", () => {
       return new Response(
         JSON.stringify({
           subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
-          lineItems: [{ productId: "aviario_premium_anual" }],
+          lineItems: [{ productId: "aviario_premium_mensal" }],
         }),
       );
     });
     const sub = await consultarAssinatura("abc/123", conta, "br.com.aviariopro");
-    expect(sub.lineItems?.[0].productId).toBe("aviario_premium_anual");
+    expect(sub.lineItems?.[0].productId).toBe("aviario_premium_mensal");
     expect(chamadas[1]).toContain(
       "/applications/br.com.aviariopro/purchases/subscriptionsv2/tokens/abc%2F123",
     );

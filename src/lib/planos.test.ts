@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cabeLote,
-  economiaAnual,
+  precoPorDia,
   lerProdutoPlay,
   PLANOS,
   planoEfetivo,
@@ -38,17 +38,23 @@ describe("planos", () => {
   });
 
   it("maps Play product ids both ways", () => {
-    expect(produtoPlay("premium", "anual")).toBe("aviario_premium_anual");
+    expect(produtoPlay("premium")).toBe("aviario_premium_mensal");
+    expect(lerProdutoPlay("aviario_premium_anual")).toBeNull();
     expect(lerProdutoPlay("aviario_essencial_mensal")).toEqual({
       plano: "essencial",
       periodo: "mensal",
     });
     expect(lerProdutoPlay("outro")).toBeNull();
-    expect(TODOS_PRODUTOS_PLAY).toHaveLength(6);
+    expect(TODOS_PRODUTOS_PLAY).toEqual([
+      "aviario_essencial_mensal",
+      "aviario_profissional_mensal",
+      "aviario_premium_mensal",
+    ]);
   });
 
-  it("annual plan is cheaper than 12 months", () => {
-    for (const p of Object.values(PLANOS)) expect(economiaAnual(p)).toBeGreaterThan(p.precoMensal);
+  it("monthly prices stay under R$ 2,50 a day", () => {
+    for (const p of Object.values(PLANOS)) expect(precoPorDia(p)).toBeLessThan(2.5);
+    expect(precoPorDia(PLANOS.essencial)).toBeLessThan(0.67);
   });
 
   it("limits active lots per plan", () => {
