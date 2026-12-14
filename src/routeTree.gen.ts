@@ -26,6 +26,7 @@ import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as EntregasRacaoRouteImport } from './routes/entregas-racao'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as ExcelenciaLoteRouteImport } from './routes/excelencia-lote'
+import { Route as ExcluirContaRouteImport } from './routes/excluir-conta'
 import { Route as FichaLoteRouteImport } from './routes/ficha-lote'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as FinanceiroLoteRouteImport } from './routes/financeiro-lote'
@@ -37,6 +38,7 @@ import { Route as ModulosRouteImport } from './routes/modulos'
 import { Route as PainelAnaliticoRouteImport } from './routes/painel-analitico'
 import { Route as PesagemProRouteImport } from './routes/pesagem-pro'
 import { Route as PlanejamentoAbateRouteImport } from './routes/planejamento-abate'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as SiloRouteImport } from './routes/silo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -133,6 +135,11 @@ const ExcelenciaLoteRoute = ExcelenciaLoteRouteImport.update({
   path: '/excelencia-lote',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExcluirContaRoute = ExcluirContaRouteImport.update({
+  id: '/excluir-conta',
+  path: '/excluir-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FichaLoteRoute = FichaLoteRouteImport.update({
   id: '/ficha-lote',
   path: '/ficha-lote',
@@ -186,6 +193,11 @@ const PesagemProRoute = PesagemProRouteImport.update({
 const PlanejamentoAbateRoute = PlanejamentoAbateRouteImport.update({
   id: '/planejamento-abate',
   path: '/planejamento-abate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -257,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/entregas-racao': typeof EntregasRacaoRoute
   '/estoque': typeof EstoqueRoute
   '/excelencia-lote': typeof ExcelenciaLoteRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/ficha-lote': typeof FichaLoteRoute
   '/financeiro': typeof FinanceiroRoute
   '/financeiro-lote': typeof FinanceiroLoteRoute
@@ -268,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/painel-analitico': typeof PainelAnaliticoRoute
   '/pesagem-pro': typeof PesagemProRoute
   '/planejamento-abate': typeof PlanejamentoAbateRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -297,6 +311,7 @@ export interface FileRoutesByTo {
   '/entregas-racao': typeof EntregasRacaoRoute
   '/estoque': typeof EstoqueRoute
   '/excelencia-lote': typeof ExcelenciaLoteRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/ficha-lote': typeof FichaLoteRoute
   '/financeiro': typeof FinanceiroRoute
   '/financeiro-lote': typeof FinanceiroLoteRoute
@@ -308,6 +323,7 @@ export interface FileRoutesByTo {
   '/painel-analitico': typeof PainelAnaliticoRoute
   '/pesagem-pro': typeof PesagemProRoute
   '/planejamento-abate': typeof PlanejamentoAbateRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -338,6 +354,7 @@ export interface FileRoutesById {
   '/entregas-racao': typeof EntregasRacaoRoute
   '/estoque': typeof EstoqueRoute
   '/excelencia-lote': typeof ExcelenciaLoteRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/ficha-lote': typeof FichaLoteRoute
   '/financeiro': typeof FinanceiroRoute
   '/financeiro-lote': typeof FinanceiroLoteRoute
@@ -349,6 +366,7 @@ export interface FileRoutesById {
   '/painel-analitico': typeof PainelAnaliticoRoute
   '/pesagem-pro': typeof PesagemProRoute
   '/planejamento-abate': typeof PlanejamentoAbateRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -380,6 +398,7 @@ export interface FileRouteTypes {
     | '/entregas-racao'
     | '/estoque'
     | '/excelencia-lote'
+    | '/excluir-conta'
     | '/ficha-lote'
     | '/financeiro'
     | '/financeiro-lote'
@@ -391,6 +410,7 @@ export interface FileRouteTypes {
     | '/painel-analitico'
     | '/pesagem-pro'
     | '/planejamento-abate'
+    | '/privacidade'
     | '/relatorios'
     | '/silo'
     | '/sitemap.xml'
@@ -420,6 +440,7 @@ export interface FileRouteTypes {
     | '/entregas-racao'
     | '/estoque'
     | '/excelencia-lote'
+    | '/excluir-conta'
     | '/ficha-lote'
     | '/financeiro'
     | '/financeiro-lote'
@@ -431,6 +452,7 @@ export interface FileRouteTypes {
     | '/painel-analitico'
     | '/pesagem-pro'
     | '/planejamento-abate'
+    | '/privacidade'
     | '/relatorios'
     | '/silo'
     | '/sitemap.xml'
@@ -460,6 +482,7 @@ export interface FileRouteTypes {
     | '/entregas-racao'
     | '/estoque'
     | '/excelencia-lote'
+    | '/excluir-conta'
     | '/ficha-lote'
     | '/financeiro'
     | '/financeiro-lote'
@@ -471,6 +494,7 @@ export interface FileRouteTypes {
     | '/painel-analitico'
     | '/pesagem-pro'
     | '/planejamento-abate'
+    | '/privacidade'
     | '/relatorios'
     | '/silo'
     | '/sitemap.xml'
@@ -501,6 +525,7 @@ export interface RootRouteChildren {
   EntregasRacaoRoute: typeof EntregasRacaoRoute
   EstoqueRoute: typeof EstoqueRoute
   ExcelenciaLoteRoute: typeof ExcelenciaLoteRoute
+  ExcluirContaRoute: typeof ExcluirContaRoute
   FichaLoteRoute: typeof FichaLoteRoute
   FinanceiroRoute: typeof FinanceiroRoute
   FinanceiroLoteRoute: typeof FinanceiroLoteRoute
@@ -512,6 +537,7 @@ export interface RootRouteChildren {
   PainelAnaliticoRoute: typeof PainelAnaliticoRoute
   PesagemProRoute: typeof PesagemProRoute
   PlanejamentoAbateRoute: typeof PlanejamentoAbateRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   RelatoriosRoute: typeof RelatoriosRoute
   SiloRoute: typeof SiloRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -645,6 +671,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExcelenciaLoteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/excluir-conta': {
+      id: '/excluir-conta'
+      path: '/excluir-conta'
+      fullPath: '/excluir-conta'
+      preLoaderRoute: typeof ExcluirContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ficha-lote': {
       id: '/ficha-lote'
       path: '/ficha-lote'
@@ -720,6 +753,13 @@ declare module '@tanstack/react-router' {
       path: '/planejamento-abate'
       fullPath: '/planejamento-abate'
       preLoaderRoute: typeof PlanejamentoAbateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -813,6 +853,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntregasRacaoRoute: EntregasRacaoRoute,
   EstoqueRoute: EstoqueRoute,
   ExcelenciaLoteRoute: ExcelenciaLoteRoute,
+  ExcluirContaRoute: ExcluirContaRoute,
   FichaLoteRoute: FichaLoteRoute,
   FinanceiroRoute: FinanceiroRoute,
   FinanceiroLoteRoute: FinanceiroLoteRoute,
@@ -824,6 +865,7 @@ const rootRouteChildren: RootRouteChildren = {
   PainelAnaliticoRoute: PainelAnaliticoRoute,
   PesagemProRoute: PesagemProRoute,
   PlanejamentoAbateRoute: PlanejamentoAbateRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   RelatoriosRoute: RelatoriosRoute,
   SiloRoute: SiloRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

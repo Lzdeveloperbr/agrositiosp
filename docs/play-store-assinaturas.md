@@ -117,7 +117,8 @@ Granjas que já usam o app hoje passam a ver a vitrine de planos ao publicar. Se
 ### 10. Ficha da loja e políticas
 - **Descrição curta** (até 80 caracteres) e **descrição completa** (sugestões abaixo).
 - **Ícone 512×512**: `public/icon-512.png`. **Imagem de destaque 1024×500** e **pelo menos 2 capturas de tela de celular**: posso gerar a partir do app.
-- **Política de privacidade** (link obrigatório) e **forma de pedir exclusão da conta/dados** (obrigatória para apps com cadastro): preciso do seu nome ou razão social e e-mail de contato para escrever e publicar essas páginas.
+- **Política de privacidade** (link obrigatório): `https://agrositiosp.lovable.app/privacidade`
+- **Exclusão de conta e dados** (obrigatória para apps com cadastro): `https://agrositiosp.lovable.app/excluir-conta`. Dentro do app: menu → **Privacidade e dados**.
 - **Acesso ao app** para revisão: informe o código da granja de demonstração (`DEMO-REVISAO`, com cortesia).
 - **Segurança dos dados**: o app coleta nome do operador, dados da granja e fotos; envia dados ao provedor de IA nos recursos Premium; não vende dados.
 - **Classificação de conteúdo**: questionário (app de negócios, sem conteúdo sensível). **Público-alvo**: 18+.

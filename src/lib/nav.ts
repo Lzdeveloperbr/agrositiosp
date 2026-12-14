@@ -26,6 +26,7 @@ import {
   PieChart,
   Target,
   Crown,
+  ShieldCheck,
 } from "lucide-react";
 
 export type NavItem = {
@@ -264,6 +265,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Crown,
         desc: "Planos, upgrade e gestão da assinatura",
         tags: ["plano", "assinar", "pagamento", "premium"],
+      },
+      {
+        to: "/privacidade",
+        label: "Privacidade e dados",
+        icon: ShieldCheck,
+        desc: "Política de privacidade e pedido de exclusão da granja",
+        tags: ["privacidade", "lgpd", "excluir", "apagar dados"],
       },
       {
         to: "/backup",

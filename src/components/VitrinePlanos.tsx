@@ -268,6 +268,15 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
               <LogOut className="h-4 w-4" /> Sair da granja {codigo ? `(${codigo})` : ""}
             </Button>
           )}
+          <p className="text-center text-xs text-muted-foreground">
+            <a href="/privacidade" className="underline">
+              Política de privacidade
+            </a>{" "}
+            ·{" "}
+            <a href="/excluir-conta" className="underline">
+              Excluir conta e dados
+            </a>
+          </p>
         </div>
       </div>
     </div>
