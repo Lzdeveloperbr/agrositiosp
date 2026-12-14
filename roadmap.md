@@ -1,6 +1,7 @@
 # Roadmap
 
 - [x] Assinaturas (Essencial, Profissional, Premium) com cobrança Google Play, vitrine, bloqueio por plano nas telas e no servidor, notificações RTDN e configuração do app Android (TWA). 10 testes novos.
+- [x] Aviso para granjas que já usavam o app, mostrado uma vez antes da vitrine, e exclusão da granja na hora pelo app (/excluir-conta), com cópia dos dados antes.
 - [ ] Publicar na Play Store: conta de desenvolvedor, perfil de pagamentos, produtos, conta de serviço, Pub/Sub, SHA-256 no assetlinks, política de privacidade e teste fechado (ver docs/play-store-assinaturas.md). Bloqueado: depende das contas do dono no Google.
 
 - [x] Assistente IA com plano do piloto automático, fases de ração, diagnóstico de conversão e dia de maior IEP; notificações de lote vindas do plano do dia (teste do contexto com nuvem simulada).
