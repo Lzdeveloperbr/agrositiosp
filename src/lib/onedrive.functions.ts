@@ -95,31 +95,43 @@ async function fazendaPorCodigo(codigo: string) {
 }
 
 /** Status da conexão OneDrive. */
-export const onedriveStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const { ok } = creds();
-  if (!ok)
-    return {
-      conectado: false,
-      conta: null as string | null,
-      erro: "Conector do OneDrive não está ligado.",
-    };
-  try {
-    const me = await graphJson("/me/drive");
-    driveIdCache = me?.id ?? null;
-    return {
-      conectado: true,
-      conta: me?.owner?.user?.email ?? me?.owner?.user?.displayName ?? "OneDrive",
-      erro: null as string | null,
-    };
-  } catch (e) {
-    return { conectado: false, conta: null, erro: e instanceof Error ? e.message : String(e) };
-  }
-});
+export const onedriveStatus = createServerFn({ method: "POST" })
+  .inputValidator((d: { codigo: string }) => ({ codigo: String(d?.codigo ?? "") }))
+  .handler(async ({ data }) => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
+
+    const { ok } = creds();
+    if (!ok)
+      return {
+        conectado: false,
+        conta: null as string | null,
+        erro: "Conector do OneDrive não está ligado.",
+      };
+    try {
+      const me = await graphJson("/me/drive");
+      driveIdCache = me?.id ?? null;
+      return {
+        conectado: true,
+        conta: me?.owner?.user?.email ?? me?.owner?.user?.displayName ?? "OneDrive",
+        erro: null as string | null,
+      };
+    } catch (e) {
+      return { conectado: false, conta: null, erro: e instanceof Error ? e.message : String(e) };
+    }
+  });
 
 /** Lista pastas/arquivos para o usuário escolher a pasta monitorada. */
 export const onedriveListar = createServerFn({ method: "POST" })
-  .inputValidator((d: { pastaId?: string | null }) => ({ pastaId: d?.pastaId ?? null }))
+  .inputValidator((d: { codigo: string; pastaId?: string | null }) => ({
+    codigo: String(d?.codigo ?? ""),
+    pastaId: d?.pastaId ?? null,
+  }))
   .handler(async ({ data }) => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
     if (!creds().ok) throw new Error("Conector do OneDrive não está ligado.");
     const path = await drivePath(
       data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`,
@@ -334,6 +346,9 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
     limite: Math.min(Math.max(Number(d?.limite ?? 8), 1), 20),
   }))
   .handler(async ({ data }) => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
     if (!data.codigo) throw new Error("Fazenda não identificada");
     if (!creds().ok) throw new Error("Conector do OneDrive não está ligado.");
     const fazenda = await fazendaPorCodigo(data.codigo);
@@ -470,6 +485,9 @@ export const onedriveReprocessar = createServerFn({ method: "POST" })
     arquivoId: String(d.arquivoId),
   }))
   .handler(async ({ data }) => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
     const fazenda = await fazendaPorCodigo(data.codigo);
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
     await admin

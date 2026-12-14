@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgroIaRouteImport } from './routes/agro-ia'
 import { Route as AmbienciaRouteImport } from './routes/ambiencia'
 import { Route as AnaliseAvesRouteImport } from './routes/analise-aves'
+import { Route as AssinaturaRouteImport } from './routes/assinatura'
 import { Route as AutomacoesRouteImport } from './routes/automacoes'
 import { Route as BackupRouteImport } from './routes/backup'
 import { Route as CalendarioSanitarioRouteImport } from './routes/calendario-sanitario'
@@ -44,6 +45,7 @@ import { Route as TutorialRouteImport } from './routes/tutorial'
 import { Route as ApiPoultryChatRouteImport } from './routes/api/poultry-chat'
 import { Route as GranjaIndexRouteImport } from './routes/granja.index'
 import { Route as GranjaIdRouteImport } from './routes/granja.$id'
+import { Route as ApiPublicPlayRtdnRouteImport } from './routes/api/public/play-rtdn'
 import { Route as ApiPublicWhatsappRouteImport } from './routes/api/public/whatsapp'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,6 +66,11 @@ const AmbienciaRoute = AmbienciaRouteImport.update({
 const AnaliseAvesRoute = AnaliseAvesRouteImport.update({
   id: '/analise-aves',
   path: '/analise-aves',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssinaturaRoute = AssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AutomacoesRoute = AutomacoesRouteImport.update({
@@ -221,6 +228,11 @@ const GranjaIdRoute = GranjaIdRouteImport.update({
   path: '/granja/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlayRtdnRoute = ApiPublicPlayRtdnRouteImport.update({
+  id: '/api/public/play-rtdn',
+  path: '/api/public/play-rtdn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWhatsappRoute = ApiPublicWhatsappRouteImport.update({
   id: '/api/public/whatsapp',
   path: '/api/public/whatsapp',
@@ -232,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/agro-ia': typeof AgroIaRoute
   '/ambiencia': typeof AmbienciaRoute
   '/analise-aves': typeof AnaliseAvesRoute
+  '/assinatura': typeof AssinaturaRoute
   '/automacoes': typeof AutomacoesRoute
   '/backup': typeof BackupRoute
   '/calendario-sanitario': typeof CalendarioSanitarioRoute
@@ -263,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja/': typeof GranjaIndexRoute
+  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesByTo {
@@ -270,6 +284,7 @@ export interface FileRoutesByTo {
   '/agro-ia': typeof AgroIaRoute
   '/ambiencia': typeof AmbienciaRoute
   '/analise-aves': typeof AnaliseAvesRoute
+  '/assinatura': typeof AssinaturaRoute
   '/automacoes': typeof AutomacoesRoute
   '/backup': typeof BackupRoute
   '/calendario-sanitario': typeof CalendarioSanitarioRoute
@@ -301,6 +316,7 @@ export interface FileRoutesByTo {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja': typeof GranjaIndexRoute
+  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesById {
@@ -309,6 +325,7 @@ export interface FileRoutesById {
   '/agro-ia': typeof AgroIaRoute
   '/ambiencia': typeof AmbienciaRoute
   '/analise-aves': typeof AnaliseAvesRoute
+  '/assinatura': typeof AssinaturaRoute
   '/automacoes': typeof AutomacoesRoute
   '/backup': typeof BackupRoute
   '/calendario-sanitario': typeof CalendarioSanitarioRoute
@@ -340,6 +357,7 @@ export interface FileRoutesById {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja/': typeof GranjaIndexRoute
+  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRouteTypes {
@@ -349,6 +367,7 @@ export interface FileRouteTypes {
     | '/agro-ia'
     | '/ambiencia'
     | '/analise-aves'
+    | '/assinatura'
     | '/automacoes'
     | '/backup'
     | '/calendario-sanitario'
@@ -380,6 +399,7 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja/'
+    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -387,6 +407,7 @@ export interface FileRouteTypes {
     | '/agro-ia'
     | '/ambiencia'
     | '/analise-aves'
+    | '/assinatura'
     | '/automacoes'
     | '/backup'
     | '/calendario-sanitario'
@@ -418,6 +439,7 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja'
+    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   id:
     | '__root__'
@@ -425,6 +447,7 @@ export interface FileRouteTypes {
     | '/agro-ia'
     | '/ambiencia'
     | '/analise-aves'
+    | '/assinatura'
     | '/automacoes'
     | '/backup'
     | '/calendario-sanitario'
@@ -456,6 +479,7 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja/'
+    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   fileRoutesById: FileRoutesById
 }
@@ -464,6 +488,7 @@ export interface RootRouteChildren {
   AgroIaRoute: typeof AgroIaRoute
   AmbienciaRoute: typeof AmbienciaRoute
   AnaliseAvesRoute: typeof AnaliseAvesRoute
+  AssinaturaRoute: typeof AssinaturaRoute
   AutomacoesRoute: typeof AutomacoesRoute
   BackupRoute: typeof BackupRoute
   CalendarioSanitarioRoute: typeof CalendarioSanitarioRoute
@@ -495,6 +520,7 @@ export interface RootRouteChildren {
   ApiPoultryChatRoute: typeof ApiPoultryChatRoute
   GranjaIdRoute: typeof GranjaIdRoute
   GranjaIndexRoute: typeof GranjaIndexRoute
+  ApiPublicPlayRtdnRoute: typeof ApiPublicPlayRtdnRoute
   ApiPublicWhatsappRoute: typeof ApiPublicWhatsappRoute
 }
 
@@ -526,6 +552,13 @@ declare module '@tanstack/react-router' {
       path: '/analise-aves'
       fullPath: '/analise-aves'
       preLoaderRoute: typeof AnaliseAvesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assinatura': {
+      id: '/assinatura'
+      path: '/assinatura'
+      fullPath: '/assinatura'
+      preLoaderRoute: typeof AssinaturaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/automacoes': {
@@ -745,6 +778,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GranjaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/play-rtdn': {
+      id: '/api/public/play-rtdn'
+      path: '/api/public/play-rtdn'
+      fullPath: '/api/public/play-rtdn'
+      preLoaderRoute: typeof ApiPublicPlayRtdnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp': {
       id: '/api/public/whatsapp'
       path: '/api/public/whatsapp'
@@ -760,6 +800,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgroIaRoute: AgroIaRoute,
   AmbienciaRoute: AmbienciaRoute,
   AnaliseAvesRoute: AnaliseAvesRoute,
+  AssinaturaRoute: AssinaturaRoute,
   AutomacoesRoute: AutomacoesRoute,
   BackupRoute: BackupRoute,
   CalendarioSanitarioRoute: CalendarioSanitarioRoute,
@@ -791,6 +832,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPoultryChatRoute: ApiPoultryChatRoute,
   GranjaIdRoute: GranjaIdRoute,
   GranjaIndexRoute: GranjaIndexRoute,
+  ApiPublicPlayRtdnRoute: ApiPublicPlayRtdnRoute,
   ApiPublicWhatsappRoute: ApiPublicWhatsappRoute,
 }
 export const routeTree = rootRouteImport

@@ -31,6 +31,8 @@ import { AvicultureCommandCenter } from "@/components/AvicultureCommandCenter";
 import { AvicultureRecordQuality } from "@/components/AvicultureRecordQuality";
 import { LoteAutopilotPanel } from "@/components/LoteAutopilotPanel";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { useAssinatura } from "@/lib/cloud/assinatura";
+import { BloqueioPlano } from "@/components/BloqueioPlano";
 
 // Gráficos (recharts) carregam depois da primeira pintura, para a central abrir rápido.
 const PainelLoteAtivo = lazy(() =>
@@ -85,6 +87,7 @@ const ACOES = [
 ] as const;
 
 function Central() {
+  const { libera } = useAssinatura();
   const [lotes] = useLotes();
   const [tarefas] = useTarefas();
   const { fazendaId, fazendaNome, operador } = useFazenda();
@@ -168,7 +171,7 @@ function Central() {
             </Link>
           ))}
         </section>
-        <LoteAutopilotPanel />
+        {libera("piloto") ? <LoteAutopilotPanel /> : <BloqueioPlano recurso="piloto" compacto />}
 
         <section aria-label="Lote ativo">
           <SectionTitle title="Lote ativo" to="/granja" link="Todos os lotes" />
@@ -230,23 +233,25 @@ function Central() {
           </Card>
         </div>
 
-        <AIInsightsCard
-          context={JSON.stringify(
-            resumo && ativo
-              ? {
-                  lote: ativo.numero,
-                  idade_dias: resumo.idade,
-                  aves_vivas: resumo.vivas,
-                  mortalidade_pct: Number(resumo.mortalidadePct.toFixed(2)),
-                  peso_medido_g: resumo.ultimaPesagem?.pesoG ?? null,
-                  peso_previsto_hoje_g: Math.round(resumo.pesoProjetadoHojeG),
-                  peso_referencia_g: Math.round(resumo.pesoEsperadoHojeG),
-                  dias_sem_pesar: resumo.diasSemPesar,
-                  tarefas_pendentes: pendentes.length,
-                }
-              : { lote: null, tarefas_pendentes: pendentes.length },
-          )}
-        />
+        {libera("ia") && (
+          <AIInsightsCard
+            context={JSON.stringify(
+              resumo && ativo
+                ? {
+                    lote: ativo.numero,
+                    idade_dias: resumo.idade,
+                    aves_vivas: resumo.vivas,
+                    mortalidade_pct: Number(resumo.mortalidadePct.toFixed(2)),
+                    peso_medido_g: resumo.ultimaPesagem?.pesoG ?? null,
+                    peso_previsto_hoje_g: Math.round(resumo.pesoProjetadoHojeG),
+                    peso_referencia_g: Math.round(resumo.pesoEsperadoHojeG),
+                    dias_sem_pesar: resumo.diasSemPesar,
+                    tarefas_pendentes: pendentes.length,
+                  }
+                : { lote: null, tarefas_pendentes: pendentes.length },
+            )}
+          />
+        )}
       </div>
     </AppShell>
   );

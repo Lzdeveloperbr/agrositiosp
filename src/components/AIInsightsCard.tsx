@@ -5,16 +5,18 @@ import { Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { gerarInsightAgro } from "@/lib/ai.functions";
+import { useFazenda } from "@/lib/cloud/fazenda";
 
 export function AIInsightsCard({ context }: { context: string }) {
   const fn = useServerFn(gerarInsightAgro);
+  const { codigo } = useFazenda();
   const [loading, setLoading] = useState(false);
   const [texto, setTexto] = useState<string>("");
 
   async function rodar() {
     setLoading(true);
     try {
-      const r = await fn({ data: { context } });
+      const r = await fn({ data: { codigo: codigo ?? "", context } });
       setTexto(r.texto);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha ao gerar análise");

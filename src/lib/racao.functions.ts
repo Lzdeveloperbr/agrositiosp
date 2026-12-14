@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
 
-export type OcrNotaInput = { imagem: string };
+export type OcrNotaInput = { codigo: string; imagem: string };
 export type OcrNotaResult = {
   motorista?: string;
   placa?: string;
@@ -22,6 +22,9 @@ export const ocrNotaRacao = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }): Promise<OcrNotaResult> => {
+    await (
+      await import("@/lib/assinatura.server")
+    ).exigirRecursoPorCodigo(data.codigo, "racao_avancada");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY ausente");
 

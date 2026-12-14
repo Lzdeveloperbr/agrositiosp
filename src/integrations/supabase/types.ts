@@ -108,6 +108,63 @@ export type Database = {
           },
         ];
       };
+      assinaturas: {
+        Row: {
+          atualizado_em: string;
+          auto_renova: boolean;
+          compra_teste: boolean;
+          criado_em: string;
+          expira_em: string | null;
+          fazenda_id: string;
+          id: string;
+          origem: string;
+          periodo: string | null;
+          plano: string;
+          produto_id: string | null;
+          purchase_token: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          atualizado_em?: string;
+          auto_renova?: boolean;
+          compra_teste?: boolean;
+          criado_em?: string;
+          expira_em?: string | null;
+          fazenda_id: string;
+          id?: string;
+          origem?: string;
+          periodo?: string | null;
+          plano: string;
+          produto_id?: string | null;
+          purchase_token?: string | null;
+          status: string;
+        };
+        Update: {
+          atualizado_em?: string;
+          auto_renova?: boolean;
+          compra_teste?: boolean;
+          criado_em?: string;
+          expira_em?: string | null;
+          fazenda_id?: string;
+          id?: string;
+          origem?: string;
+          periodo?: string | null;
+          plano?: string;
+          produto_id?: string | null;
+          purchase_token?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_fazenda_id_fkey";
+            columns: ["fazenda_id"];
+            isOneToOne: true;
+            referencedRelation: "fazendas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       chuvas: {
         Row: {
           autor: string | null;

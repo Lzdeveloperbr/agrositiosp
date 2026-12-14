@@ -2,6 +2,8 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
+import { VitrinePlanos } from "@/components/VitrinePlanos";
+import { AssinaturaProvider, useAssinatura } from "@/lib/cloud/assinatura";
 
 import appCss from "../styles.css?url";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
@@ -99,7 +101,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <FazendaProvider>
-      <Gate />
+      <AssinaturaProvider>
+        <Gate />
+      </AssinaturaProvider>
     </FazendaProvider>
   );
 }
@@ -108,6 +112,14 @@ function Gate() {
   const { fazendaId, pronto } = useFazenda();
   if (!pronto) return <Splash />;
   if (!fazendaId) return <EntrarFazenda />;
+  return <PortaoAssinatura />;
+}
+
+/** O app só abre com assinatura ativa; sem ela, mostra a vitrine de planos. */
+function PortaoAssinatura() {
+  const { carregando, plano } = useAssinatura();
+  if (carregando) return <Splash />;
+  if (!plano) return <VitrinePlanos obrigatoria />;
   return <Outlet />;
 }
 

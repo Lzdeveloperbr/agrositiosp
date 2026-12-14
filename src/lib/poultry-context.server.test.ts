@@ -43,6 +43,13 @@ const tabelas: Record<string, unknown> = {
   silo_pesagens: [],
   silo_config: [],
   tarefas: [],
+  assinaturas: {
+    plano: "premium",
+    status: "ativa",
+    origem: "google_play",
+    expira_em: "2099-01-01T00:00:00Z",
+    auto_renova: true,
+  },
 };
 
 vi.mock("@supabase/supabase-js", () => ({
@@ -76,5 +83,15 @@ describe("contexto do assistente", () => {
     expect(a.fases_racao?.fase_atual).toBe("Crescimento");
     expect(a.diagnostico_conversao_peso?.consumo_medido_por_pesagem_do_silo).toBe(false);
     expect(a.abate?.dia_maior_iep).toBeGreaterThanOrEqual(28);
+  });
+
+  it("blocks the assistant without a Premium subscription", async () => {
+    const original = tabelas.assinaturas;
+    tabelas.assinaturas = { ...(original as object), plano: "profissional" };
+    const { getPoultryContext } = await import("./poultry-context.server");
+    await expect(getPoultryContext("GRANJA")).rejects.toThrow(/plano Premium/);
+    tabelas.assinaturas = null;
+    await expect(getPoultryContext("GRANJA")).rejects.toThrow(/Assinatura inativa/);
+    tabelas.assinaturas = original;
   });
 });

@@ -25,6 +25,7 @@ import jsPDF from "jspdf";
 import { SITIO } from "@/lib/pdf";
 import { savePdf } from "@/lib/pdfHistory";
 import { hojeISO } from "@/lib/data";
+import { useFazenda } from "@/lib/cloud/fazenda";
 
 export const Route = createFileRoute("/analise-aves")({
   head: () => ({
@@ -60,6 +61,7 @@ type FotoLocal = { id: string; dataUrl: string; nome: string };
 
 function AnaliseAvesPage() {
   const fn = useServerFn(analisarAvesFoto);
+  const { codigo } = useFazenda();
   const fileRef = useRef<HTMLInputElement>(null);
   const [fotos, setFotos] = useState<FotoLocal[]>([]);
   const [loading, setLoading] = useState(false);
@@ -142,7 +144,9 @@ function AnaliseAvesPage() {
         data_avaliacao: hojeISO(),
         propriedade: SITIO.nome,
       });
-      const r = await fn({ data: { context, fotos: fotos.map((f) => f.dataUrl) } });
+      const r = await fn({
+        data: { codigo: codigo ?? "", context, fotos: fotos.map((f) => f.dataUrl) },
+      });
       setTexto(r.texto);
       toast.success("Laudo gerado");
     } catch (e) {

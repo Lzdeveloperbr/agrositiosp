@@ -50,6 +50,8 @@ import { toast } from "sonner";
 import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { refPesoG } from "@/lib/silo";
+import { useAssinatura } from "@/lib/cloud/assinatura";
+import { cabeLote, PLANOS } from "@/lib/planos";
 
 export const Route = createFileRoute("/granja/")({
   head: () => ({
@@ -72,6 +74,7 @@ export const Route = createFileRoute("/granja/")({
 });
 
 function GranjaPage() {
+  const { plano } = useAssinatura();
   const [lotes, setLotes] = useLotes();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
@@ -84,6 +87,13 @@ function GranjaPage() {
   });
 
   const criar = () => {
+    const ativos = lotes.filter((l) => !l.encerrado).length;
+    if (!cabeLote(plano, ativos)) {
+      toast.error(
+        `Seu plano permite ${plano ? PLANOS[plano].maxLotesAtivos : 0} lote(s) ativo(s). Encerre um lote ou faça o upgrade em Assinatura.`,
+      );
+      return;
+    }
     if (!form.numero.trim()) {
       toast.error("Informe o número do lote");
       return;

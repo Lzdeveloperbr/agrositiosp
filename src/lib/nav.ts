@@ -25,6 +25,7 @@ import {
   MessagesSquare,
   PieChart,
   Target,
+  Crown,
 } from "lucide-react";
 
 export type NavItem = {
@@ -256,6 +257,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: BellRing,
         desc: "Avisos recorrentes",
         tags: ["alerta"],
+      },
+      {
+        to: "/assinatura",
+        label: "Assinatura",
+        icon: Crown,
+        desc: "Planos, upgrade e gestão da assinatura",
+        tags: ["plano", "assinar", "pagamento", "premium"],
       },
       {
         to: "/backup",

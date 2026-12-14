@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Assinaturas (Essencial, Profissional, Premium) com cobrança Google Play, vitrine, bloqueio por plano nas telas e no servidor, notificações RTDN e configuração do app Android (TWA). 10 testes novos.
+- [ ] Publicar na Play Store: conta de desenvolvedor, perfil de pagamentos, produtos, conta de serviço, Pub/Sub, SHA-256 no assetlinks, política de privacidade e teste fechado (ver docs/play-store-assinaturas.md). Bloqueado: depende das contas do dono no Google.
+
 - [x] Assistente IA com plano do piloto automático, fases de ração, diagnóstico de conversão e dia de maior IEP; notificações de lote vindas do plano do dia (teste do contexto com nuvem simulada).
 - [ ] Validar respostas do assistente com dados reais. Bloqueado: sem código de granja na sessão de teste.
 

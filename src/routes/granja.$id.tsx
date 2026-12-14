@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { refPesoG } from "@/lib/silo";
+import { useAssinatura } from "@/lib/cloud/assinatura";
 
 export const Route = createFileRoute("/granja/$id")({
   head: () => ({
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/granja/$id")({
 });
 
 function LoteDetalhe() {
+  const { libera } = useAssinatura();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [lotes, setLotes] = useLotes();
@@ -146,7 +148,16 @@ function LoteDetalhe() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => gerarRelatorioLote(lote)}>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  libera("relatorios")
+                    ? gerarRelatorioLote(lote)
+                    : toast.info(
+                        "Relatório em PDF disponível no plano Profissional. Veja em Assinatura.",
+                      )
+                }
+              >
                 <FileText className="h-4 w-4 mr-1" /> PDF
               </Button>
               <Button variant="outline" onClick={encerrar}>

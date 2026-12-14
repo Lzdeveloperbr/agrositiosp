@@ -7,6 +7,7 @@ type ParteMensagem =
   | { type: "image_url"; image_url: { url: string }; _label?: string };
 
 export type AIInsightInput = {
+  codigo: string;
   context: string;
   question?: string;
 };
@@ -18,6 +19,7 @@ export const gerarInsightAgro = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
+    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY ausente");
 
@@ -59,6 +61,7 @@ Seja direto, sem rodeios, use números reais do contexto. Responda em Markdown l
 
 // ===== Relatório diário com imagens (multimodal) =====
 export type RelatorioDiarioInput = {
+  codigo: string;
   context: string; // JSON string com respostas, clima, energia, etc
   fotos: string[]; // dataUrls (jpeg/png base64) — máx 6
   instrucoes?: string; // override do prompt do usuário
@@ -78,6 +81,7 @@ export const gerarRelatorioDiarioIA = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
+    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY ausente");
 
@@ -140,6 +144,7 @@ Seja técnico, direto, sem encheção. Não invente dados que não estão no con
 
 // ===== Análise veterinária de aves por foto =====
 export type AnaliseAvesInput = {
+  codigo: string;
   context: string; // JSON: idade, linhagem, sexo, qtd, mortalidade, peso médio, observações
   fotos: string[]; // dataUrls (jpeg/png base64) — máx 8
 };
@@ -158,6 +163,7 @@ export const analisarAvesFoto = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
+    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY ausente");
 
