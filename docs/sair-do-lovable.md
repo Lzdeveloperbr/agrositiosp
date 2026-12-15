@@ -48,11 +48,13 @@ Secrets no GitHub:
 4. **My Profile → API Tokens → Create Token** → modelo **Edit Cloudflare Workers** →
    _Continue_ → _Create Token_. Copie o token.
 
-| Nome                    | Valor                                            |
-| ----------------------- | ------------------------------------------------ |
-| `CLOUDFLARE_API_TOKEN`  | token do passo 4                                 |
-| `CLOUDFLARE_ACCOUNT_ID` | Account ID                                       |
-| `APP_URL`               | `https://aviario-pro.SEU-SUBDOMINIO.workers.dev` |
+| Nome                   | Valor            |
+| ---------------------- | ---------------- |
+| `CLOUDFLARE_API_TOKEN` | token do passo 4 |
+
+O Account ID já está no arquivo de publicação. O `APP_URL`
+(`https://aviario-pro.SEU-SUBDOMINIO.workers.dev`) é opcional: sem ele, o app usa o próprio
+endereço em que está aberto.
 
 ## 3. Google Gemini (IA do app)
 
@@ -75,7 +77,8 @@ No painel do Mercado Pago, em **Webhooks**, troque a URL de produção para
 ## 5. Publicar
 
 1. Mescle o PR no `main` (ou, em **Actions → Publicar app → Run workflow**, rode na mão).
-2. Acompanhe em **Actions**. Quando ficar verde, o app está no ar no endereço do `APP_URL`.
+2. Acompanhe em **Actions**. Quando ficar verde, o app está no ar em
+   `https://aviario-pro.SEU-SUBDOMINIO.workers.dev`.
    Sem os secrets, o workflow só avisa o que falta e não publica nada.
 
 ## 6. Trazer sua granja do app antigo
@@ -101,7 +104,7 @@ set plano = excluded.plano, status = 'ativa', origem = 'cortesia', expira_em = n
 
 ## 7. Celular (APK) e bot
 
-- Gere o APK em **pwabuilder.com** com o endereço novo (`APP_URL`). Veja `docs/apk-mercado-pago.md`.
+- Gere o APK em **pwabuilder.com** com o endereço novo do app. Veja `docs/apk-mercado-pago.md`.
 - Bot do WhatsApp: troque o endereço da API para o novo e crie o secret `WHATSAPP_BOT_API_KEY`
   com a mesma chave usada no bot.
 - Opcional: `GOOGLE_MAPS_API_KEY` (busca de endereço de fornecedores).
