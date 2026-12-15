@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
-  CreditCard,
   Crown,
   ExternalLink,
-  QrCode,
   Loader2,
   LogOut,
   RotateCcw,
@@ -15,23 +13,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { useAssinatura } from "@/lib/cloud/assinatura";
-import {
-  cancelarCartao,
-  conferirPagamento,
-  iniciarPagamento,
-  type MeioPagamento,
-} from "@/lib/mercado-pago.functions";
+import { cancelarCartao, conferirPagamento, iniciarPagamento } from "@/lib/mercado-pago.functions";
 import {
   brl,
   diasParaVencer,
@@ -65,9 +49,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   const pagar = useServerFn(iniciarPagamento);
   const conferir = useServerFn(conferirPagamento);
   const cancelar = useServerFn(cancelarCartao);
-  const [escolhido, setEscolhido] = useState<PlanoId | null>(null);
-  const [email, setEmail] = useState("");
-  const [abrindo, setAbrindo] = useState<MeioPagamento | null>(null);
+  const [abrindo, setAbrindo] = useState<PlanoId | null>(null);
   const [conferindo, setConferindo] = useState(false);
 
   // Volta do Mercado Pago: confere o pagamento na hora e espera a liberação.
@@ -116,11 +98,12 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
   const dias = diasParaVencer(assinatura);
 
-  async function abrirPagamento(meio: MeioPagamento) {
-    if (!codigo || !escolhido) return;
-    setAbrindo(meio);
+  /** Abre o checkout do Mercado Pago; lá a pessoa escolhe Pix, boleto ou cartão. */
+  async function abrirPagamento(id: PlanoId) {
+    if (!codigo || abrindo) return;
+    setAbrindo(id);
     try {
-      const { url } = await pagar({ data: { codigo, plano: escolhido, meio, email } });
+      const { url } = await pagar({ data: { codigo, plano: id, meio: "pix" } });
       window.location.href = url;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
@@ -240,7 +223,11 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
               !assinatura.autoRenova &&
               dias !== null &&
               dias <= 5 && (
-                <Button size="sm" onClick={() => setEscolhido(assinatura.plano)}>
+                <Button
+                  size="sm"
+                  onClick={() => abrirPagamento(assinatura.plano)}
+                  disabled={!!abrindo}
+                >
                   {dias > 0 ? `Vence em ${dias} dia${dias > 1 ? "s" : ""}: pagar` : "Pagar agora"}
                 </Button>
               )}
@@ -281,7 +268,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                   <span className="text-base font-medium text-muted-foreground">/mês</span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  cerca de {brl(Math.round(precoPorDia(p) * 100) / 100)} por dia · renova todo mês
+                  cerca de {brl(Math.round(precoPorDia(p) * 100) / 100)} por dia · pago por mês
                 </p>
                 <ul className="mt-5 flex-1 space-y-2">
                   {p.beneficios.map((b) => (
@@ -293,9 +280,10 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                 <Button
                   className="mt-6 h-12 w-full text-base"
                   variant={destaque || atual ? "default" : "outline"}
-                  disabled={!!comprando || (atual && !!assinatura?.autoRenova)}
-                  onClick={() => setEscolhido(id)}
+                  disabled={!!comprando || !!abrindo || (atual && !!assinatura?.autoRenova)}
+                  onClick={() => abrirPagamento(id)}
                 >
+                  {abrindo === id && <Loader2 className="h-4 w-4 animate-spin" />}
                   {atual
                     ? assinatura?.autoRenova
                       ? "Seu plano atual"
@@ -315,8 +303,8 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             Mercado Pago: Pix, boleto ou cartão. Liberação automática.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
-            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Cancele quando quiser; o
-            acesso continua até o fim do período pago.
+            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Sem fidelidade: cada
+            pagamento libera 30 dias e avisamos antes de vencer.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Família e funcionários usam o
@@ -341,73 +329,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
           </p>
         </div>
       </div>
-      <Dialog open={!!escolhido} onOpenChange={(v) => !v && !abrindo && setEscolhido(null)}>
-        <DialogContent className="max-w-md">
-          {escolhido && (
-            <>
-              <DialogHeader>
-                <DialogTitle>
-                  Plano {PLANOS[escolhido].nome} · {brl(PLANOS[escolhido].precoMensal)}/mês
-                </DialogTitle>
-                <DialogDescription>
-                  Escolha como pagar. A liberação é automática assim que o Mercado Pago confirmar.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div className="rounded-xl border border-border p-4">
-                  <p className="flex items-center gap-2 font-semibold">
-                    <QrCode className="h-4 w-4 text-primary" /> Pix ou boleto · 1 mês
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Paga um mês por vez. Pix libera na hora; boleto, quando compensar. Avisamos
-                    antes de vencer.
-                  </p>
-                  <Button
-                    className="mt-3 h-11 w-full"
-                    onClick={() => abrirPagamento("pix")}
-                    disabled={!!abrindo}
-                  >
-                    {abrindo === "pix" && <Loader2 className="h-4 w-4 animate-spin" />}
-                    Pagar {brl(PLANOS[escolhido].precoMensal)} com Pix ou boleto
-                  </Button>
-                </div>
-                <div className="rounded-xl border border-border p-4">
-                  <p className="flex items-center gap-2 font-semibold">
-                    <CreditCard className="h-4 w-4 text-primary" /> Cartão de crédito · renova
-                    sozinho
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Cobrado todo mês no cartão, sem se preocupar com vencimento. Cancele quando
-                    quiser.
-                  </p>
-                  <Label htmlFor="mp-email" className="mt-3 block text-xs">
-                    Seu e-mail (o mesmo da conta Mercado Pago, se tiver)
-                  </Label>
-                  <Input
-                    id="mp-email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="voce@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1"
-                  />
-                  <Button
-                    variant="outline"
-                    className="mt-3 h-11 w-full"
-                    onClick={() => abrirPagamento("cartao")}
-                    disabled={!!abrindo || !email.includes("@")}
-                  >
-                    {abrindo === "cartao" && <Loader2 className="h-4 w-4 animate-spin" />}
-                    Assinar no cartão
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

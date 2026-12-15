@@ -84,10 +84,10 @@ export const PLANOS: Record<PlanoId, Plano> = {
     recursos: PREMIUM,
     beneficios: [
       "Tudo do Profissional, com lotes ilimitados",
-      "Assistente IA por texto e voz com os dados do seu lote",
+      "Assistente IA com os dados do seu lote",
       "Análise das aves por foto",
       "Bot do WhatsApp: plano do dia e lançamentos por mensagem",
-      "Integrações: OneDrive e consultor AVI Smart",
+      "Integração com o consultor AVI Smart",
       "Suporte prioritário",
     ],
   },

@@ -11,7 +11,8 @@ import { CloudDownload, Upload, Users } from "lucide-react";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
-export function EntrarFazenda() {
+/** `onVoltar`: volta para a apresentação do app (quando a tela veio de lá). */
+export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
   const { entrar, criar, setOperador } = useFazenda();
   const [modo, setModo] = useState<"entrar" | "criar">("entrar");
   const [codigo, setCodigo] = useState("");
@@ -205,6 +206,11 @@ export function EntrarFazenda() {
         <p className="text-center text-[10px] uppercase tracking-[0.28em] text-muted-foreground/60">
           Manejo · Nutrição · Sanidade · Resultados
         </p>
+        {onVoltar && (
+          <Button variant="ghost" size="sm" className="w-full" onClick={onVoltar}>
+            ← Conhecer o Aviário Pro
+          </Button>
+        )}
         <p className="text-center text-xs text-muted-foreground">
           Ao entrar, você concorda com a{" "}
           <a href="/privacidade" className="text-primary underline">

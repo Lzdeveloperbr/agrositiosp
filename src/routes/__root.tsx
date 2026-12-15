@@ -10,6 +10,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
+import { Apresentacao } from "@/components/Apresentacao";
 import { VitrinePlanos } from "@/components/VitrinePlanos";
 import { AvisoAssinatura } from "@/components/AvisoAssinatura";
 import { AssinaturaProvider, useAssinatura } from "@/lib/cloud/assinatura";
@@ -17,6 +18,9 @@ import { AssinaturaProvider, useAssinatura } from "@/lib/cloud/assinatura";
 import appCss from "../styles.css?url";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 import { ROTAS_PUBLICAS } from "@/lib/legal";
+
+/** Endereço público do site (definido na publicação quando houver domínio próprio). */
+const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, "");
 
 function NotFoundComponent() {
   return (
@@ -80,7 +84,7 @@ export const Route = createRootRoute({
           "@context": "https://schema.org",
           "@type": "WebApplication",
           name: "Aviário Pro",
-          url: "https://agrositiosp.lovable.app",
+          ...(SITE_URL ? { url: SITE_URL } : {}),
           applicationCategory: "BusinessApplication",
           description: "Gestão profissional de frango de corte.",
           inLanguage: "pt-BR",
@@ -121,10 +125,17 @@ function RootComponent() {
 function Gate() {
   const { fazendaId, pronto } = useFazenda();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Política de privacidade e exclusão de dados abrem para qualquer pessoa (exigência da Play Store).
+  const pediuEntrar = useRouterState({ select: (s) => s.location.searchStr.includes("entrar") });
+  const [entrando, setEntrando] = useState(false);
+  // Apresentação, privacidade e exclusão de dados abrem para qualquer pessoa.
   if (ROTAS_PUBLICAS.includes(pathname)) return <Outlet />;
   if (!pronto) return <Splash />;
-  if (!fazendaId) return <EntrarFazenda />;
+  if (!fazendaId) {
+    // Na raiz, quem ainda não tem granja vê a apresentação antes de entrar.
+    if (pathname === "/" && !entrando && !pediuEntrar)
+      return <Apresentacao onComecar={() => setEntrando(true)} />;
+    return <EntrarFazenda onVoltar={pathname === "/" ? () => setEntrando(false) : undefined} />;
+  }
   return <PortaoAssinatura />;
 }
 

@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://agrositiosp.lovable.app";
-
 interface SitemapEntry {
   path: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
@@ -12,17 +10,14 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const BASE_URL = new URL(request.url).origin;
+        // Só páginas abertas sem login; o resto do app pede o código da granja.
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "daily", priority: "1.0" },
-          { path: "/granja", changefreq: "daily", priority: "0.9" },
-          { path: "/manejo", changefreq: "weekly", priority: "0.8" },
-          { path: "/silo", changefreq: "daily", priority: "0.8" },
-          { path: "/pesagem-pro", changefreq: "weekly", priority: "0.7" },
-          { path: "/ambiencia", changefreq: "weekly", priority: "0.7" },
-          { path: "/calendario-sanitario", changefreq: "weekly", priority: "0.7" },
-          { path: "/custos", changefreq: "weekly", priority: "0.6" },
-          { path: "/relatorios", changefreq: "monthly", priority: "0.6" },
+          { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/conheca", changefreq: "weekly", priority: "0.9" },
+          { path: "/privacidade", changefreq: "yearly", priority: "0.3" },
+          { path: "/excluir-conta", changefreq: "yearly", priority: "0.2" },
         ];
 
         const urls = entries.map((e) =>

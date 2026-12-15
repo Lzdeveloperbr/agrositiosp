@@ -20,6 +20,7 @@ import { Route as CalendarioSanitarioRouteImport } from './routes/calendario-san
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ChecklistGranjaRouteImport } from './routes/checklist-granja'
 import { Route as ComparativoLotesRouteImport } from './routes/comparativo-lotes'
+import { Route as ConhecaRouteImport } from './routes/conheca'
 import { Route as CursoAviculturaRouteImport } from './routes/curso-avicultura'
 import { Route as CustosRouteImport } from './routes/custos'
 import { Route as DiarioRouteImport } from './routes/diario'
@@ -40,6 +41,7 @@ import { Route as PesagemProRouteImport } from './routes/pesagem-pro'
 import { Route as PlanejamentoAbateRouteImport } from './routes/planejamento-abate'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SiloRouteImport } from './routes/silo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TarefasRouteImport } from './routes/tarefas'
@@ -104,6 +106,11 @@ const ChecklistGranjaRoute = ChecklistGranjaRouteImport.update({
 const ComparativoLotesRoute = ComparativoLotesRouteImport.update({
   id: '/comparativo-lotes',
   path: '/comparativo-lotes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConhecaRoute = ConhecaRouteImport.update({
+  id: '/conheca',
+  path: '/conheca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CursoAviculturaRoute = CursoAviculturaRouteImport.update({
@@ -206,6 +213,11 @@ const RelatoriosRoute = RelatoriosRouteImport.update({
   path: '/relatorios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SiloRoute = SiloRouteImport.update({
   id: '/silo',
   path: '/silo',
@@ -269,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRoute
   '/checklist-granja': typeof ChecklistGranjaRoute
   '/comparativo-lotes': typeof ComparativoLotesRoute
+  '/conheca': typeof ConhecaRoute
   '/curso-avicultura': typeof CursoAviculturaRoute
   '/custos': typeof CustosRoute
   '/diario': typeof DiarioRoute
@@ -289,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/planejamento-abate': typeof PlanejamentoAbateRoute
   '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarefas': typeof TarefasRoute
@@ -312,6 +326,7 @@ export interface FileRoutesByTo {
   '/chat': typeof ChatRoute
   '/checklist-granja': typeof ChecklistGranjaRoute
   '/comparativo-lotes': typeof ComparativoLotesRoute
+  '/conheca': typeof ConhecaRoute
   '/curso-avicultura': typeof CursoAviculturaRoute
   '/custos': typeof CustosRoute
   '/diario': typeof DiarioRoute
@@ -332,6 +347,7 @@ export interface FileRoutesByTo {
   '/planejamento-abate': typeof PlanejamentoAbateRoute
   '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarefas': typeof TarefasRoute
@@ -356,6 +372,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRoute
   '/checklist-granja': typeof ChecklistGranjaRoute
   '/comparativo-lotes': typeof ComparativoLotesRoute
+  '/conheca': typeof ConhecaRoute
   '/curso-avicultura': typeof CursoAviculturaRoute
   '/custos': typeof CustosRoute
   '/diario': typeof DiarioRoute
@@ -376,6 +393,7 @@ export interface FileRoutesById {
   '/planejamento-abate': typeof PlanejamentoAbateRoute
   '/privacidade': typeof PrivacidadeRoute
   '/relatorios': typeof RelatoriosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/silo': typeof SiloRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tarefas': typeof TarefasRoute
@@ -401,6 +419,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checklist-granja'
     | '/comparativo-lotes'
+    | '/conheca'
     | '/curso-avicultura'
     | '/custos'
     | '/diario'
@@ -421,6 +440,7 @@ export interface FileRouteTypes {
     | '/planejamento-abate'
     | '/privacidade'
     | '/relatorios'
+    | '/robots.txt'
     | '/silo'
     | '/sitemap.xml'
     | '/tarefas'
@@ -444,6 +464,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checklist-granja'
     | '/comparativo-lotes'
+    | '/conheca'
     | '/curso-avicultura'
     | '/custos'
     | '/diario'
@@ -464,6 +485,7 @@ export interface FileRouteTypes {
     | '/planejamento-abate'
     | '/privacidade'
     | '/relatorios'
+    | '/robots.txt'
     | '/silo'
     | '/sitemap.xml'
     | '/tarefas'
@@ -487,6 +509,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checklist-granja'
     | '/comparativo-lotes'
+    | '/conheca'
     | '/curso-avicultura'
     | '/custos'
     | '/diario'
@@ -507,6 +530,7 @@ export interface FileRouteTypes {
     | '/planejamento-abate'
     | '/privacidade'
     | '/relatorios'
+    | '/robots.txt'
     | '/silo'
     | '/sitemap.xml'
     | '/tarefas'
@@ -531,6 +555,7 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRoute
   ChecklistGranjaRoute: typeof ChecklistGranjaRoute
   ComparativoLotesRoute: typeof ComparativoLotesRoute
+  ConhecaRoute: typeof ConhecaRoute
   CursoAviculturaRoute: typeof CursoAviculturaRoute
   CustosRoute: typeof CustosRoute
   DiarioRoute: typeof DiarioRoute
@@ -551,6 +576,7 @@ export interface RootRouteChildren {
   PlanejamentoAbateRoute: typeof PlanejamentoAbateRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   RelatoriosRoute: typeof RelatoriosRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SiloRoute: typeof SiloRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TarefasRoute: typeof TarefasRoute
@@ -640,6 +666,13 @@ declare module '@tanstack/react-router' {
       path: '/comparativo-lotes'
       fullPath: '/comparativo-lotes'
       preLoaderRoute: typeof ComparativoLotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conheca': {
+      id: '/conheca'
+      path: '/conheca'
+      fullPath: '/conheca'
+      preLoaderRoute: typeof ConhecaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/curso-avicultura': {
@@ -782,6 +815,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelatoriosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/silo': {
       id: '/silo'
       path: '/silo'
@@ -867,6 +907,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRoute,
   ChecklistGranjaRoute: ChecklistGranjaRoute,
   ComparativoLotesRoute: ComparativoLotesRoute,
+  ConhecaRoute: ConhecaRoute,
   CursoAviculturaRoute: CursoAviculturaRoute,
   CustosRoute: CustosRoute,
   DiarioRoute: DiarioRoute,
@@ -887,6 +928,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanejamentoAbateRoute: PlanejamentoAbateRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   RelatoriosRoute: RelatoriosRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SiloRoute: SiloRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TarefasRoute: TarefasRoute,
