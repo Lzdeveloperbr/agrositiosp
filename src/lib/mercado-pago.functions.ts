@@ -61,7 +61,12 @@ export const comecarTesteGratis = createServerFn({ method: "POST" })
       expira_em: expira,
       teste_usado: true,
     });
-    if (error) throw new Error("O teste grátis desta granja já foi usado. Escolha um plano.");
+    if (error?.code === "23505")
+      throw new Error("O teste grátis desta granja já foi usado. Escolha um plano.");
+    if (error) {
+      console.error("comecarTesteGratis", error);
+      throw new Error("Não foi possível começar o teste agora. Tente de novo em instantes.");
+    }
     return { expiraEm: expira };
   });
 
