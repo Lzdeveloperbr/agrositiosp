@@ -102,6 +102,24 @@ on conflict (fazenda_id) do update
 set plano = excluded.plano, status = 'ativa', origem = 'cortesia', expira_em = null;
 ```
 
+## Domínio próprio (opcional)
+
+1. Compre o domínio no **registro.br** (ex.: `aviariopro.com.br`, cerca de R$ 40 por ano).
+2. No Cloudflare: **Adicionar → Conectar um domínio** (plano Free). Ele mostra dois
+   **servidores DNS** (nameservers).
+3. No registro.br: domínio → **DNS → Alterar servidores DNS** → cole os dois do Cloudflare.
+   A troca leva de minutos a algumas horas.
+4. Quando o Cloudflare mostrar o domínio como **Ativo**: **Workers & Pages → aviario-pro →
+   Configurações → Domínios e rotas → Adicionar → Domínio personalizado** → `aviariopro.com.br`
+   (repita para `www.aviariopro.com.br` se quiser).
+5. Mercado Pago → Webhooks → troque a URL para `https://SEU-DOMINIO/api/public/mercado-pago`.
+6. Opcional: GitHub → Settings → Secrets and variables → Actions → aba **Variables** →
+   `VITE_SITE_URL` = `https://SEU-DOMINIO` e rode **Publicar app** de novo (usado nos dados
+   para o Google). O sitemap e o robots.txt já usam o endereço em que o site foi aberto.
+
+A página de apresentação fica em `/conheca` (e na raiz para quem ainda não entrou numa granja):
+é esse o link para divulgar.
+
 ## 7. Celular (APK) e bot
 
 - Gere o APK em **pwabuilder.com** com o endereço novo do app. Veja `docs/apk-mercado-pago.md`.

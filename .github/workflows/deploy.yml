@@ -85,6 +85,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ env.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROJECT_ID: ${{ steps.cfg.outputs.ref }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
         run: npm run build
 
       - name: Publicar no Cloudflare

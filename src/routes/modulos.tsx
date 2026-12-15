@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { IndicarWhatsApp } from "@/components/IndicarWhatsApp";
 import { NAV_GROUPS, buscarModulos } from "@/lib/nav";
 
 export const Route = createFileRoute("/modulos")({
@@ -52,6 +53,16 @@ function Modulos() {
             />
           </div>
         </header>
+
+        <div className="card-elevated flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium">Conhece outro produtor?</p>
+            <p className="text-xs text-muted-foreground">
+              Mande o Aviário Pro pelo WhatsApp em um toque.
+            </p>
+          </div>
+          <IndicarWhatsApp className="h-11" />
+        </div>
 
         {grupos.map((g) => (
           <section key={g.label} className="space-y-3">
