@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { baixarCopiaGranja } from "@/lib/exportar-granja";
-import { brl, DIAS_TESTE_GRATIS, PLANOS } from "@/lib/planos";
+import { brl, PLANOS } from "@/lib/planos";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
 /** Aviso para quem já usava o app de graça: agora o acesso é por mensalidade. */
@@ -27,7 +27,6 @@ export function AvisoAssinatura({ onVerPlanos }: { onVerPlanos: () => void }) {
 
   const itens = [
     "Seus lotes, lançamentos e histórico continuam guardados. Nada foi apagado.",
-    `${DIAS_TESTE_GRATIS} dias grátis para experimentar qualquer plano.`,
     `Planos a partir de ${brl(PLANOS.essencial.precoMensal)} por mês.`,
     "Uma assinatura vale para toda a equipe da granja.",
     "Pague por Pix, boleto ou cartão. Sem fidelidade.",
@@ -66,7 +65,7 @@ export function AvisoAssinatura({ onVerPlanos }: { onVerPlanos: () => void }) {
 
         <div className="space-y-2">
           <Button className="h-12 w-full text-base" onClick={onVerPlanos}>
-            Ver planos e começar {DIAS_TESTE_GRATIS} dias grátis
+            Ver planos
           </Button>
           <Button variant="outline" className="w-full" onClick={baixar} disabled={baixando}>
             {baixando ? (
