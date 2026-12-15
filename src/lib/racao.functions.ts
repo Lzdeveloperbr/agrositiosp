@@ -25,8 +25,7 @@ export const ocrNotaRacao = createServerFn({ method: "POST" })
     await (
       await import("@/lib/assinatura.server")
     ).exigirRecursoPorCodigo(data.codigo, "racao_avancada");
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY ausente");
+    const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um OCR especializado em notas/comprovantes de entrega de ração para granjas.
 Analise a imagem e extraia EXATAMENTE estes campos quando estiverem visíveis. Retorne SOMENTE um JSON válido (sem markdown, sem comentário, sem prefixo) com este formato:
@@ -37,22 +36,18 @@ Regras:
 - "data" no formato ISO YYYY-MM-DD.
 - Use null quando o campo não estiver visível ou não tiver certeza.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: system },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "Extraia os campos desta nota:" },
-              { type: "image_url", image_url: { url: data.imagem } },
-            ],
-          },
-        ],
-      }),
+    const res = await chatIa({
+      nivel: "rapido",
+      messages: [
+        { role: "system", content: system },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Extraia os campos desta nota:" },
+            { type: "image_url", image_url: { url: data.imagem } },
+          ],
+        },
+      ],
     });
 
     if (res.status === 429)

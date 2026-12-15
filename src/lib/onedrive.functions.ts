@@ -9,7 +9,6 @@ import type { Json } from "@/integrations/supabase/types";
 type RegistroIA = Record<string, unknown>;
 
 const GATEWAY = "https://connector-gateway.lovable.dev/microsoft_onedrive";
-const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-3.6-flash";
 
 export type ArquivoOneDrive = {
@@ -166,10 +165,10 @@ async function classificar(
   mime: string,
   conteudo: { texto?: string; base64?: string },
 ) {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("IA indisponível");
+  const { chatIa, provedorIa } = await import("@/lib/ia.server");
+  if (!provedorIa()) throw new Error("IA indisponível");
   const hoje = hojeISO();
-  const content: Record<string, unknown>[] = [
+  const content: { type: string; [k: string]: unknown }[] = [
     { type: "text", text: `Arquivo: ${nome}\nData de hoje: ${hoje}` },
   ];
   if (conteudo.texto)
@@ -185,17 +184,14 @@ async function classificar(
     );
   }
 
-  const res = await fetch(AI_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Lovable-API-Key": key },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: SCHEMA_PROMPT },
-        { role: "user", content },
-      ],
-      response_format: { type: "json_object" },
-    }),
+  const res = await chatIa({
+    nivel: "rapido",
+    modeloLovable: MODEL,
+    messages: [
+      { role: "system", content: SCHEMA_PROMPT },
+      { role: "user", content },
+    ],
+    response_format: { type: "json_object" as const },
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`IA [${res.status}]: ${body.slice(0, 300)}`);

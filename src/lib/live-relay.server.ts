@@ -64,7 +64,7 @@ export function getLiveConfig(): LiveConfig {
     key: process.env["LOVABLE_API_KEY"] ?? "",
   };
   if ([config.baseURL, config.key, config.liveModel, config.backendModel].some((value) => !value)) {
-    throw new Error("Missing Live relay configuration");
+    throw new Error("A conversa por voz ainda não está disponível nesta instalação.");
   }
   return config;
 }

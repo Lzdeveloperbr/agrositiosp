@@ -20,8 +20,7 @@ export const gerarInsightAgro = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY ausente");
+    const { chatIa } = await import("@/lib/ia.server");
 
     const prompt = `Você é um consultor agropecuário brasileiro experiente (granja de frango de corte, gado de corte e plantio).
 Receberá um RESUMO da fazenda em JSON. Faça uma análise objetiva, em PORTUGUÊS, com:
@@ -30,22 +29,15 @@ Receberá um RESUMO da fazenda em JSON. Faça uma análise objetiva, em PORTUGU�
 3) "Oportunidades de economia/lucro" (2-3 bullets).
 Seja direto, sem rodeios, use números reais do contexto. Responda em Markdown limpo (sem títulos H1, use **negrito** e listas).`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: prompt },
-          {
-            role: "user",
-            content: `Resumo da fazenda:\n${data.context}\n\n${data.question ?? ""}`,
-          },
-        ],
-      }),
+    const res = await chatIa({
+      nivel: "rapido",
+      messages: [
+        { role: "system", content: prompt },
+        {
+          role: "user",
+          content: `Resumo da fazenda:\n${data.context}\n\n${data.question ?? ""}`,
+        },
+      ],
     });
 
     if (res.status === 429)
@@ -82,8 +74,7 @@ export const gerarRelatorioDiarioIA = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY ausente");
+    const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um consultor agropecuário sênior (granja de frango, gado de corte e plantio) escrevendo o RELATÓRIO DIÁRIO PROFISSIONAL do Sítio Santo Antônio (Meridiano-SP).
 
@@ -117,16 +108,12 @@ Seja técnico, direto, sem encheção. Não invente dados que não estão no con
       })),
     ];
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: userParts },
-        ],
-      }),
+    const res = await chatIa({
+      nivel: "rapido",
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: userParts },
+      ],
     });
 
     if (res.status === 429)
@@ -164,8 +151,7 @@ export const analisarAvesFoto = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY ausente");
+    const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um MÉDICO VETERINÁRIO especialista em avicultura industrial (frango de corte) e EXTENSIONISTA RURAL sênior, com 25+ anos em granjas integradas (Cobb, Ross 308, Ross AP 95). Está produzindo um LAUDO TÉCNICO PROFISSIONAL a partir de fotos do lote enviadas pelo granjeiro.
 
@@ -228,16 +214,12 @@ Seja técnico, direto, use TERMOS TÉCNICOS corretos (CA, GPD, viabilidade, refu
       ...data.fotos.map((url) => ({ type: "image_url" as const, image_url: { url } })),
     ];
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-pro",
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: userParts },
-        ],
-      }),
+    const res = await chatIa({
+      nivel: "forte",
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: userParts },
+      ],
     });
 
     if (res.status === 429)

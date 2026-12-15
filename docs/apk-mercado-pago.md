@@ -1,5 +1,8 @@
 # Aviário Pro por APK com mensalidade no Mercado Pago
 
+> Sem o Lovable: os segredos vão no GitHub e o banco é atualizado sozinho. Siga
+> `docs/sair-do-lovable.md`; os passos de "Lovable" abaixo valem só para quem continua lá.
+
 Sem Play Store: você manda o app para o pessoal instalar e cobra pelo Mercado Pago.
 O app libera sozinho quando o pagamento é aprovado e corta sozinho quando vence.
 
