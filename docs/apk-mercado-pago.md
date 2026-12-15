@@ -10,7 +10,7 @@ O app libera sozinho quando o pagamento é aprovado e corta sozinho quando vence
 
 | Situação               | O que acontece                                                                               |
 | ---------------------- | -------------------------------------------------------------------------------------------- |
-| Granja nova            | Botão "Começar 7 dias grátis" (uma vez por granja, sem pagamento).                           |
+| Granja nova            | Sem teste grátis: escolhe o plano e paga (Pix/boleto por mês ou cartão com renovação).       |
 | Pix ou boleto          | Paga 1 mês. Pix libera na hora; boleto quando compensa. Cada pagamento soma 30 dias.         |
 | Cartão de crédito      | Assinatura mensal: o Mercado Pago cobra sozinho todo mês.                                    |
 | Faltando 5 dias        | Aparece o aviso "Sua mensalidade vence em X dias · Pagar" no topo do app.                    |

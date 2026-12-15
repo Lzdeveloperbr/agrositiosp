@@ -94,7 +94,6 @@ export const PLANOS: Record<PlanoId, Plano> = {
 };
 
 export const ORDEM_PLANOS: PlanoId[] = ["essencial", "profissional", "premium"];
-export const DIAS_TESTE_GRATIS = 7;
 
 /** IDs dos produtos de assinatura no Google Play (um produto por plano e período). */
 export const produtoPlay = (plano: PlanoId, periodo: Periodo = "mensal") =>

@@ -10,7 +10,6 @@ import {
   LogOut,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,17 +26,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { useAssinatura } from "@/lib/cloud/assinatura";
-import { confirmarCompraPlay } from "@/lib/assinatura.functions";
 import {
   cancelarCartao,
-  comecarTesteGratis,
   conferirPagamento,
   iniciarPagamento,
   type MeioPagamento,
 } from "@/lib/mercado-pago.functions";
 import {
   brl,
-  DIAS_TESTE_GRATIS,
   diasParaVencer,
   ORDEM_PLANOS,
   PLANOS,
@@ -47,13 +43,7 @@ import {
   type PlanoId,
   type StatusAssinatura,
 } from "@/lib/planos";
-import {
-  comprarNoPlay,
-  comprasAtivas,
-  linkGerenciarAssinatura,
-  precosDaLoja,
-  servicoPlay,
-} from "@/lib/play-billing";
+import { linkGerenciarAssinatura } from "@/lib/play-billing";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
 const STATUS: Record<StatusAssinatura, string> = {
@@ -71,11 +61,7 @@ const STATUS: Record<StatusAssinatura, string> = {
 export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }) {
   const { codigo, fazendaNome, sair } = useFazenda();
   const { assinatura, plano, recarregar } = useAssinatura();
-  const confirmar = useServerFn(confirmarCompraPlay);
-  const [noApp, setNoApp] = useState<boolean | null>(null);
-  const [precosLoja, setPrecosLoja] = useState<Record<string, string>>({});
-  const [comprando, setComprando] = useState<PlanoId | "restaurar" | "cancelar" | null>(null);
-  const testar = useServerFn(comecarTesteGratis);
+  const [comprando, setComprando] = useState<"cancelar" | null>(null);
   const pagar = useServerFn(iniciarPagamento);
   const conferir = useServerFn(conferirPagamento);
   const cancelar = useServerFn(cancelarCartao);
@@ -83,11 +69,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   const [email, setEmail] = useState("");
   const [abrindo, setAbrindo] = useState<MeioPagamento | null>(null);
   const [conferindo, setConferindo] = useState(false);
-
-  useEffect(() => {
-    void servicoPlay().then((s) => setNoApp(!!s));
-    void precosDaLoja().then(setPrecosLoja);
-  }, []);
 
   // Volta do Mercado Pago: confere o pagamento na hora e espera a liberação.
   useEffect(() => {
@@ -133,23 +114,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   planoRef.current = plano;
   const lerPlanoAtual = () => planoRef.current;
 
-  const jaAssinou = !!assinatura;
-  const viaPlay = noApp === true;
   const dias = diasParaVencer(assinatura);
-
-  async function comecarTeste(id: PlanoId) {
-    if (!codigo) return;
-    setComprando(id);
-    try {
-      await testar({ data: { codigo, plano: id } });
-      await recarregar();
-      toast.success(`${DIAS_TESTE_GRATIS} dias grátis do plano ${PLANOS[id].nome} liberados!`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível começar o teste.");
-    } finally {
-      setComprando(null);
-    }
-  }
 
   async function abrirPagamento(meio: MeioPagamento) {
     if (!codigo || !escolhido) return;
@@ -183,40 +148,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
     }
   }
 
-  async function assinar(id: PlanoId) {
-    if (!codigo) return;
-    const produtoId = produtoPlay(id);
-    setComprando(id);
-    try {
-      const token = await comprarNoPlay(produtoId);
-      await confirmar({ data: { codigo, produtoId, purchaseToken: token } });
-      await recarregar();
-      toast.success(`Plano ${PLANOS[id].nome} ativado. Bom lote!`);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "";
-      if (!/abort|cancel/i.test(msg)) toast.error(msg || "Não foi possível concluir a assinatura.");
-    } finally {
-      setComprando(null);
-    }
-  }
-
-  async function restaurar() {
-    if (!codigo) return;
-    setComprando("restaurar");
-    try {
-      const compras = await comprasAtivas();
-      if (!compras.length) return toast.info("Nenhuma assinatura ativa nesta conta Google.");
-      for (const c of compras)
-        await confirmar({ data: { codigo, produtoId: c.itemId, purchaseToken: c.purchaseToken } });
-      await recarregar();
-      toast.success("Assinatura restaurada.");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível restaurar.");
-    } finally {
-      setComprando(null);
-    }
-  }
-
   return (
     <div
       className={
@@ -237,8 +168,8 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             />
           )}
           <p className="eyebrow inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-primary" /> {DIAS_TESTE_GRATIS} dias grátis para
-            novos assinantes
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Pix, boleto ou cartão pelo Mercado
+            Pago
           </p>
           <h1 className="mt-1 text-3xl md:text-4xl">Escolha o plano da sua granja</h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -332,7 +263,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             const p = PLANOS[id];
             const atual = plano === id;
             const destaque = !!p.destaque;
-            const preco = precosLoja[produtoPlay(id)] ?? brl(p.precoMensal);
+            const preco = brl(p.precoMensal);
             return (
               <Card
                 key={id}
@@ -359,46 +290,20 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                     </li>
                   ))}
                 </ul>
-                {viaPlay ? (
-                  <Button
-                    className="mt-6 h-12 w-full text-base"
-                    variant={destaque ? "default" : "outline"}
-                    disabled={atual || !!comprando}
-                    onClick={() => assinar(id)}
-                  >
-                    {comprando === id ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                    {atual
+                <Button
+                  className="mt-6 h-12 w-full text-base"
+                  variant={destaque || atual ? "default" : "outline"}
+                  disabled={!!comprando || (atual && !!assinatura?.autoRenova)}
+                  onClick={() => setEscolhido(id)}
+                >
+                  {atual
+                    ? assinatura?.autoRenova
                       ? "Seu plano atual"
-                      : jaAssinou
-                        ? `Mudar para ${p.nome}`
-                        : `Começar ${DIAS_TESTE_GRATIS} dias grátis`}
-                  </Button>
-                ) : !jaAssinou ? (
-                  <Button
-                    className="mt-6 h-12 w-full text-base"
-                    variant={destaque ? "default" : "outline"}
-                    disabled={!!comprando || noApp === null}
-                    onClick={() => comecarTeste(id)}
-                  >
-                    {comprando === id ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                    Começar {DIAS_TESTE_GRATIS} dias grátis
-                  </Button>
-                ) : (
-                  <Button
-                    className="mt-6 h-12 w-full text-base"
-                    variant={destaque || atual ? "default" : "outline"}
-                    disabled={!!comprando || noApp === null || (atual && !!assinatura?.autoRenova)}
-                    onClick={() => setEscolhido(id)}
-                  >
-                    {atual
-                      ? assinatura?.autoRenova
-                        ? "Seu plano atual"
-                        : "Pagar mais 1 mês"
-                      : plano
-                        ? `Mudar para ${p.nome}`
-                        : `Assinar ${p.nome}`}
-                  </Button>
-                )}
+                      : "Pagar mais 1 mês"
+                    : plano
+                      ? `Mudar para ${p.nome}`
+                      : `Assinar ${p.nome}`}
+                </Button>
               </Card>
             );
           })}
@@ -406,10 +311,8 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
         <div className="grid gap-3 text-sm md:grid-cols-3">
           <p className="flex items-start gap-2 text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{" "}
-            {viaPlay
-              ? "Pagamento seguro pelo Google Play, com as formas de pagamento aceitas pela loja."
-              : "Pagamento seguro pelo Mercado Pago: Pix, boleto ou cartão. Liberação automática."}
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pagamento seguro pelo
+            Mercado Pago: Pix, boleto ou cartão. Liberação automática.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
             <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Cancele quando quiser; o
@@ -422,16 +325,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {noApp && (
-            <Button variant="ghost" size="sm" onClick={restaurar} disabled={!!comprando}>
-              {comprando === "restaurar" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RotateCcw className="h-4 w-4" />
-              )}{" "}
-              Restaurar assinatura
-            </Button>
-          )}
           {obrigatoria && (
             <Button variant="ghost" size="sm" onClick={sair}>
               <LogOut className="h-4 w-4" /> Sair da granja {codigo ? `(${codigo})` : ""}

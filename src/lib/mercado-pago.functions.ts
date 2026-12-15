@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { DIAS_TESTE_GRATIS, ORDEM_PLANOS, type PlanoId } from "@/lib/planos";
+import { ORDEM_PLANOS, type PlanoId } from "@/lib/planos";
 
 /**
  * Pagamento pelo Mercado Pago (app por APK, fora da Play Store). O navegador só pede o
@@ -35,40 +35,6 @@ async function enderecoDoApp() {
   const { getRequest } = await import("@tanstack/react-start/server");
   return new URL(getRequest().url).origin;
 }
-
-/** Teste grátis de 7 dias, uma vez por granja, sem pedir pagamento. */
-export const comecarTesteGratis = createServerFn({ method: "POST" })
-  .inputValidator((d: ComCodigo & { plano: PlanoId }) => ({
-    codigo: codigoValido(d?.codigo),
-    plano: planoValido(d?.plano),
-  }))
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const g = await granja(data.codigo);
-    const { data: existe } = await supabaseAdmin
-      .from("assinaturas")
-      .select("id")
-      .eq("fazenda_id", g.id)
-      .maybeSingle();
-    if (existe) throw new Error("O teste grátis desta granja já foi usado. Escolha um plano.");
-    const expira = new Date(Date.now() + DIAS_TESTE_GRATIS * 86_400_000).toISOString();
-    const { error } = await supabaseAdmin.from("assinaturas").insert({
-      fazenda_id: g.id,
-      plano: data.plano,
-      periodo: "mensal",
-      status: "teste",
-      origem: "mercado_pago",
-      expira_em: expira,
-      teste_usado: true,
-    });
-    if (error?.code === "23505")
-      throw new Error("O teste grátis desta granja já foi usado. Escolha um plano.");
-    if (error) {
-      console.error("comecarTesteGratis", error);
-      throw new Error("Não foi possível começar o teste agora. Tente de novo em instantes.");
-    }
-    return { expiraEm: expira };
-  });
 
 export type MeioPagamento = "pix" | "cartao";
 
