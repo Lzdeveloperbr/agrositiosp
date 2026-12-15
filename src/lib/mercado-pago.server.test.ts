@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   assinaturaAvisoValida,
+  erroMp,
   lerReferencia,
   linhaDoCartao,
   montarReferencia,
@@ -99,5 +100,13 @@ describe("assinatura secreta do aviso", () => {
       false,
     );
     expect(assinaturaAvisoValida({ ...base, xSignature: null })).toBe(false);
+  });
+});
+
+describe("erroMp", () => {
+  it("separa chave recusada, falha do Mercado Pago e pedido recusado", () => {
+    expect(erroMp(401)).toMatch(/recusou a chave/);
+    expect(erroMp(503)).toMatch(/não respondeu/);
+    expect(erroMp(400, "invalid  back_urls")).toContain("(400: invalid back_urls)");
   });
 });
