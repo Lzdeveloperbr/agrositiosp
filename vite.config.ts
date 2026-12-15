@@ -6,11 +6,12 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { liveVoiceDev } from "./live-vite-plugin";
+import { servidorLeve } from "./servidor-leve-vite-plugin";
 
 export default defineConfig({
   tanstackStart: { server: { entry: "server" } },
   vite: {
-    plugins: [liveVoiceDev()],
+    plugins: [liveVoiceDev(), servidorLeve()],
     build: { reportCompressedSize: false },
   },
 });

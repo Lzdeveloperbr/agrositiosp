@@ -13,6 +13,7 @@ import { LancamentoRapido } from "@/components/LancamentoRapido";
 import { BloqueioPlano } from "@/components/BloqueioPlano";
 import { useAssinatura } from "@/lib/cloud/assinatura";
 import { recursoDaRota } from "@/lib/planos";
+import { AvisoVencimento } from "@/components/AvisoVencimento";
 import { NAV_GROUPS, MOBILE_BOTTOM, ALL_NAV_ITEMS, buscarModulos, type NavItem } from "@/lib/nav";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -365,6 +366,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="page-enter px-3 py-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
+          <AvisoVencimento />
           {liberado ? children : <BloqueioPlano recurso={recursoRota} />}
         </div>
 

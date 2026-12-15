@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { importarGranja } from "@/lib/importar-granja.functions";
+import { copiarGranjaAntiga, ehBancoAntigo } from "@/lib/granja-antiga";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Users } from "lucide-react";
+import { CloudDownload, Upload, Users } from "lucide-react";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -15,6 +18,44 @@ export function EntrarFazenda() {
   const [nome, setNome] = useState("");
   const [operador, setOp] = useState("");
   const [loading, setLoading] = useState(false);
+  const importar = useServerFn(importarGranja);
+  const arquivo = useRef<HTMLInputElement>(null);
+  const [importando, setImportando] = useState(false);
+
+  // Cópia baixada no app antigo (Backup → Baixar cópia): cria a granja aqui com o mesmo código.
+  const importarCopia = async (origem: File | "antigo" | undefined) => {
+    if (!origem) return;
+    if (origem === "antigo" && !codigo.trim()) {
+      toast.error("Digite o código da granja no app antigo");
+      return;
+    }
+    if (!operador.trim()) {
+      toast.error("Diga seu nome antes de importar");
+      return;
+    }
+    setImportando(true);
+    try {
+      const copia =
+        origem === "antigo"
+          ? await copiarGranjaAntiga(codigo, () => setImportando(true))
+          : await origem.text();
+      const r = await importar({ data: { copia } });
+      setOperador(operador.trim());
+      const total = Object.values(r.importadas).reduce((a, b) => a + b, 0);
+      const falhas = Object.keys(r.falhas).length;
+      const entrou = await entrar(r.codigo);
+      if (!entrou.ok)
+        throw new Error(entrou.erro || "Granja importada, mas não foi possível entrar.");
+      if (falhas)
+        toast.warning(`${r.nome} importada com ${total} registros. ${falhas} parte(s) não vieram.`);
+      else toast.success(`${r.nome} importada: ${total} registros. Código ${r.codigo}.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível importar a cópia.");
+    } finally {
+      setImportando(false);
+      if (arquivo.current) arquivo.current.value = "";
+    }
+  };
 
   const submit = async () => {
     if (!operador.trim()) {
@@ -125,8 +166,51 @@ export function EntrarFazenda() {
           {loading ? "..." : modo === "entrar" ? "Entrar na granja →" : "Criar granja →"}
         </Button>
 
+        <div className="rounded-lg border border-dashed border-border p-3 text-center">
+          <input
+            ref={arquivo}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => importarCopia(e.target.files?.[0])}
+          />
+          {!ehBancoAntigo() && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mb-1 w-full"
+              disabled={importando}
+              onClick={() => importarCopia("antigo")}
+            >
+              <CloudDownload className="h-4 w-4" />
+              {importando ? "Trazendo a granja..." : "Trazer minha granja do app antigo"}
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={importando}
+            onClick={() => arquivo.current?.click()}
+          >
+            <Upload className="h-4 w-4" />
+            Importar arquivo de cópia
+          </Button>
+          <p className="text-[11px] text-muted-foreground">
+            {ehBancoAntigo()
+              ? "Tem um arquivo de cópia da granja? Importe aqui."
+              : "Já usava o Aviário Pro? Digite seu nome e o código da granja acima e toque em Trazer minha granja. Tudo vem com o mesmo código."}
+          </p>
+        </div>
+
         <p className="text-center text-[10px] uppercase tracking-[0.28em] text-muted-foreground/60">
           Manejo · Nutrição · Sanidade · Resultados
+        </p>
+        <p className="text-center text-xs text-muted-foreground">
+          Ao entrar, você concorda com a{" "}
+          <a href="/privacidade" className="text-primary underline">
+            política de privacidade
+          </a>
+          .
         </p>
       </Card>
     </div>

@@ -1,6 +1,9 @@
 # Roadmap
 
 - [x] Assinaturas (Essencial, Profissional, Premium) com cobrança Google Play, vitrine, bloqueio por plano nas telas e no servidor, notificações RTDN e configuração do app Android (TWA). 10 testes novos.
+- [x] Aviso para granjas que já usavam o app, mostrado uma vez antes da vitrine, e exclusão da granja na hora pelo app (/excluir-conta), com cópia dos dados antes.
+- [x] Cobrança pelo Mercado Pago para o app por APK: teste grátis de 7 dias, Pix/boleto mensal, cartão recorrente, aviso de vencimento e corte automático (docs/apk-mercado-pago.md).
+- [x] Sair do Lovable: Supabase próprio, Cloudflare Workers, Gemini e publicação automática pelo GitHub; botão "Trazer minha granja do app antigo" (docs/sair-do-lovable.md).
 - [ ] Publicar na Play Store: conta de desenvolvedor, perfil de pagamentos, produtos, conta de serviço, Pub/Sub, SHA-256 no assetlinks, política de privacidade e teste fechado (ver docs/play-store-assinaturas.md). Bloqueado: depende das contas do dono no Google.
 
 - [x] Assistente IA com plano do piloto automático, fases de ração, diagnóstico de conversão e dia de maior IEP; notificações de lote vindas do plano do dia (teste do contexto com nuvem simulada).

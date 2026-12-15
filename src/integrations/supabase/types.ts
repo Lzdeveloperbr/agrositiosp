@@ -108,6 +108,45 @@ export type Database = {
           },
         ];
       };
+      assinatura_pagamentos: {
+        Row: {
+          fazenda_id: string;
+          id: string;
+          libera_ate: string | null;
+          meio: string;
+          pago_em: string;
+          plano: string;
+          valor: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          fazenda_id: string;
+          id: string;
+          libera_ate?: string | null;
+          meio: string;
+          pago_em?: string;
+          plano: string;
+          valor: number;
+        };
+        Update: {
+          fazenda_id?: string;
+          id?: string;
+          libera_ate?: string | null;
+          meio?: string;
+          pago_em?: string;
+          plano?: string;
+          valor?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assinatura_pagamentos_fazenda_id_fkey";
+            columns: ["fazenda_id"];
+            isOneToOne: false;
+            referencedRelation: "fazendas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       assinaturas: {
         Row: {
           atualizado_em: string;
@@ -123,6 +162,7 @@ export type Database = {
           produto_id: string | null;
           purchase_token: string | null;
           status: string;
+          teste_usado: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -139,6 +179,7 @@ export type Database = {
           produto_id?: string | null;
           purchase_token?: string | null;
           status: string;
+          teste_usado?: boolean;
         };
         Update: {
           atualizado_em?: string;
@@ -154,6 +195,7 @@ export type Database = {
           produto_id?: string | null;
           purchase_token?: string | null;
           status?: string;
+          teste_usado?: boolean;
         };
         Relationships: [
           {
@@ -2601,6 +2643,10 @@ export type Database = {
           longitude: number;
           nome: string;
         }[];
+      };
+      excluir_fazenda: {
+        Args: { p_codigo: string; p_confirmacao: string };
+        Returns: string;
       };
     };
     Enums: {

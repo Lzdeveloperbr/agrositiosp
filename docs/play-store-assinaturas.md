@@ -104,7 +104,7 @@ Para trocar de plano dentro da mesma assinatura (upgrade/downgrade), coloque os 
 4. Play Console → **Monetizar → Configuração da monetização** → Notificações em tempo real → informe o tópico e clique em **Enviar mensagem de teste**.
 
 ### 9. Banco de dados e acesso do dono
-1. Aplique a migração `supabase/migrations/20261214120000_assinaturas.sql` (no Lovable, peça para aplicar a migração; ou rode no editor SQL do Supabase).
+1. Aplique as migrações `supabase/migrations/20261214120000_assinaturas.sql` e `supabase/migrations/20261215090000_excluir_fazenda.sql` (no Lovable, peça para aplicar as migrações; ou rode no editor SQL do Supabase). A segunda habilita o botão **Excluir granja** em /excluir-conta, que apaga a granja na hora.
 2. **Antes de publicar esta versão do site**, dê cortesia à sua granja e à granja de demonstração para os revisores do Google (troque os códigos):
 ```sql
 insert into public.assinaturas (fazenda_id, plano, status, origem)
@@ -112,12 +112,13 @@ select id, 'premium', 'ativa', 'cortesia' from public.fazendas
 where codigo_acesso in ('CODIGO_DA_SUA_GRANJA', 'DEMO-REVISAO')
 on conflict (fazenda_id) do update set plano = excluded.plano, status = 'ativa', origem = 'cortesia', expira_em = null;
 ```
-Granjas que já usam o app hoje passam a ver a vitrine de planos ao publicar. Se quiser dar um período de cortesia a elas (ex.: 30 dias), use o mesmo comando com `expira_em = now() + interval '30 days'`.
+Granjas que já usam o app hoje (com lotes cadastrados) veem primeiro uma tela de aviso — "O Aviário Pro agora é por assinatura", dizendo que os dados continuam guardados, com 7 dias grátis e opção de baixar uma cópia — e depois a vitrine de planos. Se quiser dar um período de cortesia a elas (ex.: 30 dias), use o mesmo comando com `expira_em = now() + interval '30 days'`.
 
 ### 10. Ficha da loja e políticas
 - **Descrição curta** (até 80 caracteres) e **descrição completa** (sugestões abaixo).
 - **Ícone 512×512**: `public/icon-512.png`. **Imagem de destaque 1024×500** e **pelo menos 2 capturas de tela de celular**: posso gerar a partir do app.
-- **Política de privacidade** (link obrigatório) e **forma de pedir exclusão da conta/dados** (obrigatória para apps com cadastro): preciso do seu nome ou razão social e e-mail de contato para escrever e publicar essas páginas.
+- **Política de privacidade** (link obrigatório): `https://agrositiosp.lovable.app/privacidade`
+- **Exclusão de conta e dados** (obrigatória para apps com cadastro): `https://agrositiosp.lovable.app/excluir-conta`. Dentro do app: menu → **Privacidade e dados**.
 - **Acesso ao app** para revisão: informe o código da granja de demonstração (`DEMO-REVISAO`, com cortesia).
 - **Segurança dos dados**: o app coleta nome do operador, dados da granja e fotos; envia dados ao provedor de IA nos recursos Premium; não vende dados.
 - **Classificação de conteúdo**: questionário (app de negócios, sem conteúdo sensível). **Público-alvo**: 18+.

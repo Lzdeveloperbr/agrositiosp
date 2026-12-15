@@ -12,17 +12,26 @@ type GeocodeResposta = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
+/** Geocodificação: direto no Google com a chave própria, ou pelo conector do Lovable. */
+function geocode(consulta: string) {
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
+  if (!mapsKey) throw new Error("Google Maps não configurado");
+  if (lovableKey)
+    return fetch(`${GATEWAY_URL}/maps/api/geocode/json?${consulta}`, {
+      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": mapsKey },
+    });
+  return fetch(
+    `https://maps.googleapis.com/maps/api/geocode/json?${consulta}&key=${encodeURIComponent(mapsKey)}`,
+  );
+}
+
 export const geocodificarEndereco = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ endereco: z.string().trim().min(3).max(200) }).parse(data))
   .handler(async ({ data }) => {
-    const lovableKey = process.env["LOVABLE_API_KEY"];
-    const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
-    if (!lovableKey || !mapsKey) throw new Error("Google Maps não configurado");
-
-    const url = `${GATEWAY_URL}/maps/api/geocode/json?address=${encodeURIComponent(data.endereco)}&region=br&language=pt-BR`;
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": mapsKey },
-    });
+    const res = await geocode(
+      `address=${encodeURIComponent(data.endereco)}&region=br&language=pt-BR`,
+    );
     if (!res.ok) {
       const body = await res.text();
       throw new Error(`Falha na busca de endereço [${res.status}]: ${body}`);
@@ -47,14 +56,7 @@ export const geocodificarEndereco = createServerFn({ method: "GET" })
 export const reverterCoordenadas = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ lat: z.number(), lng: z.number() }).parse(data))
   .handler(async ({ data }) => {
-    const lovableKey = process.env["LOVABLE_API_KEY"];
-    const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
-    if (!lovableKey || !mapsKey) throw new Error("Google Maps não configurado");
-
-    const url = `${GATEWAY_URL}/maps/api/geocode/json?latlng=${data.lat},${data.lng}&language=pt-BR`;
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": mapsKey },
-    });
+    const res = await geocode(`latlng=${data.lat},${data.lng}&language=pt-BR`);
     if (!res.ok) {
       const body = await res.text();
       throw new Error(`Falha ao ler endereço [${res.status}]: ${body}`);
