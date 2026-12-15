@@ -30,13 +30,13 @@ as mudanças no banco (workflow `.github/workflows/deploy.yml`).
 
 Secrets no GitHub:
 
-| Nome                        | Valor                       |
-| --------------------------- | --------------------------- |
-| `SUPABASE_URL`              | Project URL                 |
-| `SUPABASE_PUBLISHABLE_KEY`  | chave anon / publishable    |
-| `SUPABASE_SERVICE_ROLE_KEY` | chave service_role / secret |
-| `SUPABASE_DB_PASSWORD`      | senha do banco do passo 2   |
-| `SUPABASE_ACCESS_TOKEN`     | token do passo 4            |
+| Nome                        | Valor                                                             |
+| --------------------------- | ----------------------------------------------------------------- |
+| `SUPABASE_URL`              | Project URL (opcional: o endereço do projeto já está no workflow) |
+| `SUPABASE_PUBLISHABLE_KEY`  | chave anon / publishable                                          |
+| `SUPABASE_SERVICE_ROLE_KEY` | chave service_role / secret                                       |
+| `SUPABASE_DB_PASSWORD`      | senha do banco do passo 2                                         |
+| `SUPABASE_ACCESS_TOKEN`     | token do passo 4                                                  |
 
 ## 2. Cloudflare (hospedagem)
 
