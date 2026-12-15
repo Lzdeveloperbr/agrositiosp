@@ -58,9 +58,22 @@ jobs:
 
       - name: Aplicar migrações no Supabase
         if: steps.cfg.outputs.ok == 'true'
+        env:
+          REF: ${{ steps.cfg.outputs.ref }}
         run: |
-          npx --yes supabase@2 link --project-ref "${{ steps.cfg.outputs.ref }}" --password "$SUPABASE_DB_PASSWORD"
-          npx --yes supabase@2 db push --password "$SUPABASE_DB_PASSWORD" --include-all
+          # O runner do GitHub não tem IPv6; o banco é alcançado pelo pooler (IPv4) em modo sessão.
+          sed -i -E "s/^project_id = .*/project_id = \"$REF\"/" supabase/config.toml
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/config/database/pooler" > "$RUNNER_TEMP/pooler.json"
+          DB_URL=$(node -e '
+            const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const c = (Array.isArray(p) ? p : [p]).find((x) => x.database_type === "PRIMARY") ?? p[0] ?? p;
+            const senha = encodeURIComponent(process.env.SUPABASE_DB_PASSWORD);
+            console.log(`postgresql://${c.db_user}:${senha}@${c.db_host}:5432/${c.db_name}`);
+          ' "$RUNNER_TEMP/pooler.json")
+          rm -f "$RUNNER_TEMP/pooler.json"
+          echo "::add-mask::$DB_URL"
+          npx --yes supabase@2 db push --db-url "$DB_URL" --include-all --yes
 
       - name: Instalar dependências
         if: steps.cfg.outputs.ok == 'true'
