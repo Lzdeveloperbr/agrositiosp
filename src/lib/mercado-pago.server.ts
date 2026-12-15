@@ -19,6 +19,16 @@ function token() {
   return t;
 }
 
+/** Mensagem para quem está pagando, sem expor o token; o detalhe do Mercado Pago ajuda o suporte. */
+export function erroMp(status: number, detalhe?: string) {
+  if (status === 401 || status === 403)
+    return "Pagamento mal configurado: o Mercado Pago recusou a chave do app. Fale com o suporte do Aviário Pro.";
+  if (status >= 500 || status === 429)
+    return "O Mercado Pago não respondeu. Tente de novo em instantes.";
+  const d = (detalhe ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+  return `O Mercado Pago recusou o pedido (${status}${d ? `: ${d}` : ""}). Fale com o suporte do Aviário Pro.`;
+}
+
 async function mp<T>(caminho: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token()}`);
@@ -29,7 +39,7 @@ async function mp<T>(caminho: string, init: RequestInit = {}): Promise<T> {
   const corpo = (await r.json().catch(() => ({}))) as T & { message?: string };
   if (!r.ok) {
     console.error("Mercado Pago", r.status, caminho, corpo?.message);
-    throw new Error("O Mercado Pago não respondeu. Tente de novo em instantes.");
+    throw new Error(erroMp(r.status, corpo?.message));
   }
   return corpo;
 }
