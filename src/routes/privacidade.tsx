@@ -63,10 +63,11 @@ function Privacidade() {
           <strong>Mensagens do chat da equipe</strong> da granja.
         </li>
         <li>
-          <strong>Assinatura:</strong> plano, situação, data de renovação e o identificador da
-          compra no Google Play.{" "}
-          <strong>Não recebemos nem guardamos dados de cartão ou de pagamento</strong>; o pagamento
-          é feito e processado pelo Google.
+          <strong>Assinatura:</strong> plano, situação, data de vencimento, o identificador da
+          assinatura ou do pagamento no Mercado Pago (ou no Google Play) e, se você assinar no
+          cartão, o e-mail informado ao Mercado Pago.{" "}
+          <strong>Não recebemos nem guardamos dados de cartão</strong>; o pagamento é feito e
+          processado pelo Mercado Pago (ou pelo Google Play).
         </li>
         <li>
           <strong>Dados guardados só no seu aparelho:</strong> preferências, rascunhos de pesagem,
@@ -109,7 +110,8 @@ function Privacidade() {
           os dados da granja ficam armazenados.
         </li>
         <li>
-          <strong>Google Play</strong>, para cobrança e gestão da assinatura.
+          <strong>Mercado Pago</strong> (ou Google Play, quando o app vier da loja), para cobrança e
+          gestão da assinatura.
         </li>
         <li>
           <strong>Provedor de inteligência artificial</strong> (por meio do Lovable AI), que recebe
@@ -130,7 +132,8 @@ function Privacidade() {
       <p>
         Os dados da granja ficam guardados enquanto a granja estiver em uso. Quando você pede a
         exclusão, apagamos os dados em até 15 dias, exceto o que a lei obriga a manter. Os registros
-        de compra são mantidos pelo Google Play conforme as regras dele.
+        de pagamento são mantidos pelo Mercado Pago (ou Google Play) conforme as regras deles e a
+        lei.
       </p>
 
       <H2>6. Seus direitos</H2>

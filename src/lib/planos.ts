@@ -152,7 +152,7 @@ export type StatusAssinatura =
 export type Assinatura = {
   plano: PlanoId;
   status: StatusAssinatura;
-  origem: "google_play" | "cortesia";
+  origem: "google_play" | "cortesia" | "mercado_pago";
   expiraEm: string | null;
   autoRenova: boolean;
 };
@@ -177,3 +177,9 @@ export const planoEfetivo = (a: Assinatura | null, agora = new Date()): PlanoId 
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 /** Preço por dia no plano mensal, para a vitrine ("cerca de R$ 0,66 por dia"). */
 export const precoPorDia = (p: Plano) => p.precoMensal / 30;
+
+/** Dias até a assinatura vencer (arredonda para cima); null quando não vence (cortesia sem prazo). */
+export function diasParaVencer(a: Assinatura | null, agora = new Date()): number | null {
+  if (!a?.expiraEm) return null;
+  return Math.ceil((new Date(a.expiraEm).getTime() - agora.getTime()) / 86_400_000);
+}

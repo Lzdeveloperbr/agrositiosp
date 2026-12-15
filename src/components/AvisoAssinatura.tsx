@@ -30,7 +30,7 @@ export function AvisoAssinatura({ onVerPlanos }: { onVerPlanos: () => void }) {
     `${DIAS_TESTE_GRATIS} dias grátis para experimentar qualquer plano.`,
     `Planos a partir de ${brl(PLANOS.essencial.precoMensal)} por mês.`,
     "Uma assinatura vale para toda a equipe da granja.",
-    "Cancele quando quiser pelo Google Play.",
+    "Pague por Pix, boleto ou cartão. Sem fidelidade.",
   ];
 
   return (

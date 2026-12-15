@@ -76,14 +76,29 @@ function ExcluirConta() {
 
       <h2 className="pt-4 text-xl font-bold">O que pode ser mantido</h2>
       <p>
-        Apenas o que a lei obrigar a guardar. Os registros de pagamento ficam com o Google Play,
-        conforme as regras dele; não temos acesso a dados de cartão.
+        Apenas o que a lei obrigar a guardar. Os registros de pagamento ficam com o Mercado Pago (ou
+        Google Play), conforme as regras deles; não temos acesso a dados de cartão.
       </p>
 
-      <h2 className="pt-4 text-xl font-bold">Cancele a assinatura no Google Play</h2>
+      <h2 className="pt-4 text-xl font-bold">E a cobrança?</h2>
       <p>
-        Apagar a granja <strong>não cancela a cobrança</strong>. Cancele a assinatura no Google Play
-        para não ser cobrado no próximo mês:{" "}
+        Assinatura no cartão pelo <strong>Mercado Pago</strong>: ao excluir a granja pelo app, a
+        renovação é cancelada automaticamente. Se pedir por e-mail, cancelamos junto. Também dá para
+        cancelar em{" "}
+        <a
+          className="text-primary underline"
+          href="https://www.mercadopago.com.br/subscriptions"
+          target="_blank"
+          rel="noreferrer"
+        >
+          mercadopago.com.br/subscriptions
+        </a>
+        . Pix e boleto não renovam sozinhos.
+      </p>
+      <h2 className="pt-4 text-xl font-bold">Se o app veio do Google Play</h2>
+      <p>
+        Apagar a granja <strong>não cancela a cobrança do Google Play</strong>. Cancele lá para não
+        ser cobrado no próximo mês:{" "}
         <a
           className="text-primary underline"
           href={linkGerenciarAssinatura()}

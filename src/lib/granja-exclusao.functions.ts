@@ -16,6 +16,15 @@ export const excluirGranja = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { clienteDaGranja } = await import("@/lib/assinatura.server");
+    // Assinatura no cartão (Mercado Pago), lida antes de apagar: é cancelada depois.
+    const assinatura = await clienteDaGranja(data.codigo)
+      .from("assinaturas")
+      .select("purchase_token, auto_renova")
+      .maybeSingle();
+    const cartao =
+      assinatura.data?.auto_renova && assinatura.data.purchase_token?.startsWith("mp:")
+        ? assinatura.data.purchase_token.slice(3)
+        : null;
     const { data: id, error } = await clienteDaGranja(data.codigo).rpc("excluir_fazenda", {
       p_codigo: data.codigo,
       p_confirmacao: data.confirmacao,
@@ -25,6 +34,18 @@ export const excluirGranja = createServerFn({ method: "POST" })
         throw new Error("O nome digitado não confere com o nome da granja.");
       if (/granja_nao_encontrada/.test(error.message)) throw new Error("Granja não encontrada.");
       throw new Error("Não foi possível excluir a granja agora. Nada foi apagado; tente de novo.");
+    }
+
+    // Sem granja, não há o que cobrar: cancela a renovação no cartão.
+    let cobrancaCancelada = false;
+    if (cartao) {
+      try {
+        const { cancelarAssinaturaMp } = await import("@/lib/mercado-pago.server");
+        await cancelarAssinaturaMp(cartao);
+        cobrancaCancelada = true;
+      } catch (e) {
+        console.error("Cancelamento no Mercado Pago após excluir granja", e);
+      }
     }
 
     // Fotos da granja ficam na pasta <id da granja>/ do armazenamento "fotos".
@@ -42,5 +63,5 @@ export const excluirGranja = createServerFn({ method: "POST" })
     } catch (e) {
       console.error("Exclusão de fotos da granja", e instanceof Error ? e.message : e);
     }
-    return { ok: true as const, fotosRemovidas };
+    return { ok: true as const, fotosRemovidas, cobrancaCancelada, tinhaCartao: !!cartao };
   });

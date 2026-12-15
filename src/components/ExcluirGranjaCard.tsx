@@ -62,7 +62,11 @@ export function ExcluirGranjaCard() {
     if (!confere || !ciente) return;
     setExcluindo(true);
     try {
-      await excluir({ data: { codigo: codigo!, confirmacao: nome } });
+      const r = await excluir({ data: { codigo: codigo!, confirmacao: nome } });
+      if (r.tinhaCartao && !r.cobrancaCancelada)
+        toast.warning(
+          "Não conseguimos cancelar a cobrança no cartão. Cancele em mercadopago.com.br/subscriptions.",
+        );
       limparAparelho(fazendaId!);
       toast.success("Granja e dados excluídos.");
       sair();
@@ -115,6 +119,13 @@ export function ExcluirGranjaCard() {
             Gerenciar assinatura no Google Play
           </a>
         </div>
+      )}
+
+      {assinatura?.origem === "mercado_pago" && assinatura.autoRenova && (
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          A renovação no cartão (Mercado Pago) é <strong>cancelada automaticamente</strong> junto
+          com a granja.
+        </p>
       )}
 
       <div className="space-y-2">
