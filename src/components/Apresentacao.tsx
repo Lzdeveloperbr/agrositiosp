@@ -1,14 +1,19 @@
 import {
+  ArrowRight,
+  BarChart3,
   BrainCircuit,
-  Calculator,
   Check,
+  ChevronRight,
   ClipboardCheck,
+  CloudOff,
   Gauge,
+  LockKeyhole,
+  MessageCircle,
   ShieldCheck,
+  Smartphone,
   Truck,
-  Users,
-  WifiOff,
   Wheat,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -17,244 +22,368 @@ import { brl, ORDEM_PLANOS, PLANOS, precoPorDia } from "@/lib/planos";
 import { NOME_APP } from "@/lib/legal";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
-const RECURSOS = [
+const DESTAQUES = [
   {
-    icon: WifiOff,
-    titulo: "Lançamento do dia em segundos",
-    texto: "Mortalidade, peso, água e temperatura. Funciona até sem internet e envia depois.",
+    icon: CloudOff,
+    titulo: "Feito para o galpão — até sem sinal",
+    texto:
+      "Registre o manejo mesmo quando a internet falhar. Os lançamentos ficam na fila do aparelho e sincronizam quando a conexão voltar.",
   },
   {
     icon: Gauge,
-    titulo: "Previsão de peso de verdade",
-    texto: "Cada pesagem recalibra a curva da linhagem. Pesagem guiada com uniformidade e CV.",
+    titulo: "Acompanhe o desempenho do lote",
+    texto:
+      "Registre pesagens e acompanhe projeções recalibradas com os dados informados, sem confundir estimativa com medição real.",
   },
   {
     icon: Wheat,
-    titulo: "Silo ao vivo",
-    texto: "Estoque, autonomia em horas e pedido de ração pronto para mandar no WhatsApp.",
+    titulo: "Saiba como está o silo",
+    texto:
+      "Acompanhe estoque, autonomia estimada, entregas e necessidade de reposição em um só lugar.",
   },
   {
     icon: ClipboardCheck,
-    titulo: "Piloto automático do lote",
-    texto: "Plano de ação do dia com o que fazer primeiro, a partir dos seus próprios registros.",
+    titulo: "Tenha prioridades claras todos os dias",
+    texto:
+      "O piloto automático organiza alertas e ações a partir dos registros da própria granja.",
   },
   {
     icon: Truck,
-    titulo: "Melhor dia de abate",
-    texto: "Simula o carregamento dia a dia com peso, conversão, jejum, caixas e caminhões.",
+    titulo: "Planeje o carregamento",
+    texto:
+      "Simule cenários de abate, densidade, jejum, caixas e caminhões para apoiar o planejamento.",
   },
   {
     icon: BrainCircuit,
-    titulo: "Assistente com IA",
-    texto: "Pergunte sobre o lote e receba orientação com os números da sua granja.",
+    titulo: "Converse com os dados da granja",
+    texto:
+      "No Premium, o assistente de IA ajuda a consultar informações operacionais e entender indicadores registrados.",
   },
 ];
 
-const PASSOS = [
-  { titulo: "Crie a granja", texto: "Escolha um nome e um código fácil de lembrar." },
+const FLUXO = [
   {
-    titulo: "Chame a equipe",
-    texto: "Família e funcionários entram com o mesmo código, sem pagar a mais.",
+    numero: "01",
+    titulo: "Crie o espaço da sua granja",
+    texto: "Defina o nome e o código de acesso da propriedade.",
   },
-  { titulo: "Lance e acompanhe", texto: "Registre o dia e veja o que fazer para fechar melhor." },
+  {
+    numero: "02",
+    titulo: "Compartilhe com a equipe",
+    texto: "A equipe autorizada usa o mesmo código da granja, sem cobrança individual por funcionário.",
+  },
+  {
+    numero: "03",
+    titulo: "Registre a rotina",
+    texto: "Faça lançamentos rápidos, acompanhe indicadores e consulte o histórico.",
+  },
+  {
+    numero: "04",
+    titulo: "Decida com mais contexto",
+    texto: "Use relatórios, alertas e projeções como apoio — sempre distinguindo dados medidos de estimativas.",
+  },
+];
+
+const CONFIANCA = [
+  {
+    icon: LockKeyhole,
+    titulo: "Dados separados por granja",
+    texto: "O acesso aos registros é limitado pelo código e pelas políticas de segurança do banco.",
+  },
+  {
+    icon: Smartphone,
+    titulo: "Acesso pelo celular",
+    texto: "Use pelo navegador e adicione à tela inicial para ter uma experiência de aplicativo.",
+  },
+  {
+    icon: ShieldCheck,
+    titulo: "Você no controle",
+    texto: "Consulte as opções de backup, exportação e exclusão de dados disponíveis no sistema.",
+  },
 ];
 
 const PERGUNTAS = [
   {
-    p: "Preciso instalar alguma coisa?",
-    r: "Não. Abra o site no celular e, se quiser, toque em “Adicionar à tela inicial” para usar como aplicativo.",
+    p: "Preciso instalar um aplicativo?",
+    r: "Não. O sistema pode ser aberto pelo navegador do celular. Se quiser, adicione o site à tela inicial para acessá-lo como um aplicativo.",
   },
   {
-    p: "Como eu pago?",
-    r: "Pelo Mercado Pago, com Pix, boleto ou cartão. Cada pagamento libera 30 dias e avisamos antes de vencer. Sem fidelidade.",
+    p: "Funciona sem internet?",
+    r: "O lançamento rápido mantém os dados digitados em uma fila local e tenta sincronizar quando a conexão retorna. Recursos que dependem do servidor precisam de internet.",
   },
   {
-    p: "E se eu ficar sem internet no galpão?",
-    r: "O lançamento do dia fica guardado no celular e é enviado sozinho quando a conexão volta.",
+    p: "A assinatura é por funcionário?",
+    r: "Não. A assinatura é vinculada à granja; a equipe autorizada utiliza o mesmo código de acesso, conforme as permissões disponíveis.",
   },
   {
-    p: "Meus dados ficam seguros?",
-    r: "Cada granja só enxerga os próprios dados, pelo código de acesso. Você pode baixar uma cópia ou excluir a granja quando quiser.",
+    p: "Quais formas de pagamento são aceitas?",
+    r: "O checkout do Mercado Pago apresenta as formas disponíveis para a cobrança, como Pix, boleto ou cartão, conforme a modalidade do plano.",
+  },
+  {
+    p: "Posso cancelar?",
+    r: "Os pagamentos avulsos não renovam automaticamente. Quando houver renovação recorrente no cartão, o cancelamento segue as opções informadas no Mercado Pago.",
+  },
+  {
+    p: "A IA substitui o técnico ou veterinário?",
+    r: "Não. A IA é um apoio para consultar registros e indicadores. Decisões sanitárias, nutricionais e de manejo devem ser validadas com o profissional responsável.",
+  },
+  {
+    p: "Meus dados ficam visíveis para outras granjas?",
+    r: "Não devem ficar. O sistema usa isolamento por granja e políticas de acesso no banco. Nunca compartilhe seu código com pessoas não autorizadas.",
   },
 ];
 
-/**
- * Página de apresentação para quem ainda não tem granja no app.
- * `onComecar`: abre a tela de entrar/criar granja (na raiz do site); sem ele, vai para "/?entrar=1".
- */
 export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
-  const Comecar = ({ texto, className }: { texto: string; className?: string }) =>
+  const Comecar = ({
+    texto,
+    className,
+  }: {
+    texto: string;
+    className?: string;
+  }) =>
     onComecar ? (
       <Button className={className} onClick={onComecar}>
-        {texto}
+        {texto} <ArrowRight className="ml-2 h-4 w-4" />
       </Button>
     ) : (
       <Button asChild className={className}>
-        <a href="/?entrar=1">{texto}</a>
+        <a href="/?entrar=1">
+          {texto} <ArrowRight className="ml-2 h-4 w-4" />
+        </a>
       </Button>
     );
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-12">
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2">
-          <img src={logoUrl} alt={NOME_APP} width={40} height={40} className="h-10 w-10" />
-          <span className="font-display text-lg font-bold">
-            AVIÁRIO <span className="text-primary">PRO</span>
-          </span>
+    <div className="min-h-[100dvh] overflow-hidden bg-background pb-12">
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <a href="#inicio" className="flex items-center gap-2" aria-label={NOME_APP}>
+            <img src={logoUrl} alt="" width={42} height={42} className="h-10 w-10" />
+            <span className="font-display text-lg font-extrabold tracking-tight">
+              AVIÁRIO <span className="text-primary">PRO</span>
+            </span>
+          </a>
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
+            <a className="transition-colors hover:text-foreground" href="#recursos">Recursos</a>
+            <a className="transition-colors hover:text-foreground" href="#como-funciona">Como funciona</a>
+            <a className="transition-colors hover:text-foreground" href="#planos">Planos</a>
+            <a className="transition-colors hover:text-foreground" href="#duvidas">Dúvidas</a>
+          </nav>
+          <Comecar texto="Entrar" className="h-10 px-4" />
         </div>
-        <Comecar texto="Entrar" className="h-10" />
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-14 px-4 pt-8">
-        <section className="hero-central relative overflow-hidden rounded-2xl border border-border px-5 py-10 text-center md:px-10 md:py-14">
-          <p className="eyebrow">Gestão de frango de corte</p>
-          <h1 className="mx-auto mt-2 max-w-3xl text-3xl leading-tight md:text-5xl">
-            Mais peso, melhor conversão e menos perda, com o lote na palma da mão
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
-            O {NOME_APP} junta o lançamento do dia, a previsão de peso, o silo e o planejamento de
-            abate num só lugar, feito para quem está dentro do galpão.
-          </p>
-          <div className="mx-auto mt-7 flex max-w-md flex-col gap-2 sm:flex-row sm:justify-center">
-            <Comecar texto="Começar agora" className="h-12 px-6 text-base" />
-            <Button asChild variant="outline" className="h-12 px-6 text-base">
-              <a href="#planos">Ver planos</a>
-            </Button>
+      <main id="inicio" className="mx-auto max-w-6xl space-y-20 px-4 pt-8 md:pt-12">
+        <section className="hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-12 text-center md:px-12 md:py-20">
+          <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+          <div className="relative mx-auto max-w-4xl">
+            <span className="eyebrow inline-flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-primary" />
+              Gestão inteligente para frango de corte
+            </span>
+            <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
+              Sua granja mais organizada. Suas decisões com mais informação.
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-xl">
+              Manejo diário, pesagens, ração, silo, indicadores e planejamento em uma plataforma
+              criada para a rotina real do produtor de frango de corte.
+            </p>
+            <div className="mx-auto mt-8 flex max-w-xl flex-col justify-center gap-3 sm:flex-row">
+              <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />
+              <Button asChild variant="outline" className="h-12 px-7 text-base">
+                <a href="#planos">Comparar planos <ChevronRight className="ml-1 h-4 w-4" /></a>
+              </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground md:text-sm">
+              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Uma assinatura por granja</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Acesso pelo celular</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Sem fidelidade</span>
+            </div>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            A partir de {brl(PLANOS.essencial.precoMensal)} por mês · Pix, boleto ou cartão
-          </p>
         </section>
 
-        <section aria-labelledby="recursos" className="space-y-5">
-          <h2 id="recursos" className="text-center text-2xl md:text-3xl">
-            O que o app faz pela sua granja
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {RECURSOS.map((r) => (
-              <Card key={r.titulo} className="flex gap-3 p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <r.icon className="h-5 w-5" />
+        <section id="recursos" aria-labelledby="recursos-titulo" className="scroll-mt-24 space-y-7">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Da rotina à gestão</p>
+            <h2 id="recursos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Tudo conectado ao desempenho do lote
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Menos informação espalhada em cadernos e planilhas. Mais clareza para acompanhar o que
+              acontece na granja.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {DESTAQUES.map((item, i) => (
+              <Card key={item.titulo} className="group h-full rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <item.icon className="h-6 w-6" />
                 </span>
-                <div>
-                  <h3 className="font-semibold">{r.titulo}</h3>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{r.texto}</p>
-                </div>
+                <p className="mt-5 text-xs font-semibold tracking-widest text-muted-foreground">0{i + 1}</p>
+                <h3 className="mt-1 text-lg font-bold">{item.titulo}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.texto}</p>
               </Card>
             ))}
           </div>
         </section>
 
-        <section aria-labelledby="como" className="space-y-5">
-          <h2 id="como" className="text-center text-2xl md:text-3xl">
-            Como funciona
-          </h2>
-          <ol className="grid gap-3 md:grid-cols-3">
-            {PASSOS.map((s, i) => (
-              <li key={s.titulo}>
-                <Card className="h-full p-4">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-3 font-semibold">{s.titulo}</h3>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{s.texto}</p>
+        <section aria-labelledby="visao-titulo" className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-5 md:grid-cols-2 md:p-10">
+          <div>
+            <p className="eyebrow">Visão operacional</p>
+            <h2 id="visao-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Do lançamento diário ao planejamento do próximo passo
+            </h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              O sistema reúne registros e ferramentas para você consultar o histórico, identificar
+              pontos de atenção e planejar a rotina. Os resultados dependem da qualidade e da
+              frequência dos dados lançados.
+            </p>
+            <ul className="mt-6 space-y-3 text-sm">
+              {[
+                "Mortalidade, pesagem e medições por lote",
+                "Estoque, consumo e previsão de autonomia do silo",
+                "Alertas e plano de ação baseados nos registros",
+                "Relatórios e comparativos para acompanhar a evolução",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Card className="rounded-2xl p-5">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><BarChart3 className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold">Indicadores do lote</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Histórico, comparativos e relatórios para entender a evolução.</p>
+            </Card>
+            <Card className="rounded-2xl p-5 sm:translate-y-6">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Gauge className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold">Peso e conversão</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Projeções apoiadas nas pesagens e nos dados informados.</p>
+            </Card>
+            <Card className="rounded-2xl p-5">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Wheat className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold">Gestão de ração</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Fases, entregas, estoque e acompanhamento do silo.</p>
+            </Card>
+            <Card className="rounded-2xl p-5 sm:translate-y-6">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><BrainCircuit className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold">Assistente inteligente</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Consulta de informações operacionais no plano Premium.</p>
+            </Card>
+          </div>
+        </section>
+
+        <section id="como-funciona" aria-labelledby="como-titulo" className="scroll-mt-24 space-y-7">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Comece sem complicação</p>
+            <h2 id="como-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Sua equipe no mesmo ritmo</h2>
+            <p className="mt-3 text-muted-foreground">Uma rotina simples para colocar os registros em ordem.</p>
+          </div>
+          <ol className="grid gap-4 md:grid-cols-4">
+            {FLUXO.map((passo) => (
+              <li key={passo.numero}>
+                <Card className="h-full rounded-2xl p-5">
+                  <span className="font-display text-3xl font-extrabold text-primary/70">{passo.numero}</span>
+                  <h3 className="mt-4 font-bold">{passo.titulo}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{passo.texto}</p>
                 </Card>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="planos" aria-labelledby="titulo-planos" className="scroll-mt-6 space-y-5">
-          <div className="text-center">
-            <h2 id="titulo-planos" className="text-2xl md:text-3xl">
-              Planos
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Uma assinatura vale para toda a equipe da granja. Sem fidelidade.
-            </p>
+        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 space-y-7">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Escolha o tamanho certo</p>
+            <h2 id="planos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Um plano para cada fase da granja</h2>
+            <p className="mt-3 text-muted-foreground">Uma assinatura por granja, compartilhada com a equipe. Sem fidelidade.</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid items-stretch gap-5 md:grid-cols-3">
             {ORDEM_PLANOS.map((id) => {
-              const p = PLANOS[id];
+              const plano = PLANOS[id];
+              const destaque = !!plano.destaque;
               return (
-                <Card
-                  key={id}
-                  className={`relative flex flex-col p-5 ${p.destaque ? "border-2 border-primary" : ""}`}
-                >
-                  {p.destaque && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
-                      {p.destaque}
-                    </span>
-                  )}
-                  <h3 className="text-xl font-bold">{p.nome}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{p.chamada}</p>
-                  <p className="mt-4 text-3xl font-extrabold">
-                    {brl(p.precoMensal)}
-                    <span className="text-sm font-medium text-muted-foreground">/mês</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    cerca de {brl(Math.round(precoPorDia(p) * 100) / 100)} por dia
-                  </p>
-                  <ul className="mt-4 flex-1 space-y-1.5">
-                    {p.beneficios.map((b) => (
-                      <li key={b} className="flex items-start gap-2 text-sm">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {b}
+                <Card key={id} className={`relative flex flex-col rounded-2xl p-6 ${destaque ? "border-2 border-primary shadow-xl md:-translate-y-2" : ""}`}>
+                  {destaque && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">{plano.destaque}</span>}
+                  <h3 className="text-2xl font-extrabold">{plano.nome}</h3>
+                  <p className="mt-2 min-h-12 text-sm text-muted-foreground">{plano.chamada}</p>
+                  <p className="mt-5 text-4xl font-extrabold tracking-tight">{brl(plano.precoMensal)}<span className="text-sm font-medium text-muted-foreground">/mês</span></p>
+                  <p className="mt-1 text-xs text-muted-foreground">aproximadamente {brl(Math.round(precoPorDia(plano) * 100) / 100)} por dia</p>
+                  <div className="my-5 h-px bg-border" />
+                  <ul className="flex-1 space-y-3">
+                    {plano.beneficios.map((beneficio) => (
+                      <li key={beneficio} className="flex items-start gap-2 text-sm leading-relaxed">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span>{beneficio}</span>
                       </li>
                     ))}
                   </ul>
-                  <Comecar texto={`Começar com o ${p.nome}`} className="mt-5 h-11 w-full" />
+                  <Comecar texto={`Escolher ${plano.nome}`} className="mt-7 h-12 w-full text-base" />
                 </Card>
               );
             })}
           </div>
-          <div className="grid gap-2 text-sm text-muted-foreground md:grid-cols-3">
-            <p className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pagamento seguro pelo
-              Mercado Pago.
-            </p>
-            <p className="flex items-start gap-2">
-              <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Cada pagamento libera
-              30 dias.
-            </p>
-            <p className="flex items-start gap-2">
-              <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Família e funcionários no
-              mesmo código.
-            </p>
+          <div className="grid gap-4 rounded-2xl border border-border bg-muted/30 p-5 md:grid-cols-3">
+            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Pagamento processado com segurança</strong><br /><span className="text-muted-foreground">Checkout pelo Mercado Pago.</span></p></div>
+            <div className="flex items-start gap-3"><MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Equipe no mesmo acesso</strong><br /><span className="text-muted-foreground">A cobrança é vinculada à granja.</span></p></div>
+            <div className="flex items-start gap-3"><Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Use no celular ou computador</strong><br /><span className="text-muted-foreground">Acesse pelo navegador.</span></p></div>
           </div>
         </section>
 
-        <section aria-labelledby="duvidas" className="mx-auto max-w-3xl space-y-3">
-          <h2 id="duvidas" className="text-center text-2xl md:text-3xl">
-            Dúvidas
-          </h2>
-          {PERGUNTAS.map((q) => (
-            <details key={q.p} className="rounded-xl border border-border bg-card p-4">
-              <summary className="cursor-pointer font-semibold">{q.p}</summary>
-              <p className="mt-2 text-sm text-muted-foreground">{q.r}</p>
-            </details>
-          ))}
+        <section aria-labelledby="seguranca-titulo" className="space-y-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Confiança na operação</p>
+            <h2 id="seguranca-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Tecnologia que respeita a rotina da granja</h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {CONFIANCA.map((item) => (
+              <Card key={item.titulo} className="rounded-2xl p-5">
+                <item.icon className="h-6 w-6 text-primary" />
+                <h3 className="mt-3 font-bold">{item.titulo}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.texto}</p>
+              </Card>
+            ))}
+          </div>
         </section>
 
-        <section className="hero-central relative overflow-hidden rounded-2xl border border-border px-5 py-8 text-center">
-          <h2 className="text-2xl md:text-3xl">Pronto para o próximo lote?</h2>
-          <div className="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row sm:justify-center">
-            <Comecar texto="Começar agora" className="h-12 px-6 text-base" />
-            <IndicarWhatsApp className="h-12 px-6 text-base" />
+        <section id="duvidas" aria-labelledby="duvidas-titulo" className="mx-auto max-w-3xl scroll-mt-24 space-y-5">
+          <div className="text-center">
+            <p className="eyebrow">Ainda tem dúvidas?</p>
+            <h2 id="duvidas-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Perguntas frequentes</h2>
+          </div>
+          <div className="space-y-3">
+            {PERGUNTAS.map((item) => (
+              <details key={item.p} className="group rounded-xl border border-border bg-card p-4 open:border-primary/40">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                  {item.p}
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.r}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-10 text-center md:px-10 md:py-14">
+          <p className="eyebrow">O próximo passo começa hoje</p>
+          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">Leve a gestão da sua granja para um novo nível.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Conheça as ferramentas, escolha seu plano e organize os dados da próxima rotina.</p>
+          <div className="mx-auto mt-7 flex max-w-lg flex-col justify-center gap-3 sm:flex-row">
+            <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />
+            <IndicarWhatsApp className="h-12 px-7 text-base" />
           </div>
         </section>
       </main>
 
-      <footer className="mx-auto mt-10 flex max-w-5xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 text-sm text-muted-foreground">
-        <span>
-          © {new Date().getFullYear()} {NOME_APP}
-        </span>
-        <a href="/privacidade" className="underline">
-          Política de privacidade
-        </a>
-        <a href="/excluir-conta" className="underline">
-          Excluir conta e dados
-        </a>
+      <footer className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-3 border-t border-border px-4 pt-6 text-sm text-muted-foreground">
+        <span>© {new Date().getFullYear()} {NOME_APP}</span>
+        <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">Política de privacidade</a>
+        <a href="/excluir-conta" className="underline underline-offset-4 hover:text-foreground">Excluir conta e dados</a>
+        <a href="#inicio" className="underline underline-offset-4 hover:text-foreground">Voltar ao topo</a>
       </footer>
     </div>
   );
