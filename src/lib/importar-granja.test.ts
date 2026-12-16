@@ -42,9 +42,9 @@ describe("importar cópia da granja", () => {
     expect(validarDestinoImportacao(copia, { id: ID, codigo_acesso: "A1" }, { id: ID })).toBe(
       false,
     );
-    expect(() =>
-      validarDestinoImportacao(copia, { id: ID, codigo_acesso: "OUTRO" }, null),
-    ).toThrow(/dados de acesso não conferem/);
+    expect(() => validarDestinoImportacao(copia, { id: ID, codigo_acesso: "OUTRO" }, null)).toThrow(
+      /dados de acesso não conferem/,
+    );
     expect(() =>
       validarDestinoImportacao(copia, null, { id: "00000000-0000-0000-0000-000000000000" }),
     ).toThrow(/Já existe uma granja/);
