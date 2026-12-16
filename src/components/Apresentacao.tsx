@@ -44,8 +44,7 @@ const DESTAQUES = [
   {
     icon: ClipboardCheck,
     titulo: "Tenha prioridades claras todos os dias",
-    texto:
-      "O piloto automático organiza alertas e ações a partir dos registros da própria granja.",
+    texto: "O piloto automático organiza alertas e ações a partir dos registros da própria granja.",
   },
   {
     icon: Truck,
@@ -343,11 +342,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </ol>
         </section>
 
-        <section
-          id="planos"
-          aria-labelledby="planos-titulo"
-          className="scroll-mt-24 space-y-7"
-        >
+        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 space-y-7">
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Escolha o tamanho certo</p>
             <h2 id="planos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
