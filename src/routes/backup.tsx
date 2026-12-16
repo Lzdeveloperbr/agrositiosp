@@ -151,7 +151,9 @@ function BackupPage() {
               <div className="mt-3 space-y-3 rounded-lg border border-warning/50 bg-warning/5 p-3">
                 <p className="text-sm font-medium">Novo código gerado (ainda não está ativo)</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="min-w-0 flex-1 break-all font-mono text-sm font-bold">{novoCodigo}</p>
+                  <p className="min-w-0 flex-1 break-all font-mono text-sm font-bold">
+                    {novoCodigo}
+                  </p>
                   <Button size="sm" variant="outline" onClick={copiarNovoCodigo}>
                     <Copy className="mr-1 h-4 w-4" /> Copiar
                   </Button>
