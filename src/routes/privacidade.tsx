@@ -159,9 +159,10 @@ function Privacidade() {
         oferece listagem pública dessas imagens, mas isso não equivale a armazenamento privado.
         Evite compartilhar links diretos de fotos publicamente. Arquivos já enviados para serviços
         externos conectados, como OneDrive ou Google Drive, e cópias baixadas para o aparelho
-        permanecem nesses locais e precisam ser removidos diretamente pelo titular. A assinatura só pode ser alterada
-        pelo servidor depois de confirmada pelo Google Play ou Mercado Pago. Nenhum sistema é totalmente imune a falhas;
-        se ocorrer um incidente relevante, avisaremos os afetados e a ANPD conforme a lei.
+        permanecem nesses locais e precisam ser removidos diretamente pelo titular. A assinatura só
+        pode ser alterada pelo servidor depois de confirmada pelo Google Play ou Mercado Pago.
+        Nenhum sistema é totalmente imune a falhas; se ocorrer um incidente relevante, avisaremos os
+        afetados e a ANPD conforme a lei.
       </p>
 
       <H2>8. Público</H2>
