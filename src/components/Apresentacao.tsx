@@ -49,7 +49,8 @@ const DESTAQUES = [
   {
     icon: Truck,
     titulo: "Planeje o carregamento",
-    texto: "Simule cenários de abate, densidade, jejum, caixas e caminhões para apoiar o planejamento.",
+    texto:
+      "Simule cenários de abate, densidade, jejum, caixas e caminhões para apoiar o planejamento.",
   },
   {
     icon: BrainCircuit,
