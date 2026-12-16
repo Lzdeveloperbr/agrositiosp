@@ -8,7 +8,11 @@ export async function uploadFotoBlob(
 ): Promise<string> {
   const client = getCloudClient(codigo);
   const ext = blob.type.includes("png") ? "png" : "jpg";
-  const path = `${fazendaId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  // O bucket é público; 128 bits do Web Crypto tornam as URLs novas imprevisíveis.
+  const nomeSeguro = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  const path = `${fazendaId}/${nomeSeguro}.${ext}`;
   const { error } = await client.storage
     .from("fotos")
     .upload(path, blob, { contentType: blob.type, upsert: false });
