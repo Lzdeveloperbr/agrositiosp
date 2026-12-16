@@ -8,6 +8,11 @@ export async function streamPoultry(
   data: { codigo: string; numeroLote?: string; messages: UIMessage[] },
   signal: AbortSignal,
 ) {
+  // O endpoint HTTP é público; o plano precisa ser validado no servidor antes de
+  // carregar dados da granja ou consumir créditos do provedor de IA.
+  const { exigirRecursoPorCodigo } = await import("@/lib/assinatura.server");
+  await exigirRecursoPorCodigo(data.codigo, "ia");
+
   const ia = exigirProvedorIa();
   const facts = await getPoultryContext(data.codigo, data.numeroLote ?? null);
   const run = createLovableAiGatewayRunIdFetch();
