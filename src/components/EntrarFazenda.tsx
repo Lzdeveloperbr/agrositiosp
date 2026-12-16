@@ -184,7 +184,13 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
                 <Button type="button" variant="outline" size="sm" onClick={gerarCodigo}>
                   <RefreshCw className="h-4 w-4" /> Gerar outro
                 </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={copiarCodigo} disabled={!codigo}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={copiarCodigo}
+                  disabled={!codigo}
+                >
                   <Copy className="h-4 w-4" /> Copiar código
                 </Button>
               </div>
