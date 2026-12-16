@@ -14,6 +14,10 @@ type FazendaCtx = {
   setCoords: (c: Coords) => Promise<void>;
   entrar: (codigo: string) => Promise<{ ok: boolean; nome?: string; erro?: string }>;
   criar: (nome: string, codigo: string) => Promise<{ ok: boolean; erro?: string }>;
+  rotacionarCodigo: (
+    novoCodigo: string,
+    confirmacao: string,
+  ) => Promise<{ ok: boolean; erro?: string }>;
   sair: () => void;
   client: SupabaseClient;
   /** true depois de ler a sessão salva no navegador (evita piscar a tela de entrada). */
@@ -130,6 +134,21 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   };
 
+  const rotacionarCodigo = async (novoCodigo: string, confirmacao: string) => {
+    if (!codigo) return { ok: false, erro: "Entre na granja antes de trocar o código." };
+    const novo = novoCodigo.trim().toUpperCase();
+    const { data, error } = await publicClient.rpc("rotacionar_codigo_fazenda", {
+      p_codigo_atual: codigo,
+      p_novo_codigo: novo,
+      p_confirmacao: confirmacao.trim(),
+    });
+    if (error) return { ok: false, erro: error.message };
+    const row = data?.[0];
+    if (!row) return { ok: false, erro: "Não foi possível atualizar o código da granja." };
+    applyAccess(novo, row);
+    return { ok: true };
+  };
+
   const sair = () => {
     setCodigo(null);
     setFazendaId(null);
@@ -155,6 +174,7 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
         setCoords,
         entrar,
         criar,
+        rotacionarCodigo,
         sair,
         client,
         pronto,

@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useFazenda } from "@/lib/cloud/fazenda";
-import { Database, Download, Cloud, Users, Copy } from "lucide-react";
+import { Database, Download, Cloud, Users, Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { hojeISO } from "@/lib/data";
 import { baixarCopiaGranja } from "@/lib/exportar-granja";
+import { gerarCodigoAcessoSeguro } from "@/lib/codigo-fazenda";
 
 export const Route = createFileRoute("/backup")({
   head: () => ({
@@ -29,7 +31,46 @@ export const Route = createFileRoute("/backup")({
 });
 
 function BackupPage() {
-  const { client, fazendaId, fazendaNome, codigo } = useFazenda();
+  const { client, fazendaId, fazendaNome, codigo, rotacionarCodigo } = useFazenda();
+  const [novoCodigo, setNovoCodigo] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
+  const [rotacionando, setRotacionando] = useState(false);
+
+  const prepararRotacao = () => {
+    try {
+      setNovoCodigo(gerarCodigoAcessoSeguro());
+      setConfirmacao("");
+    } catch {
+      toast.error("Não foi possível gerar um código seguro neste dispositivo.");
+    }
+  };
+
+  const cancelarRotacao = () => {
+    setNovoCodigo("");
+    setConfirmacao("");
+  };
+
+  const confirmarRotacao = async () => {
+    if (
+      !novoCodigo ||
+      confirmacao.trim().toLowerCase() !== (fazendaNome ?? "").trim().toLowerCase()
+    ) {
+      toast.error("Digite o nome exato da granja para confirmar.");
+      return;
+    }
+    setRotacionando(true);
+    try {
+      const resultado = await rotacionarCodigo(novoCodigo, confirmacao);
+      if (!resultado.ok) {
+        toast.error(resultado.erro ?? "Não foi possível trocar o código.");
+        return;
+      }
+      cancelarRotacao();
+      toast.success("Código trocado. Compartilhe o novo código com todos os membros autorizados.");
+    } finally {
+      setRotacionando(false);
+    }
+  };
 
   const exportar = async () => {
     if (!fazendaId) return;
@@ -37,10 +78,24 @@ function BackupPage() {
     toast.success("Backup baixado");
   };
 
-  const copiarCodigo = () => {
+  const copiarCodigo = async () => {
     if (!codigo) return;
-    navigator.clipboard.writeText(codigo);
-    toast.success("Código copiado");
+    try {
+      await navigator.clipboard.writeText(codigo);
+      toast.success("Código copiado");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
+  };
+
+  const copiarNovoCodigo = async () => {
+    if (!novoCodigo) return;
+    try {
+      await navigator.clipboard.writeText(novoCodigo);
+      toast.success("Novo código copiado");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
   };
 
   return (
@@ -81,6 +136,58 @@ function BackupPage() {
           <p className="text-xs text-muted-foreground mt-3">
             Eles abrem o app, escolhem "Entrar", digitam o nome e o código.
           </p>
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="text-sm font-semibold">Segurança do acesso</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Se o código antigo foi compartilhado com alguém que não deve mais acessar a granja,
+              gere um novo. O código anterior deixará de funcionar e todos os membros precisarão
+              receber o novo código.
+            </p>
+            {!novoCodigo ? (
+              <Button className="mt-3" variant="outline" size="sm" onClick={prepararRotacao}>
+                <RefreshCw className="mr-1 h-4 w-4" /> Gerar novo código
+              </Button>
+            ) : (
+              <div className="mt-3 space-y-3 rounded-lg border border-warning/50 bg-warning/5 p-3">
+                <p className="text-sm font-medium">Novo código gerado (ainda não está ativo)</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="min-w-0 flex-1 break-all font-mono text-sm font-bold">
+                    {novoCodigo}
+                  </p>
+                  <Button size="sm" variant="outline" onClick={copiarNovoCodigo}>
+                    <Copy className="mr-1 h-4 w-4" /> Copiar
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Para confirmar, digite o nome desta granja. A troca desconectará os outros
+                  dispositivos que usam o código antigo.
+                </p>
+                <Input
+                  value={confirmacao}
+                  onChange={(e) => setConfirmacao(e.target.value)}
+                  placeholder={fazendaNome ?? "Nome da granja"}
+                  autoComplete="off"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    onClick={confirmarRotacao}
+                    disabled={rotacionando || !confirmacao.trim()}
+                  >
+                    {rotacionando ? "Trocando..." : "Confirmar troca"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={cancelarRotacao}
+                    disabled={rotacionando}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </Card>
 
         <Card className="p-5">
