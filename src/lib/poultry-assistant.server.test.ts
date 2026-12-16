@@ -35,10 +35,7 @@ describe("assistente de IA da granja", () => {
     mocks.exigirRecursoPorCodigo.mockRejectedValue(new Error("Assinatura inativa."));
 
     await expect(
-      streamPoultry(
-        { codigo: "CODIGO-DA-GRANJA", messages: [] },
-        new AbortController().signal,
-      ),
+      streamPoultry({ codigo: "CODIGO-DA-GRANJA", messages: [] }, new AbortController().signal),
     ).rejects.toThrow("Assinatura inativa.");
 
     expect(mocks.exigirRecursoPorCodigo).toHaveBeenCalledWith("CODIGO-DA-GRANJA", "ia");
