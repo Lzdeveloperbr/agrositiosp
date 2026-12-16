@@ -90,6 +90,37 @@ export function lerCopia(texto: string): CopiaGranja {
   return { fazenda, tabelas };
 }
 
+export function validarOrigemCopia(
+  copia: CopiaGranja,
+  origem: { id?: unknown } | null | undefined,
+) {
+  if (typeof origem?.id !== "string" || origem.id.toLowerCase() !== copia.fazenda.id)
+    throw new Error(
+      "Esta cópia não foi reconhecida no banco antigo do Aviário Pro. Confira o arquivo e o código da mesma granja.",
+    );
+}
+
+/** Permite retomar uma importação parcial, sem sobrescrever uma granja diferente. */
+export function validarDestinoImportacao(
+  copia: CopiaGranja,
+  porId: { id?: unknown; codigo_acesso?: unknown } | null | undefined,
+  porCodigo: { id?: unknown } | null | undefined,
+) {
+  if (porId) {
+    if (
+      porId.id !== copia.fazenda.id ||
+      typeof porId.codigo_acesso !== "string" ||
+      porId.codigo_acesso.toUpperCase() !== copia.fazenda.codigo
+    )
+      throw new Error("Já existe uma granja com este ID, mas os dados de acesso não conferem.");
+    if (porCodigo && porCodigo.id !== copia.fazenda.id)
+      throw new Error("Já existe outra granja com esse código aqui.");
+    return false;
+  }
+  if (porCodigo) throw new Error("Já existe uma granja com esse código aqui.");
+  return true;
+}
+
 export const importarGranja = createServerFn({ method: "POST" })
   .inputValidator((d: { copia: string }) => {
     if (!d || typeof d.copia !== "string" || !d.copia.length) throw new Error("Escolha o arquivo.");
@@ -97,6 +128,22 @@ export const importarGranja = createServerFn({ method: "POST" })
     return lerCopia(d.copia);
   })
   .handler(async ({ data }) => {
+    // O endpoint usa service_role para importar em lote. Antes de qualquer escrita,
+    // prova que o código e o ID pertencem a uma granja real do banco legado conhecido.
+    const [{ createClient }, { BANCO_ANTIGO }] = await Promise.all([
+      import("@supabase/supabase-js"),
+      import("@/lib/granja-antiga.config"),
+    ]);
+    const legado = createClient(BANCO_ANTIGO.url, BANCO_ANTIGO.chavePublica, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: origem, error: erroOrigem } = await legado.rpc("entrar_fazenda", {
+      p_codigo: data.fazenda.codigo,
+    });
+    if (erroOrigem)
+      throw new Error("Não foi possível validar a cópia no app antigo. Tente novamente.");
+    validarOrigemCopia(data, origem?.[0] ?? null);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as unknown as {
       from: (t: string) => {
@@ -108,20 +155,29 @@ export const importarGranja = createServerFn({ method: "POST" })
     };
 
     const [porId, porCodigo] = await Promise.all([
-      supabaseAdmin.from("fazendas").select("id").eq("id", data.fazenda.id).maybeSingle(),
+      supabaseAdmin
+        .from("fazendas")
+        .select("id,codigo_acesso")
+        .eq("id", data.fazenda.id)
+        .maybeSingle(),
       supabaseAdmin
         .from("fazendas")
         .select("id")
         .eq("codigo_acesso", data.fazenda.codigo)
         .maybeSingle(),
     ]);
-    if (porId.data) throw new Error("Esta granja já foi importada. Entre com o código dela.");
-    if (porCodigo.data) throw new Error("Já existe uma granja com esse código aqui.");
+    if (porId.error || porCodigo.error)
+      throw new Error("Não foi possível conferir se a granja já existe. Tente novamente.");
+    const criarFazenda = validarDestinoImportacao(data, porId.data, porCodigo.data);
 
-    const { error: e1 } = await supabaseAdmin
-      .from("fazendas")
-      .insert({ id: data.fazenda.id, nome: data.fazenda.nome, codigo_acesso: data.fazenda.codigo });
-    if (e1) throw new Error("Não foi possível criar a granja. Tente de novo.");
+    if (criarFazenda) {
+      const { error: e1 } = await supabaseAdmin.from("fazendas").insert({
+        id: data.fazenda.id,
+        nome: data.fazenda.nome,
+        codigo_acesso: data.fazenda.codigo,
+      });
+      if (e1) throw new Error("Não foi possível criar a granja. Tente de novo.");
+    }
 
     // Ordem livre: tabela que depende de outra ainda não importada tenta de novo depois.
     let pendentes = Object.keys(data.tabelas).filter((t) => data.tabelas[t].length);

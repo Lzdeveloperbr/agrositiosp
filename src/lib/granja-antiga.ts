@@ -1,15 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { TABELAS_IMPORTAVEIS } from "@/lib/importar-granja.functions";
+import { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
+export { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
 
 /**
  * Banco do app antigo (Lovable Cloud). A chave abaixo é a chave PÚBLICA do app (a mesma
  * que já ia dentro do app no celular); ela só enxerga a granja do código informado (RLS).
  */
-export const BANCO_ANTIGO = {
-  url: "https://fbvmxzrvjnplsreprjim.supabase.co",
-  chavePublica:
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZidm14enJ2am5wbHNyZXByamltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNDIzNTksImV4cCI6MjA5MzYxODM1OX0.V9PiThqa7R_JU5E3DKoFa8RRR_6SsH8F3gn8sINVfy8",
-};
 
 /** Esta instalação já é a do Lovable? Então não há de onde trazer. */
 export const ehBancoAntigo = () =>
