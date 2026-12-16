@@ -55,19 +55,24 @@ function ChartSkeleton({ h = 320 }: { h?: number }) {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Central da Granja — Aviário Pro" },
+      { title: "Aviário Pro — Gestão inteligente para granjas de frango de corte" },
       {
         name: "description",
         content:
-          "Central operacional do frango de corte: lote ativo, peso previsto, mortalidade, silo, manejo e alertas do dia.",
+          "Organize lotes, manejo diário, pesagens, ração, silo e indicadores em uma plataforma para granjas de frango de corte. Acesse pelo celular.",
       },
-      { property: "og:title", content: "Central da Granja — Aviário Pro" },
+      { property: "og:title", content: "Aviário Pro — Gestão inteligente para granjas" },
       {
         property: "og:description",
-        content: "Lote ativo, peso, mortalidade, silo e manejo do dia em um só painel.",
+        content: "Manejo, pesagens, ração, silo e indicadores da granja em um só lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Aviário Pro — Gestão inteligente para granjas" },
+      {
+        name: "twitter:description",
+        content: "Organize a rotina e acompanhe os indicadores dos seus lotes pelo celular.",
+      },
     ],
   }),
   component: Central,
