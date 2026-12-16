@@ -1,7 +1,8 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
-  assinaturaAvisoValida,\n  avisoMercadoPagoAutenticado,
+  assinaturaAvisoValida,
+  avisoMercadoPagoAutenticado,
   erroMp,
   lerReferencia,
   linhaDoCartao,
