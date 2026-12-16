@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";\nimport { avisoMercadoPagoAutenticado } from "@/lib/mercado-pago.server";
 
 /**
  * Avisos automáticos (webhooks) do Mercado Pago. Configure no painel do Mercado Pago
@@ -37,9 +37,7 @@ export const Route = createFileRoute("/api/public/mercado-pago")({
         const segredo = process.env["MERCADO_PAGO_WEBHOOK_SECRET"];
         const xSignature = request.headers.get("x-signature");
         if (
-          segredo &&
-          xSignature &&
-          !mp.assinaturaAvisoValida({
+          !avisoMercadoPagoAutenticado({
             segredo,
             xSignature,
             xRequestId: request.headers.get("x-request-id"),
