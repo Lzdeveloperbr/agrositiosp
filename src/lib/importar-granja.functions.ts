@@ -155,7 +155,11 @@ export const importarGranja = createServerFn({ method: "POST" })
     };
 
     const [porId, porCodigo] = await Promise.all([
-      supabaseAdmin.from("fazendas").select("id,codigo_acesso").eq("id", data.fazenda.id).maybeSingle(),
+      supabaseAdmin
+        .from("fazendas")
+        .select("id,codigo_acesso")
+        .eq("id", data.fazenda.id)
+        .maybeSingle(),
       supabaseAdmin
         .from("fazendas")
         .select("id")
@@ -167,13 +171,11 @@ export const importarGranja = createServerFn({ method: "POST" })
     const criarFazenda = validarDestinoImportacao(data, porId.data, porCodigo.data);
 
     if (criarFazenda) {
-      const { error: e1 } = await supabaseAdmin
-        .from("fazendas")
-        .insert({
-          id: data.fazenda.id,
-          nome: data.fazenda.nome,
-          codigo_acesso: data.fazenda.codigo,
-        });
+      const { error: e1 } = await supabaseAdmin.from("fazendas").insert({
+        id: data.fazenda.id,
+        nome: data.fazenda.nome,
+        codigo_acesso: data.fazenda.codigo,
+      });
       if (e1) throw new Error("Não foi possível criar a granja. Tente de novo.");
     }
 
