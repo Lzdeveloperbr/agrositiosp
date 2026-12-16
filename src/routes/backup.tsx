@@ -51,7 +51,10 @@ function BackupPage() {
   };
 
   const confirmarRotacao = async () => {
-    if (!novoCodigo || confirmacao.trim().toLowerCase() !== (fazendaNome ?? "").trim().toLowerCase()) {
+    if (
+      !novoCodigo ||
+      confirmacao.trim().toLowerCase() !== (fazendaNome ?? "").trim().toLowerCase()
+    ) {
       toast.error("Digite o nome exato da granja para confirmar.");
       return;
     }
@@ -75,10 +78,24 @@ function BackupPage() {
     toast.success("Backup baixado");
   };
 
-  const copiarCodigo = () => {
+  const copiarCodigo = async () => {
     if (!codigo) return;
-    navigator.clipboard.writeText(codigo);
-    toast.success("Código copiado");
+    try {
+      await navigator.clipboard.writeText(codigo);
+      toast.success("Código copiado");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
+  };
+
+  const copiarNovoCodigo = async () => {
+    if (!novoCodigo) return;
+    try {
+      await navigator.clipboard.writeText(novoCodigo);
+      toast.success("Novo código copiado");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
   };
 
   return (
@@ -132,8 +149,13 @@ function BackupPage() {
               </Button>
             ) : (
               <div className="mt-3 space-y-3 rounded-lg border border-warning/50 bg-warning/5 p-3">
-                <p className="text-sm font-medium">Novo código gerado</p>
-                <p className="break-all font-mono text-sm font-bold">{novoCodigo}</p>
+                <p className="text-sm font-medium">Novo código gerado (ainda não está ativo)</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="min-w-0 flex-1 break-all font-mono text-sm font-bold">{novoCodigo}</p>
+                  <Button size="sm" variant="outline" onClick={copiarNovoCodigo}>
+                    <Copy className="mr-1 h-4 w-4" /> Copiar
+                  </Button>
+                </div>
                 <p className="text-xs text-muted-foreground">
                   Para confirmar, digite o nome desta granja. A troca desconectará os outros
                   dispositivos que usam o código antigo.
@@ -152,7 +174,12 @@ function BackupPage() {
                   >
                     {rotacionando ? "Trocando..." : "Confirmar troca"}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={cancelarRotacao} disabled={rotacionando}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={cancelarRotacao}
+                    disabled={rotacionando}
+                  >
                     Cancelar
                   </Button>
                 </div>
