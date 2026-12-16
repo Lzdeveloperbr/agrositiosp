@@ -26,7 +26,9 @@ describe("importar cópia da granja", () => {
   it("só aceita importar uma cópia cuja granja existe no banco legado com o mesmo ID", () => {
     const copia = lerCopia(JSON.stringify({ fazenda: { id: ID, nome: "Granja", codigo: "A1" } }));
     expect(() => validarOrigemCopia(copia, { id: ID })).not.toThrow();
-    expect(() => validarOrigemCopia(copia, { id: "00000000-0000-0000-0000-000000000000" })).toThrow(/não foi reconhecida/);
+    expect(() =>
+      validarOrigemCopia(copia, { id: "00000000-0000-0000-0000-000000000000" }),
+    ).toThrow(/não foi reconhecida/);
     expect(() => validarOrigemCopia(copia, null)).toThrow(/não foi reconhecida/);
   });
 
