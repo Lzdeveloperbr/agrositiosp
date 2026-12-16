@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";\nimport { avisoMercadoPagoAutenticado } from "@/lib/mercado-pago.server";
+import { createFileRoute } from "@tanstack/react-router";
+import { avisoMercadoPagoAutenticado } from "@/lib/mercado-pago.server";
 
 /**
  * Avisos automáticos (webhooks) do Mercado Pago. Configure no painel do Mercado Pago
