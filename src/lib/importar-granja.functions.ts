@@ -95,7 +95,9 @@ export function validarOrigemCopia(
   origem: { id?: unknown } | null | undefined,
 ) {
   if (typeof origem?.id !== "string" || origem.id.toLowerCase() !== copia.fazenda.id)
-    throw new Error("Esta cópia não foi reconhecida no banco antigo do Aviário Pro. Confira o arquivo e o código da mesma granja.");
+    throw new Error(
+      "Esta cópia não foi reconhecida no banco antigo do Aviário Pro. Confira o arquivo e o código da mesma granja.",
+    );
 }
 
 export const importarGranja = createServerFn({ method: "POST" })
@@ -117,7 +119,8 @@ export const importarGranja = createServerFn({ method: "POST" })
     const { data: origem, error: erroOrigem } = await legado.rpc("entrar_fazenda", {
       p_codigo: data.fazenda.codigo,
     });
-    if (erroOrigem) throw new Error("Não foi possível validar a cópia no app antigo. Tente novamente.");
+    if (erroOrigem)
+      throw new Error("Não foi possível validar a cópia no app antigo. Tente novamente.");
     validarOrigemCopia(data, origem?.[0] ?? null);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
