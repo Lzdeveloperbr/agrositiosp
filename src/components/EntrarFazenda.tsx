@@ -7,7 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CloudDownload, Upload, Users } from "lucide-react";
+import { CloudDownload, Copy, RefreshCw, Upload, Users } from "lucide-react";
+import { gerarCodigoAcessoSeguro } from "@/lib/codigo-fazenda";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -22,6 +23,23 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
   const importar = useServerFn(importarGranja);
   const arquivo = useRef<HTMLInputElement>(null);
   const [importando, setImportando] = useState(false);
+
+  const gerarCodigo = () => {
+    try {
+      setCodigo(gerarCodigoAcessoSeguro());
+    } catch {
+      toast.error("Não foi possível gerar um código seguro neste dispositivo.");
+    }
+  };
+
+  const copiarCodigo = async () => {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      toast.success("Código copiado. Guarde e compartilhe somente com quem deve acessar a granja.");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
+    }
+  };
 
   // Cópia baixada no app antigo (Backup → Baixar cópia): cria a granja aqui com o mesmo código.
   const importarCopia = async (origem: File | "antigo" | undefined) => {
@@ -110,7 +128,10 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
           </Button>
           <Button
             variant={modo === "criar" ? "default" : "ghost"}
-            onClick={() => setModo("criar")}
+            onClick={() => {
+              setModo("criar");
+              gerarCodigo();
+            }}
             className="h-10 rounded-md"
           >
             Criar granja
@@ -143,11 +164,14 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-muted-foreground">Código da granja</Label>
+            <Label className="text-xs font-medium text-muted-foreground">
+              {modo === "criar" ? "Código seguro da granja" : "Código da granja"}
+            </Label>
             <Input
               value={codigo}
               onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-              placeholder="EX: GRANJA2026"
+              readOnly={modo === "criar"}
+              placeholder={modo === "criar" ? "Gere um código seguro" : "Digite seu código"}
               className="uppercase tracking-[0.16em] font-mono h-12 text-center text-base"
             />
             <p className="text-[11px] text-muted-foreground/80 pt-0.5">
