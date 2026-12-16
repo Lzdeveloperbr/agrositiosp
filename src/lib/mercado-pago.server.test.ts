@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   assinaturaAvisoValida,
+  avisoMercadoPagoAutenticado,
   erroMp,
   lerReferencia,
   linhaDoCartao,
@@ -100,6 +101,34 @@ describe("assinatura secreta do aviso", () => {
       false,
     );
     expect(assinaturaAvisoValida({ ...base, xSignature: null })).toBe(false);
+  });
+
+  it("exige x-signature quando o segredo do webhook está configurado", () => {
+    const segredo = "segredo-teste";
+    expect(
+      avisoMercadoPagoAutenticado({
+        segredo,
+        xSignature: null,
+        xRequestId: "req-1",
+        dataId: "123",
+      }),
+    ).toBe(false);
+    expect(
+      avisoMercadoPagoAutenticado({
+        segredo,
+        xSignature: "ts=1700000000,v1=" + "0".repeat(64),
+        xRequestId: "req-1",
+        dataId: "123",
+      }),
+    ).toBe(false);
+    expect(
+      avisoMercadoPagoAutenticado({
+        segredo: undefined,
+        xSignature: null,
+        xRequestId: null,
+        dataId: null,
+      }),
+    ).toBe(true);
   });
 });
 

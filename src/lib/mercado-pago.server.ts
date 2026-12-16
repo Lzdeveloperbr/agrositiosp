@@ -231,3 +231,24 @@ export function assinaturaAvisoValida(o: {
   const b = Buffer.from(v1);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+
+/**
+ * Se o segredo de webhook estiver configurado, a assinatura passa a ser obrigatória.
+ * Sem segredo configurado, mantém o modo de compatibilidade: o servidor ainda consulta
+ * o estado diretamente na API autenticada do Mercado Pago antes de alterar qualquer plano.
+ */
+export function avisoMercadoPagoAutenticado(o: {
+  segredo: string | undefined;
+  xSignature: string | null;
+  xRequestId: string | null;
+  dataId: string | null;
+}) {
+  if (!o.segredo) return true;
+  return assinaturaAvisoValida({
+    segredo: o.segredo,
+    xSignature: o.xSignature,
+    xRequestId: o.xRequestId,
+    dataId: o.dataId,
+  });
+}
