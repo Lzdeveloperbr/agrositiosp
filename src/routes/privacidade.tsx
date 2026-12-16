@@ -157,7 +157,9 @@ function Privacidade() {
         por granja. As fotos, porém, são servidas por URLs públicas diretas: qualquer pessoa que
         tenha o link de uma imagem pode visualizá-la, mesmo sem o código da granja. O aplicativo não
         oferece listagem pública dessas imagens, mas isso não equivale a armazenamento privado.
-        Evite compartilhar links diretos de fotos publicamente. A assinatura só pode ser alterada
+        Evite compartilhar links diretos de fotos publicamente. Arquivos já enviados para serviços
+        externos conectados, como OneDrive ou Google Drive, e cópias baixadas para o aparelho
+        permanecem nesses locais e precisam ser removidos diretamente pelo titular. A assinatura só pode ser alterada
         pelo servidor depois de confirmada pelo Google Play ou Mercado Pago. Nenhum sistema é totalmente imune a falhas;
         se ocorrer um incidente relevante, avisaremos os afetados e a ANPD conforme a lei.
       </p>
