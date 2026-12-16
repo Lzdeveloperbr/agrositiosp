@@ -1,6 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
-import { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
 
 /**
  * Traz uma granja de outra instalação do Aviário Pro (por exemplo, a antiga no Lovable)
@@ -109,6 +107,10 @@ export const importarGranja = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     // O endpoint usa service_role para importar em lote. Antes de qualquer escrita,
     // prova que o código e o ID pertencem a uma granja real do banco legado conhecido.
+    const [{ createClient }, { BANCO_ANTIGO }] = await Promise.all([
+      import("@supabase/supabase-js"),
+      import("@/lib/granja-antiga.config"),
+    ]);
     const legado = createClient(BANCO_ANTIGO.url, BANCO_ANTIGO.chavePublica, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
