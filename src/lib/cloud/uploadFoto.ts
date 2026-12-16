@@ -8,7 +8,9 @@ export async function uploadFotoBlob(
 ): Promise<string> {
   const client = getCloudClient(codigo);
   const ext = blob.type.includes("png") ? "png" : "jpg";
-  const path = `${fazendaId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  // O bucket é público; nomes imprevisíveis reduzem o risco de adivinhação de URLs.
+  // Web Crypto fornece um UUID aleatório, ao contrário de Math.random().
+  const path = `${fazendaId}/${crypto.randomUUID()}.${ext}`;
   const { error } = await client.storage
     .from("fotos")
     .upload(path, blob, { contentType: blob.type, upsert: false });
