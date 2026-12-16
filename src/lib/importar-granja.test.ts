@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerCopia } from "@/lib/importar-granja.functions";
+import { lerCopia, validarOrigemCopia } from "@/lib/importar-granja.functions";
 
 const ID = "3f2b8c1e-1d2a-4c9b-9f00-0a1b2c3d4e5f";
 
@@ -21,6 +21,13 @@ describe("importar cópia da granja", () => {
     expect(c.tabelas["assinaturas"]).toBeUndefined();
     expect(c.tabelas["tabela_estranha"]).toBeUndefined();
     expect(c.tabelas["tarefas"]).toBeUndefined();
+  });
+
+  it("só aceita importar uma cópia cuja granja existe no banco legado com o mesmo ID", () => {
+    const copia = lerCopia(JSON.stringify({ fazenda: { id: ID, nome: "Granja", codigo: "A1" } }));
+    expect(() => validarOrigemCopia(copia, { id: ID })).not.toThrow();
+    expect(() => validarOrigemCopia(copia, { id: "00000000-0000-0000-0000-000000000000" })).toThrow(/não foi reconhecida/);
+    expect(() => validarOrigemCopia(copia, null)).toThrow(/não foi reconhecida/);
   });
 
   it("recusa arquivo que não é cópia do app", () => {
