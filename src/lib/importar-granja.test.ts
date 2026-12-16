@@ -39,9 +39,9 @@ describe("importar cópia da granja", () => {
   it("permite retomar uma importação parcial da mesma granja sem sobrescrever outra", () => {
     const copia = lerCopia(JSON.stringify({ fazenda: { id: ID, nome: "Granja", codigo: "A1" } }));
     expect(validarDestinoImportacao(copia, null, null)).toBe(true);
-    expect(
-      validarDestinoImportacao(copia, { id: ID, codigo_acesso: "A1" }, { id: ID }),
-    ).toBe(false);
+    expect(validarDestinoImportacao(copia, { id: ID, codigo_acesso: "A1" }, { id: ID })).toBe(
+      false,
+    );
     expect(() =>
       validarDestinoImportacao(copia, { id: ID, codigo_acesso: "OUTRO" }, null),
     ).toThrow(/dados de acesso não conferem/);
