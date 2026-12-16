@@ -43,10 +43,7 @@ export const excluirGranja = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let fotosRemovidas = 0;
     try {
-      fotosRemovidas = await removerFotosDaGranja(
-        supabaseAdmin.storage.from("fotos"),
-        fazenda.id,
-      );
+      fotosRemovidas = await removerFotosDaGranja(supabaseAdmin.storage.from("fotos"), fazenda.id);
     } catch {
       throw new Error(
         "Não foi possível remover as fotos. A granja e os dados não foram excluídos; tente novamente.",
