@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { lerCopia, validarOrigemCopia } from "@/lib/importar-granja.functions";
+import {
+  lerCopia,
+  validarDestinoImportacao,
+  validarOrigemCopia,
+} from "@/lib/importar-granja.functions";
 
 const ID = "3f2b8c1e-1d2a-4c9b-9f00-0a1b2c3d4e5f";
 
@@ -30,6 +34,20 @@ describe("importar cópia da granja", () => {
       /não foi reconhecida/,
     );
     expect(() => validarOrigemCopia(copia, null)).toThrow(/não foi reconhecida/);
+  });
+
+  it("permite retomar uma importação parcial da mesma granja sem sobrescrever outra", () => {
+    const copia = lerCopia(JSON.stringify({ fazenda: { id: ID, nome: "Granja", codigo: "A1" } }));
+    expect(validarDestinoImportacao(copia, null, null)).toBe(true);
+    expect(
+      validarDestinoImportacao(copia, { id: ID, codigo_acesso: "A1" }, { id: ID }),
+    ).toBe(false);
+    expect(() =>
+      validarDestinoImportacao(copia, { id: ID, codigo_acesso: "OUTRO" }, null),
+    ).toThrow(/dados de acesso não conferem/);
+    expect(() =>
+      validarDestinoImportacao(copia, null, { id: "00000000-0000-0000-0000-000000000000" }),
+    ).toThrow(/Já existe uma granja/);
   });
 
   it("recusa arquivo que não é cópia do app", () => {
