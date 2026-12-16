@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
 
 /**
  * Traz uma granja de outra instalação do Aviário Pro (por exemplo, a antiga no Lovable)
@@ -90,6 +92,14 @@ export function lerCopia(texto: string): CopiaGranja {
   return { fazenda, tabelas };
 }
 
+export function validarOrigemCopia(
+  copia: CopiaGranja,
+  origem: { id?: unknown } | null | undefined,
+) {
+  if (typeof origem?.id !== "string" || origem.id.toLowerCase() !== copia.fazenda.id)
+    throw new Error("Esta cópia não foi reconhecida no banco antigo do Aviário Pro. Confira o arquivo e o código da mesma granja.");
+}
+
 export const importarGranja = createServerFn({ method: "POST" })
   .inputValidator((d: { copia: string }) => {
     if (!d || typeof d.copia !== "string" || !d.copia.length) throw new Error("Escolha o arquivo.");
@@ -97,6 +107,17 @@ export const importarGranja = createServerFn({ method: "POST" })
     return lerCopia(d.copia);
   })
   .handler(async ({ data }) => {
+    // O endpoint usa service_role para importar em lote. Antes de qualquer escrita,
+    // prova que o código e o ID pertencem a uma granja real do banco legado conhecido.
+    const legado = createClient(BANCO_ANTIGO.url, BANCO_ANTIGO.chavePublica, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: origem, error: erroOrigem } = await legado.rpc("entrar_fazenda", {
+      p_codigo: data.fazenda.codigo,
+    });
+    if (erroOrigem) throw new Error("Não foi possível validar a cópia no app antigo. Tente novamente.");
+    validarOrigemCopia(data, origem?.[0] ?? null);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as unknown as {
       from: (t: string) => {
