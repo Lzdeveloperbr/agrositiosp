@@ -50,8 +50,7 @@ const DESTAQUES = [
   {
     icon: Truck,
     titulo: "Planeje o carregamento",
-    texto:
-      "Simule cenários de abate, densidade, jejum, caixas e caminhões para apoiar o planejamento.",
+    texto: "Simule cenários de abate, densidade, jejum, caixas e caminhões para apoiar o planejamento.",
   },
   {
     icon: BrainCircuit,
@@ -70,7 +69,8 @@ const FLUXO = [
   {
     numero: "02",
     titulo: "Compartilhe com a equipe",
-    texto: "A equipe autorizada usa o mesmo código da granja, sem cobrança individual por funcionário.",
+    texto:
+      "A equipe autorizada usa o mesmo código da granja, sem cobrança individual por funcionário.",
   },
   {
     numero: "03",
@@ -80,7 +80,8 @@ const FLUXO = [
   {
     numero: "04",
     titulo: "Decida com mais contexto",
-    texto: "Use relatórios, alertas e projeções como apoio — sempre distinguindo dados medidos de estimativas.",
+    texto:
+      "Use relatórios, alertas e projeções como apoio — sempre distinguindo dados medidos de estimativas.",
   },
 ];
 
@@ -134,13 +135,7 @@ const PERGUNTAS = [
 ];
 
 export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
-  const Comecar = ({
-    texto,
-    className,
-  }: {
-    texto: string;
-    className?: string;
-  }) =>
+  const Comecar = ({ texto, className }: { texto: string; className?: string }) =>
     onComecar ? (
       <Button className={className} onClick={onComecar}>
         {texto} <ArrowRight className="ml-2 h-4 w-4" />
@@ -164,10 +159,18 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             </span>
           </a>
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
-            <a className="transition-colors hover:text-foreground" href="#recursos">Recursos</a>
-            <a className="transition-colors hover:text-foreground" href="#como-funciona">Como funciona</a>
-            <a className="transition-colors hover:text-foreground" href="#planos">Planos</a>
-            <a className="transition-colors hover:text-foreground" href="#duvidas">Dúvidas</a>
+            <a className="transition-colors hover:text-foreground" href="#recursos">
+              Recursos
+            </a>
+            <a className="transition-colors hover:text-foreground" href="#como-funciona">
+              Como funciona
+            </a>
+            <a className="transition-colors hover:text-foreground" href="#planos">
+              Planos
+            </a>
+            <a className="transition-colors hover:text-foreground" href="#duvidas">
+              Dúvidas
+            </a>
           </nav>
           <Comecar texto="Entrar" className="h-10 px-4" />
         </div>
@@ -192,13 +195,21 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             <div className="mx-auto mt-8 flex max-w-xl flex-col justify-center gap-3 sm:flex-row">
               <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />
               <Button asChild variant="outline" className="h-12 px-7 text-base">
-                <a href="#planos">Comparar planos <ChevronRight className="ml-1 h-4 w-4" /></a>
+                <a href="#planos">
+                  Comparar planos <ChevronRight className="ml-1 h-4 w-4" />
+                </a>
               </Button>
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground md:text-sm">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Uma assinatura por granja</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Acesso pelo celular</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" /> Sem fidelidade</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" /> Uma assinatura por granja
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" /> Acesso pelo celular
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" /> Sem fidelidade
+              </span>
             </div>
           </div>
         </section>
@@ -216,11 +227,16 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {DESTAQUES.map((item, i) => (
-              <Card key={item.titulo} className="group h-full rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+              <Card
+                key={item.titulo}
+                className="group h-full rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+              >
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <item.icon className="h-6 w-6" />
                 </span>
-                <p className="mt-5 text-xs font-semibold tracking-widest text-muted-foreground">0{i + 1}</p>
+                <p className="mt-5 text-xs font-semibold tracking-widest text-muted-foreground">
+                  0{i + 1}
+                </p>
                 <h3 className="mt-1 text-lg font-bold">{item.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.texto}</p>
               </Card>
@@ -228,7 +244,10 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </div>
         </section>
 
-        <section aria-labelledby="visao-titulo" className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-5 md:grid-cols-2 md:p-10">
+        <section
+          aria-labelledby="visao-titulo"
+          className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-5 md:grid-cols-2 md:p-10"
+        >
           <div>
             <p className="eyebrow">Visão operacional</p>
             <h2 id="visao-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
@@ -255,89 +274,169 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Card className="rounded-2xl p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><BarChart3 className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <BarChart3 className="h-5 w-5" />
+              </span>
               <h3 className="mt-4 font-bold">Indicadores do lote</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Histórico, comparativos e relatórios para entender a evolução.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Histórico, comparativos e relatórios para entender a evolução.
+              </p>
             </Card>
             <Card className="rounded-2xl p-5 sm:translate-y-6">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Gauge className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Gauge className="h-5 w-5" />
+              </span>
               <h3 className="mt-4 font-bold">Peso e conversão</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Projeções apoiadas nas pesagens e nos dados informados.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Projeções apoiadas nas pesagens e nos dados informados.
+              </p>
             </Card>
             <Card className="rounded-2xl p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Wheat className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Wheat className="h-5 w-5" />
+              </span>
               <h3 className="mt-4 font-bold">Gestão de ração</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Fases, entregas, estoque e acompanhamento do silo.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Fases, entregas, estoque e acompanhamento do silo.
+              </p>
             </Card>
             <Card className="rounded-2xl p-5 sm:translate-y-6">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><BrainCircuit className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <BrainCircuit className="h-5 w-5" />
+              </span>
               <h3 className="mt-4 font-bold">Assistente inteligente</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Consulta de informações operacionais no plano Premium.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Consulta de informações operacionais no plano Premium.
+              </p>
             </Card>
           </div>
         </section>
 
-        <section id="como-funciona" aria-labelledby="como-titulo" className="scroll-mt-24 space-y-7">
+        <section
+          id="como-funciona"
+          aria-labelledby="como-titulo"
+          className="scroll-mt-24 space-y-7"
+        >
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Comece sem complicação</p>
-            <h2 id="como-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Sua equipe no mesmo ritmo</h2>
-            <p className="mt-3 text-muted-foreground">Uma rotina simples para colocar os registros em ordem.</p>
+            <h2 id="como-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Sua equipe no mesmo ritmo
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Uma rotina simples para colocar os registros em ordem.
+            </p>
           </div>
           <ol className="grid gap-4 md:grid-cols-4">
             {FLUXO.map((passo) => (
               <li key={passo.numero}>
                 <Card className="h-full rounded-2xl p-5">
-                  <span className="font-display text-3xl font-extrabold text-primary/70">{passo.numero}</span>
+                  <span className="font-display text-3xl font-extrabold text-primary/70">
+                    {passo.numero}
+                  </span>
                   <h3 className="mt-4 font-bold">{passo.titulo}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{passo.texto}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {passo.texto}
+                  </p>
                 </Card>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 space-y-7">
+        <section
+          id="planos"
+          aria-labelledby="planos-titulo"
+          className="scroll-mt-24 space-y-7"
+        >
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Escolha o tamanho certo</p>
-            <h2 id="planos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Um plano para cada fase da granja</h2>
-            <p className="mt-3 text-muted-foreground">Uma assinatura por granja, compartilhada com a equipe. Sem fidelidade.</p>
+            <h2 id="planos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Um plano para cada fase da granja
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Uma assinatura por granja, compartilhada com a equipe. Sem fidelidade.
+            </p>
           </div>
           <div className="grid items-stretch gap-5 md:grid-cols-3">
             {ORDEM_PLANOS.map((id) => {
               const plano = PLANOS[id];
               const destaque = !!plano.destaque;
               return (
-                <Card key={id} className={`relative flex flex-col rounded-2xl p-6 ${destaque ? "border-2 border-primary shadow-xl md:-translate-y-2" : ""}`}>
-                  {destaque && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">{plano.destaque}</span>}
+                <Card
+                  key={id}
+                  className={`relative flex flex-col rounded-2xl p-6 ${destaque ? "border-2 border-primary shadow-xl md:-translate-y-2" : ""}`}
+                >
+                  {destaque && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">
+                      {plano.destaque}
+                    </span>
+                  )}
                   <h3 className="text-2xl font-extrabold">{plano.nome}</h3>
                   <p className="mt-2 min-h-12 text-sm text-muted-foreground">{plano.chamada}</p>
-                  <p className="mt-5 text-4xl font-extrabold tracking-tight">{brl(plano.precoMensal)}<span className="text-sm font-medium text-muted-foreground">/mês</span></p>
-                  <p className="mt-1 text-xs text-muted-foreground">aproximadamente {brl(Math.round(precoPorDia(plano) * 100) / 100)} por dia</p>
+                  <p className="mt-5 text-4xl font-extrabold tracking-tight">
+                    {brl(plano.precoMensal)}
+                    <span className="text-sm font-medium text-muted-foreground">/mês</span>
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    aproximadamente {brl(Math.round(precoPorDia(plano) * 100) / 100)} por dia
+                  </p>
                   <div className="my-5 h-px bg-border" />
                   <ul className="flex-1 space-y-3">
                     {plano.beneficios.map((beneficio) => (
-                      <li key={beneficio} className="flex items-start gap-2 text-sm leading-relaxed">
+                      <li
+                        key={beneficio}
+                        className="flex items-start gap-2 text-sm leading-relaxed"
+                      >
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                         <span>{beneficio}</span>
                       </li>
                     ))}
                   </ul>
-                  <Comecar texto={`Escolher ${plano.nome}`} className="mt-7 h-12 w-full text-base" />
+                  <Comecar
+                    texto={`Escolher ${plano.nome}`}
+                    className="mt-7 h-12 w-full text-base"
+                  />
                 </Card>
               );
             })}
           </div>
           <div className="grid gap-4 rounded-2xl border border-border bg-muted/30 p-5 md:grid-cols-3">
-            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Pagamento processado com segurança</strong><br /><span className="text-muted-foreground">Checkout pelo Mercado Pago.</span></p></div>
-            <div className="flex items-start gap-3"><MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Equipe no mesmo acesso</strong><br /><span className="text-muted-foreground">A cobrança é vinculada à granja.</span></p></div>
-            <div className="flex items-start gap-3"><Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm"><strong>Use no celular ou computador</strong><br /><span className="text-muted-foreground">Acesse pelo navegador.</span></p></div>
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p className="text-sm">
+                <strong>Pagamento processado com segurança</strong>
+                <br />
+                <span className="text-muted-foreground">Checkout pelo Mercado Pago.</span>
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p className="text-sm">
+                <strong>Equipe no mesmo acesso</strong>
+                <br />
+                <span className="text-muted-foreground">A cobrança é vinculada à granja.</span>
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p className="text-sm">
+                <strong>Use no celular ou computador</strong>
+                <br />
+                <span className="text-muted-foreground">Acesse pelo navegador.</span>
+              </p>
+            </div>
           </div>
         </section>
 
         <section aria-labelledby="seguranca-titulo" className="space-y-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Confiança na operação</p>
-            <h2 id="seguranca-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Tecnologia que respeita a rotina da granja</h2>
+            <h2
+              id="seguranca-titulo"
+              className="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              Tecnologia que respeita a rotina da granja
+            </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {CONFIANCA.map((item) => (
@@ -350,14 +449,23 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </div>
         </section>
 
-        <section id="duvidas" aria-labelledby="duvidas-titulo" className="mx-auto max-w-3xl scroll-mt-24 space-y-5">
+        <section
+          id="duvidas"
+          aria-labelledby="duvidas-titulo"
+          className="mx-auto max-w-3xl scroll-mt-24 space-y-5"
+        >
           <div className="text-center">
             <p className="eyebrow">Ainda tem dúvidas?</p>
-            <h2 id="duvidas-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Perguntas frequentes</h2>
+            <h2 id="duvidas-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Perguntas frequentes
+            </h2>
           </div>
           <div className="space-y-3">
             {PERGUNTAS.map((item) => (
-              <details key={item.p} className="group rounded-xl border border-border bg-card p-4 open:border-primary/40">
+              <details
+                key={item.p}
+                className="group rounded-xl border border-border bg-card p-4 open:border-primary/40"
+              >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
                   {item.p}
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
@@ -370,8 +478,12 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
 
         <section className="hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-10 text-center md:px-10 md:py-14">
           <p className="eyebrow">O próximo passo começa hoje</p>
-          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">Leve a gestão da sua granja para um novo nível.</h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Conheça as ferramentas, escolha seu plano e organize os dados da próxima rotina.</p>
+          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">
+            Leve a gestão da sua granja para um novo nível.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
+            Conheça as ferramentas, escolha seu plano e organize os dados da próxima rotina.
+          </p>
           <div className="mx-auto mt-7 flex max-w-lg flex-col justify-center gap-3 sm:flex-row">
             <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />
             <IndicarWhatsApp className="h-12 px-7 text-base" />
@@ -380,10 +492,18 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
       </main>
 
       <footer className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-3 border-t border-border px-4 pt-6 text-sm text-muted-foreground">
-        <span>© {new Date().getFullYear()} {NOME_APP}</span>
-        <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">Política de privacidade</a>
-        <a href="/excluir-conta" className="underline underline-offset-4 hover:text-foreground">Excluir conta e dados</a>
-        <a href="#inicio" className="underline underline-offset-4 hover:text-foreground">Voltar ao topo</a>
+        <span>
+          © {new Date().getFullYear()} {NOME_APP}
+        </span>
+        <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">
+          Política de privacidade
+        </a>
+        <a href="/excluir-conta" className="underline underline-offset-4 hover:text-foreground">
+          Excluir conta e dados
+        </a>
+        <a href="#inicio" className="underline underline-offset-4 hover:text-foreground">
+          Voltar ao topo
+        </a>
       </footer>
     </div>
   );
