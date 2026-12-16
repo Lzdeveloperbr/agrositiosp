@@ -29,6 +29,8 @@ describe("remoção de fotos da granja", () => {
       list: async () => ({ data: [{ name: "a.jpg" }], error: null }),
       remove: async () => ({ error: new Error("permissão negada") }),
     };
-    await expect(removerFotosDaGranja(bucket, "fazenda-1")).rejects.toThrow(/remover todas as fotos/);
+    await expect(removerFotosDaGranja(bucket, "fazenda-1")).rejects.toThrow(
+      /remover todas as fotos/,
+    );
   });
 });
