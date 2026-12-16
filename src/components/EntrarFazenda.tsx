@@ -177,8 +177,18 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
             <p className="text-[11px] text-muted-foreground/80 pt-0.5">
               {modo === "entrar"
                 ? "Use o mesmo código combinado com sua família."
-                : "Crie um código fácil de lembrar e compartilhe."}
+                : "Código aleatório de 128 bits. Copie e compartilhe apenas com quem deve acessar a granja."}
             </p>
+            {modo === "criar" && (
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={gerarCodigo}>
+                  <RefreshCw className="h-4 w-4" /> Gerar outro
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={copiarCodigo} disabled={!codigo}>
+                  <Copy className="h-4 w-4" /> Copiar código
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
