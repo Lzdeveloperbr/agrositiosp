@@ -4,8 +4,7 @@
  */
 export function gerarCodigoAcessoSeguro(
   getRandomValues: (bytes: Uint8Array) => Uint8Array = (bytes) => {
-    if (!globalThis.crypto?.getRandomValues)
-      throw new Error("Web Crypto indisponível");
+    if (!globalThis.crypto?.getRandomValues) throw new Error("Web Crypto indisponível");
     return globalThis.crypto.getRandomValues(bytes);
   },
 ): string {
