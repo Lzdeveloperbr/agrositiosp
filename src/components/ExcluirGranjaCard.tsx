@@ -85,8 +85,10 @@ export function ExcluirGranjaCard() {
         <div>
           <p className="text-lg font-bold">Excluir esta granja agora</p>
           <p className="text-sm text-muted-foreground">
-            Apaga na hora <strong>{fazendaNome}</strong> e todos os dados, para todas as pessoas que
-            usam o código <strong>{codigo}</strong>. Não tem como desfazer.
+            Apaga <strong>{fazendaNome}</strong> e os dados armazenados no Aviário Pro para todas as
+            pessoas que usam o código <strong>{codigo}</strong>. Cópias baixadas ou enviadas para
+            OneDrive/Google Drive não são apagadas automaticamente; remova-as também nesses locais.
+            Não tem como desfazer.
           </p>
         </div>
       </div>
