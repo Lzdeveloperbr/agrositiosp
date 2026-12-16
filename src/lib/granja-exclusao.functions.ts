@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { removerFotosDaGranja } from "@/lib/remover-fotos-granja";
 
 export type ExcluirGranjaInput = { codigo: string; confirmacao: string };
 
@@ -16,24 +17,50 @@ export const excluirGranja = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { clienteDaGranja } = await import("@/lib/assinatura.server");
-    // Assinatura no cartão (Mercado Pago), lida antes de apagar: é cancelada depois.
-    const assinatura = await clienteDaGranja(data.codigo)
+    const client = clienteDaGranja(data.codigo);
+
+    // Valida código e nome antes de apagar qualquer dado ou foto.
+    const { data: fazendas, error: erroFazenda } = await client.rpc("entrar_fazenda", {
+      p_codigo: data.codigo,
+    });
+    const fazenda = fazendas?.[0];
+    if (erroFazenda || !fazenda?.id) throw new Error("Granja não encontrada.");
+    if (fazenda.nome.trim().toLowerCase() !== data.confirmacao.trim().toLowerCase())
+      throw new Error("O nome digitado não confere com o nome da granja.");
+
+    // A assinatura é lida antes da exclusão para cancelar a renovação depois.
+    const { data: assinatura, error: erroAssinatura } = await client
       .from("assinaturas")
       .select("purchase_token, auto_renova")
       .maybeSingle();
+    if (erroAssinatura) throw new Error("Não foi possível verificar a assinatura da granja.");
     const cartao =
-      assinatura.data?.auto_renova && assinatura.data.purchase_token?.startsWith("mp:")
-        ? assinatura.data.purchase_token.slice(3)
+      assinatura?.auto_renova && assinatura.purchase_token?.startsWith("mp:")
+        ? assinatura.purchase_token.slice(3)
         : null;
-    const { data: id, error } = await clienteDaGranja(data.codigo).rpc("excluir_fazenda", {
+
+    // O bucket é público: remove e confirma as fotos ANTES de apagar os dados.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let fotosRemovidas = 0;
+    try {
+      fotosRemovidas = await removerFotosDaGranja(
+        supabaseAdmin.storage.from("fotos"),
+        fazenda.id,
+      );
+    } catch {
+      throw new Error(
+        "Não foi possível remover as fotos. A granja e os dados não foram excluídos; tente novamente.",
+      );
+    }
+
+    const { data: id, error } = await client.rpc("excluir_fazenda", {
       p_codigo: data.codigo,
       p_confirmacao: data.confirmacao,
     });
-    if (error) {
-      if (/confirmacao_invalida/.test(error.message))
-        throw new Error("O nome digitado não confere com o nome da granja.");
-      if (/granja_nao_encontrada/.test(error.message)) throw new Error("Granja não encontrada.");
-      throw new Error("Não foi possível excluir a granja agora. Nada foi apagado; tente de novo.");
+    if (error || id !== fazenda.id) {
+      throw new Error(
+        "As fotos foram removidas, mas os dados da granja não foram excluídos. Tente novamente.",
+      );
     }
 
     // Sem granja, não há o que cobrar: cancela a renovação no cartão.
@@ -48,20 +75,5 @@ export const excluirGranja = createServerFn({ method: "POST" })
       }
     }
 
-    // Fotos da granja ficam na pasta <id da granja>/ do armazenamento "fotos".
-    let fotosRemovidas = 0;
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      for (let i = 0; i < 50; i++) {
-        const { data: lista } = await supabaseAdmin.storage.from("fotos").list(id, { limit: 1000 });
-        if (!lista?.length) break;
-        const caminhos = lista.map((f) => `${id}/${f.name}`);
-        const { error: e } = await supabaseAdmin.storage.from("fotos").remove(caminhos);
-        if (e) break;
-        fotosRemovidas += caminhos.length;
-      }
-    } catch (e) {
-      console.error("Exclusão de fotos da granja", e instanceof Error ? e.message : e);
-    }
     return { ok: true as const, fotosRemovidas, cobrancaCancelada, tinhaCartao: !!cartao };
   });
