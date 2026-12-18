@@ -74,7 +74,8 @@ describe("planos", () => {
 
   it("grants access by Play status, keeping paid time after cancellation", () => {
     expect(temAcesso(ass({}), agora)).toBe(true);
-    expect(temAcesso(ass({ status: "teste" }), agora)).toBe(true);
+    // O Aviário Pro comercializa somente planos pagos: status de teste nunca libera acesso.
+    expect(temAcesso(ass({ status: "teste" }), agora)).toBe(false);
     expect(temAcesso(ass({ status: "carencia", expiraEm: "2026-12-10T00:00:00Z" }), agora)).toBe(
       true,
     );
