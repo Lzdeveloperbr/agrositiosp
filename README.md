@@ -34,20 +34,19 @@ Uma assinatura é vinculada à granja e compartilhada com sua equipe. Confira se
 
 ### Modalidades de pagamento
 
-- **Pix ou boleto:** pagamento avulso; cada pagamento aprovado libera 30 dias e não cria renovação automática.
-- **Cartão de crédito:** assinatura mensal recorrente pelo Mercado Pago; exige o e-mail do titular e pode ser cancelada. O acesso já pago permanece até o vencimento.
-- **Sem teste grátis automático:** novas granjas escolhem o plano e concluem o pagamento antes de acessar os módulos protegidos.
-- A página de assinatura informa a modalidade escolhida, a recorrência e os caminhos para gerenciar ou cancelar a cobrança.
+- **Pix via WhatsApp:** o cliente escolhe o plano e inicia uma conversa privada com o responsável.
+- A chave Pix é enviada somente em particular; não fica exposta no site.
+- O cliente envia o comprovante e o responsável confere o crédito antes de liberar o acesso.
+- Cada pagamento confirmado cobre 30 dias; não há renovação automática por Pix.
+- **Sem liberação automática por comprovante:** o envio de uma imagem ou mensagem não confirma o recebimento bancário.
+- Não anuncie cartão ou boleto como disponíveis enquanto esses meios não estiverem efetivamente habilitados e testados.
 
 ## Cobrança e controle de acesso
 
-- **Web/APK:** Mercado Pago. O checkout oferece os meios de pagamento habilitados para a operação; pagamentos avulsos aprovados adicionam o período contratado.
-- **Cartão recorrente:** cancelamento de renovação sem remover o acesso já pago.
+- **Pix:** conferência do crédito e liberação do período de 30 dias são manuais.
 - **Google Play:** há suporte de verificação server-side para assinaturas Play existentes; a publicação na loja depende das configurações externas descritas em `docs/play-store-assinaturas.md`.
 - **Autorização:** o acesso é conferido no servidor. Não confie em estado de plano enviado pelo navegador.
 - **Offline:** o dispositivo mantém o último estado de assinatura confirmado por até 7 dias, conforme as regras do produto.
-
-Detalhes operacionais: [Mercado Pago](docs/apk-mercado-pago.md), [Google Play](docs/play-store-assinaturas.md).
 
 ## Arquitetura
 
@@ -99,7 +98,8 @@ Configure as variáveis de ambiente no ambiente local e no provedor de hospedage
 
 ## Produto online
 
-- Aplicação: https://agrositiosp.lovable.app
+- Aplicação anterior (Lovable): https://agrositiosp.lovable.app
+- Aplicação atual: publicada no Cloudflare Workers; o endereço público depende do subdomínio Workers configurado na conta Cloudflare.
 - Repositório: https://github.com/Lzdeveloperbr/agrositiosp
 
 ## Princípios do produto
