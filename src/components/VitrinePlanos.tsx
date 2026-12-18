@@ -314,7 +314,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                 <Button
                   className="mt-6 h-12 w-full text-base"
                   variant={destaque || atual ? "default" : "outline"}
-                  disabled={!!comprando || !!abrindo || (atual && !!assinatura?.autoRenova)}
+                  disabled={!!comprando || !!abrindo || (atual && !!assinatura?.autoRenova && formaPagamento === "cartao")}
                   onClick={() => abrirPagamento(id)}
                 >
                   {abrindo === id && <Loader2 className="h-4 w-4 animate-spin" />}
