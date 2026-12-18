@@ -479,6 +479,26 @@ html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 
 /* ── Página pública: apresentação comercial do Aviário Pro ── */
+
+@keyframes avi-logo-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes avi-glow-breathe {
+  0%, 100% { opacity: .35; transform: scale(.94); }
+  50% { opacity: .75; transform: scale(1.08); }
+}
+@keyframes avi-card-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.avi-logo-float { animation: avi-logo-float 5s ease-in-out infinite; }
+.avi-logo-glow { animation: avi-glow-breathe 4s ease-in-out infinite; }
+.avi-plan-card { animation: avi-card-enter .65s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .avi-logo-float, .avi-logo-glow, .avi-plan-card { animation: none !important; }
+}
+
 .landing-hero {
   isolation: isolate;
   background:
