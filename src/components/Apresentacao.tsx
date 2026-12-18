@@ -213,15 +213,51 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             </div>
             <div className="landing-preview mx-auto mt-10 max-w-4xl rounded-2xl border border-white/50 bg-card/95 p-3 text-left shadow-2xl shadow-primary/10 backdrop-blur sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-                <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-primary" /><span className="text-sm font-bold">Central da granja</span><span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">PRÉVIA ILUSTRATIVA</span></div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+                  <span className="text-sm font-bold">Central da granja</span>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    PRÉVIA ILUSTRATIVA
+                  </span>
+                </div>
                 <span className="text-xs text-muted-foreground">Visão geral da operação</span>
               </div>
               <div className="grid gap-3 py-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Acompanhamento</span><div className="mt-2 flex items-center gap-2"><Gauge className="h-5 w-5 text-primary" /><strong className="text-lg">Peso do lote</strong></div><p className="mt-1 text-xs text-muted-foreground">Pesagens e evolução registradas</p></div>
-                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Alimentação</span><div className="mt-2 flex items-center gap-2"><Wheat className="h-5 w-5 text-primary" /><strong className="text-lg">Controle do silo</strong></div><p className="mt-1 text-xs text-muted-foreground">Estoque e autonomia estimada</p></div>
-                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Organização</span><div className="mt-2 flex items-center gap-2"><ClipboardCheck className="h-5 w-5 text-primary" /><strong className="text-lg">Rotina diária</strong></div><p className="mt-1 text-xs text-muted-foreground">Tarefas, alertas e lançamentos</p></div>
+                <div className="rounded-xl border border-border bg-background p-4">
+                  <span className="text-xs text-muted-foreground">Acompanhamento</span>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Gauge className="h-5 w-5 text-primary" />
+                    <strong className="text-lg">Peso do lote</strong>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Pesagens e evolução registradas
+                  </p>
+                </div>
+                <div className="rounded-xl border border-border bg-background p-4">
+                  <span className="text-xs text-muted-foreground">Alimentação</span>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Wheat className="h-5 w-5 text-primary" />
+                    <strong className="text-lg">Controle do silo</strong>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">Estoque e autonomia estimada</p>
+                </div>
+                <div className="rounded-xl border border-border bg-background p-4">
+                  <span className="text-xs text-muted-foreground">Organização</span>
+                  <div className="mt-2 flex items-center gap-2">
+                    <ClipboardCheck className="h-5 w-5 text-primary" />
+                    <strong className="text-lg">Rotina diária</strong>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Tarefas, alertas e lançamentos
+                  </p>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Dados organizados por granja</span><span>Celular e computador</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-primary" /> Dados organizados por granja
+                </span>
+                <span>Celular e computador</span>
+              </div>
             </div>
           </div>
         </section>
@@ -362,7 +398,8 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               Um plano para cada fase da granja
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Uma assinatura por granja, compartilhada com a equipe. Pix/boleto sem renovação automática ou cartão recorrente cancelável.
+              Uma assinatura por granja, compartilhada com a equipe. Pix/boleto sem renovação
+              automática ou cartão recorrente cancelável.
             </p>
           </div>
           <div className="grid items-stretch gap-5 md:grid-cols-3">
