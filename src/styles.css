@@ -518,3 +518,36 @@ html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 }
 @media (max-width: 639px) { .landing-hero { border-radius: 1.35rem; } .landing-preview { margin-top: 2rem; } }
 @media (prefers-reduced-motion: reduce) { .landing-preview, .landing-preview:hover { transition: none; transform: none; } }
+
+
+/* Acabamento final da vitrine e acessibilidade */
+:root { scroll-padding-top: 6.5rem; }
+.landing-hero,
+#recursos,
+#como-funciona,
+#planos,
+#duvidas { scroll-margin-top: 6.5rem; }
+.avi-plan-card { will-change: transform; }
+.avi-plan-card:focus-within {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+.landing-preview,
+.avi-plan-card,
+details { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 4px;
+  border-radius: .35rem;
+}
+@media (max-width: 639px) {
+  .avi-plan-card { transform: none !important; }
+  .landing-hero h1 { font-size: clamp(2.15rem, 10vw, 3.1rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .avi-plan-card,
+  .landing-preview,
+  .landing-preview:hover { animation: none !important; transition: none !important; transform: none !important; }
+}
