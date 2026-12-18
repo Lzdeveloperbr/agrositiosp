@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { useAssinatura } from "@/lib/cloud/assinatura";
@@ -52,8 +51,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   const cancelar = useServerFn(cancelarCartao);
   const [abrindo, setAbrindo] = useState<PlanoId | null>(null);
   const [conferindo, setConferindo] = useState(false);
-  const [formaPagamento, setFormaPagamento] = useState<"pix" | "cartao">("pix");
-  const [emailCartao, setEmailCartao] = useState("");
 
   // Volta do Mercado Pago: confere o pagamento na hora e espera a liberação.
   useEffect(() => {
@@ -101,26 +98,15 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
   const dias = diasParaVencer(assinatura);
 
-  /** Abre o checkout do Mercado Pago; lá a pessoa escolhe Pix, boleto ou cartão. */
+  /** Abre uma conversa privada para solicitar a chave Pix e enviar o comprovante. */
   async function abrirPagamento(id: PlanoId) {
     if (!codigo || abrindo) return;
-    if (formaPagamento === "cartao" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailCartao.trim())) {
-      toast.error("Informe um e-mail válido para criar a assinatura recorrente no cartão.");
-      return;
-    }
     setAbrindo(id);
     try {
-      const { url } = await pagar({
-        data: {
-          codigo,
-          plano: id,
-          meio: formaPagamento,
-          ...(formaPagamento === "cartao" ? { email: emailCartao.trim().toLowerCase() } : {}),
-        },
-      });
+      const { url } = await pagar({ data: { codigo, plano: id } });
       window.location.href = url;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o WhatsApp.");
       setAbrindo(null);
     }
   }
@@ -165,8 +151,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             />
           )}
           <p className="eyebrow inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Pix, boleto ou cartão pelo Mercado
-            Pago
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Pagamento Pix com confirmação manual
           </p>
           <h1 className="mt-1 text-3xl md:text-4xl">Escolha o plano da sua granja</h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -259,61 +244,16 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
           </Card>
         )}
 
-        <Card className="space-y-4 border-border/80 p-4 md:p-5">
-          <div>
-            <h2 className="text-lg font-bold">Como você prefere pagar?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Escolha a modalidade antes de selecionar o plano. O preço mensal é o mesmo.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant={formaPagamento === "pix" ? "default" : "outline"}
-              className="h-auto justify-start whitespace-normal px-4 py-3 text-left"
-              onClick={() => setFormaPagamento("pix")}
-            >
-              <span className="block">
-                <span className="block font-semibold">Pix ou boleto</span>
-                <span className="mt-1 block text-xs font-normal opacity-80">
-                  Pagamento avulso · 30 dias de acesso por pagamento · sem renovação automática
-                </span>
-              </span>
-            </Button>
-            <Button
-              type="button"
-              variant={formaPagamento === "cartao" ? "default" : "outline"}
-              className="h-auto justify-start whitespace-normal px-4 py-3 text-left"
-              onClick={() => setFormaPagamento("cartao")}
-            >
-              <span className="block">
-                <span className="block font-semibold">Cartão de crédito</span>
-                <span className="mt-1 block text-xs font-normal opacity-80">
-                  Assinatura mensal recorrente · cobrança automática · cancelável
-                </span>
-              </span>
-            </Button>
-          </div>
-          {formaPagamento === "cartao" && (
-            <div className="max-w-md space-y-2">
-              <label htmlFor="email-assinatura-cartao" className="text-sm font-medium">
-                E-mail do titular do cartão
-              </label>
-              <Input
-                id="email-assinatura-cartao"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                placeholder="seuemail@exemplo.com"
-                value={emailCartao}
-                onChange={(event) => setEmailCartao(event.target.value)}
-                aria-describedby="ajuda-email-cartao"
-              />
-              <p id="ajuda-email-cartao" className="text-xs text-muted-foreground">
-                O Mercado Pago usa esse e-mail para identificar o titular da assinatura.
-              </p>
-            </div>
-          )}
+        <Card className="space-y-2 border-border/80 p-4 md:p-5">
+          <h2 className="text-lg font-bold">Pagamento por Pix via WhatsApp</h2>
+          <p className="text-sm text-muted-foreground">
+            Ao escolher um plano, você conversa diretamente com o responsável, recebe a chave Pix
+            em particular e envia o comprovante. O acesso é liberado manualmente somente depois
+            da conferência do pagamento. Cada pagamento vale por 30 dias; a renovação não é automática.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Por segurança, a chave Pix não fica publicada no site.
+          </p>
         </Card>
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -354,19 +294,19 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                   disabled={
                     !!comprando ||
                     !!abrindo ||
-                    (atual && !!assinatura?.autoRenova && formaPagamento === "cartao")
+                    (atual && !!assinatura?.autoRenova)
                   }
                   onClick={() => abrirPagamento(id)}
                 >
                   {abrindo === id && <Loader2 className="h-4 w-4 animate-spin" />}
                   {atual
-                    ? assinatura?.autoRenova && formaPagamento === "cartao"
+                    ? assinatura?.autoRenova && assinatura?.autoRenova
                       ? "Seu plano atual"
                       : "Continuar com este plano"
                     : plano
                       ? `Mudar para ${p.nome}`
-                      : `Assinar ${p.nome}`}
-                  {formaPagamento === "cartao" ? " · cartão" : " · Pix/boleto"}
+                      : `Solicitar ${p.nome} pelo WhatsApp`}
+                  <span className="ml-1">· Pix</span>
                 </Button>
               </Card>
             );
@@ -375,12 +315,10 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
         <div className="grid gap-3 text-sm md:grid-cols-3">
           <p className="flex items-start gap-2 text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pagamento seguro pelo
-            Mercado Pago: Pix, boleto ou cartão. Liberação automática.
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> O pagamento é conferido manualmente antes da liberação do acesso.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
-            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pix/boleto liberam 30
-            dias por pagamento. Cartão renova mensalmente e pode ser cancelado.
+            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Cada Pix confirmado libera 30 dias de acesso. Não há cobrança automática.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Família e funcionários usam o

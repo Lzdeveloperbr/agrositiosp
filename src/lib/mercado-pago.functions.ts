@@ -2,8 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { ORDEM_PLANOS, type PlanoId } from "@/lib/planos";
 
 /**
- * Pagamento pelo Mercado Pago (app por APK, fora da Play Store). O navegador só pede o
- * link de pagamento; quem libera ou corta é o servidor, consultando o Mercado Pago.
+ * Solicitação de pagamentos Pix manuais para o Agro Sítio SP.
  */
 
 type ComCodigo = { codigo: string };
@@ -29,68 +28,30 @@ async function granja(codigo: string) {
   return { id: row.id as string, nome: (row.nome as string) || "Granja" };
 }
 
-async function enderecoDoApp() {
-  const fixo = process.env["APP_URL"];
-  if (fixo) return fixo.replace(/\/+$/, "");
-  const { getRequest } = await import("@tanstack/react-start/server");
-  return new URL(getRequest().url).origin;
-}
-
-export type MeioPagamento = "pix" | "cartao";
-
-/** Cria o link de pagamento no Mercado Pago e devolve para o app abrir. */
+/**
+ * Solicitação de pagamento manual por Pix.
+ * A chave Pix é fornecida em conversa privada; nenhum CPF/chave fica exposto no site.
+ * O acesso só deve ser liberado pelo administrador após conferir o crédito na conta.
+ */
 export const iniciarPagamento = createServerFn({ method: "POST" })
-  .inputValidator((d: ComCodigo & { plano: PlanoId; meio: MeioPagamento; email?: string }) => {
-    const meio = d?.meio === "cartao" ? "cartao" : d?.meio === "pix" ? "pix" : null;
-    if (!meio) throw new Error("Forma de pagamento inválida.");
-    const email = typeof d.email === "string" ? d.email.trim().toLowerCase() : "";
-    if (meio === "cartao" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
-      throw new Error("Informe um e-mail válido para a assinatura no cartão.");
-    return { codigo: codigoValido(d.codigo), plano: planoValido(d.plano), meio, email };
-  })
+  .inputValidator((d: ComCodigo & { plano: PlanoId }) => ({
+    codigo: codigoValido(d?.codigo),
+    plano: planoValido(d?.plano),
+  }))
   .handler(async ({ data }) => {
-    const mp = await import("@/lib/mercado-pago.server");
     const g = await granja(data.codigo);
-
-    // Evita cobrar duas vezes: uma assinatura recorrente ativa no cartão não pode
-    // receber também um checkout avulso por Pix/boleto. A troca de plano no cartão
-    // continua permitida; o webhook cancela a recorrência anterior ao ativar a nova.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: atual, error: erroAssinatura } = await supabaseAdmin
-      .from("assinaturas")
-      .select("origem, status, auto_renova, expira_em")
-      .eq("fazenda_id", g.id)
-      .maybeSingle();
-    if (erroAssinatura) throw new Error("Não foi possível verificar a assinatura atual.");
-    const dentroDoPrazo =
-      !atual?.expira_em || new Date(atual.expira_em).getTime() > Date.now();
-    const ativa = !!atual && dentroDoPrazo &&
-      (atual.status === "ativa" || atual.status === "teste" || atual.status === "carencia");
-    if (ativa && atual.origem === "google_play")
-      throw new Error("Esta granja já tem uma assinatura pelo Google Play. Gerencie ou cancele por lá antes de contratar pelo Mercado Pago.");
-    if (data.meio === "pix" && ativa && atual.origem === "mercado_pago" && atual.auto_renova)
-      throw new Error("Esta granja já tem renovação automática no cartão. Cancele a renovação antes de pagar outro mês por Pix ou boleto.");
-
-    const app = await enderecoDoApp();
-    const voltarPara = `${app}/assinatura?mp=retorno`;
-    const ref = { fazendaId: g.id, plano: data.plano };
-    if (data.meio === "cartao") {
-      const r = await mp.criarAssinaturaCartao({
-        ref,
-        email: data.email,
-        nomeGranja: g.nome,
-        voltarPara,
-      });
-      if (!r.init_point) throw new Error("O Mercado Pago não devolveu o link de pagamento.");
-      return { url: r.init_point };
-    }
-    const r = await mp.criarPagamentoMes({
-      ref,
-      nomeGranja: g.nome,
-      voltarPara,
-      avisarEm: `${app}/api/public/mercado-pago`,
-    });
-    return { url: r.init_point };
+    const { PLANOS } = await import("@/lib/planos");
+    const plano = PLANOS[data.plano];
+    const valor = plano.precoMensal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const mensagem = [
+      "Olá! Quero contratar o Agro Sítio SP.",
+      `Plano: ${plano.nome}`,
+      `Valor: ${valor} por 30 dias.`,
+      `Granja: ${g.nome}`,
+      `Código da granja: ${data.codigo}`,
+      "Por favor, envie a chave Pix e as instruções. Enviarei o comprovante por aqui.",
+    ].join("\n");
+    return { url: `https://wa.me/5517997042834?text=${encodeURIComponent(mensagem)}` };
   });
 
 /**
