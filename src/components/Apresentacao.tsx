@@ -118,11 +118,11 @@ const PERGUNTAS = [
   },
   {
     p: "Quais formas de pagamento são aceitas?",
-    r: "O checkout do Mercado Pago apresenta as formas disponíveis para a cobrança, como Pix, boleto ou cartão, conforme a modalidade do plano.",
+    r: "Você pode pagar por Pix ou boleto: cada pagamento aprovado libera 30 dias sem renovação automática. No cartão, é criada uma assinatura mensal recorrente pelo Mercado Pago.",
   },
   {
     p: "Posso cancelar?",
-    r: "Os pagamentos avulsos não renovam automaticamente. Quando houver renovação recorrente no cartão, o cancelamento segue as opções informadas no Mercado Pago.",
+    r: "Pix e boleto são pagamentos avulsos de 30 dias. A assinatura no cartão renova mensalmente e pode ser cancelada pela tela de assinatura ou pelo Mercado Pago; o acesso permanece até o fim do período já pago.",
   },
   {
     p: "A IA substitui o técnico ou veterinário?",
@@ -177,7 +177,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
       </header>
 
       <main id="inicio" className="mx-auto max-w-6xl space-y-20 px-4 pt-8 md:pt-12">
-        <section className="hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-12 text-center md:px-12 md:py-20">
+        <section className="landing-hero hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-12 text-center md:px-12 md:py-20">
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative mx-auto max-w-4xl">
@@ -208,8 +208,20 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                 <Check className="h-4 w-4 text-primary" /> Acesso pelo celular
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-primary" /> Sem fidelidade
+                <Check className="h-4 w-4 text-primary" /> Cancele a renovação quando quiser
               </span>
+            </div>
+            <div className="landing-preview mx-auto mt-10 max-w-4xl rounded-2xl border border-white/50 bg-card/95 p-3 text-left shadow-2xl shadow-primary/10 backdrop-blur sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-primary" /><span className="text-sm font-bold">Central da granja</span><span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">PRÉVIA ILUSTRATIVA</span></div>
+                <span className="text-xs text-muted-foreground">Visão geral da operação</span>
+              </div>
+              <div className="grid gap-3 py-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Acompanhamento</span><div className="mt-2 flex items-center gap-2"><Gauge className="h-5 w-5 text-primary" /><strong className="text-lg">Peso do lote</strong></div><p className="mt-1 text-xs text-muted-foreground">Pesagens e evolução registradas</p></div>
+                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Alimentação</span><div className="mt-2 flex items-center gap-2"><Wheat className="h-5 w-5 text-primary" /><strong className="text-lg">Controle do silo</strong></div><p className="mt-1 text-xs text-muted-foreground">Estoque e autonomia estimada</p></div>
+                <div className="rounded-xl border border-border bg-background p-4"><span className="text-xs text-muted-foreground">Organização</span><div className="mt-2 flex items-center gap-2"><ClipboardCheck className="h-5 w-5 text-primary" /><strong className="text-lg">Rotina diária</strong></div><p className="mt-1 text-xs text-muted-foreground">Tarefas, alertas e lançamentos</p></div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Dados organizados por granja</span><span>Celular e computador</span></div>
             </div>
           </div>
         </section>
@@ -350,7 +362,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               Um plano para cada fase da granja
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Uma assinatura por granja, compartilhada com a equipe. Sem fidelidade.
+              Uma assinatura por granja, compartilhada com a equipe. Pix/boleto sem renovação automática ou cartão recorrente cancelável.
             </p>
           </div>
           <div className="grid items-stretch gap-5 md:grid-cols-3">
