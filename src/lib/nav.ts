@@ -314,7 +314,16 @@ const norm = (s: string) =>
 
 export function buscarModulos(q: string): NavItem[] {
   const t = norm(q);
-  if (!t) return [];
+  if (!t) return [  {
+    label: "Conta e configurações",
+    icon: ShieldCheck,
+    items: [
+      { to: "/assinatura", label: "Assinatura e planos", icon: Crown, desc: "Plano atual, pagamentos, renovação e acesso da granja", tags: ["conta", "pagamento", "mensalidade", "plano"] },
+      { to: "/backup", label: "Backup e dados", icon: Database, desc: "Exportar e proteger os dados da propriedade", tags: ["configuracoes", "seguranca", "exportar"] },
+      { to: "/privacidade", label: "Privacidade", icon: ShieldCheck, desc: "Política de privacidade e tratamento de dados", tags: ["lgpd", "dados", "seguranca"] },
+    ],
+  },
+];
   return ALL_NAV_ITEMS.filter(
     (i) =>
       norm(i.label).includes(t) ||
