@@ -301,13 +301,13 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                 >
                   {abrindo === id && <Loader2 className="h-4 w-4 animate-spin" />}
                   {atual
-                    ? assinatura?.autoRenova && formaPagamento === "cartao"
+                    ? assinatura?.autoRenova && assinatura?.autoRenova
                       ? "Seu plano atual"
                       : "Continuar com este plano"
                     : plano
                       ? `Mudar para ${p.nome}`
                       : `Solicitar ${p.nome} pelo WhatsApp`}
-                  {formaPagamento === "cartao" ? " · Pix"}
+                  {assinatura?.autoRenova ? " · Pix"}
                 </Button>
               </Card>
             );
@@ -316,12 +316,10 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
         <div className="grid gap-3 text-sm md:grid-cols-3">
           <p className="flex items-start gap-2 text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pagamento seguro pelo
-            Mercado Pago: Pix, boleto ou cartão. Liberação automática.
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> O pagamento é conferido manualmente antes da liberação do acesso.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
-            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Pix/boleto liberam 30
-            dias por pagamento. Cartão renova mensalmente e pode ser cancelado.
+            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Cada Pix confirmado libera 30 dias de acesso. Não há cobrança automática.
           </p>
           <p className="flex items-start gap-2 text-muted-foreground">
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Família e funcionários usam o
