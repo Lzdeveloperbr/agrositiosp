@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Modernizar a apresentação pública com prévia ilustrativa da central, hierarquia visual renovada e melhor adaptação ao celular.
+- [x] Corrigir a jornada de assinatura: escolha explícita entre Pix/boleto avulso (30 dias) e cartão recorrente, validação do e-mail do titular e explicação clara de renovação/cancelamento.
+- [x] Organizar atalhos de assinatura, backup e privacidade em um grupo de conta e configurações na navegação.
+
 - [x] Assinaturas (Essencial, Profissional, Premium) com cobrança Google Play, vitrine, bloqueio por plano nas telas e no servidor, notificações RTDN e configuração do app Android (TWA). 10 testes novos.
 - [x] Aviso para granjas que já usavam o app, mostrado uma vez antes da vitrine, e exclusão da granja na hora pelo app (/excluir-conta), com cópia dos dados antes.
 - [x] Cobrança pelo Mercado Pago para o app por APK: teste grátis de 7 dias, Pix/boleto mensal, cartão recorrente, aviso de vencimento e corte automático (docs/apk-mercado-pago.md).
