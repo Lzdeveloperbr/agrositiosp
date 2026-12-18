@@ -51,6 +51,26 @@ export const iniciarPagamento = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const mp = await import("@/lib/mercado-pago.server");
     const g = await granja(data.codigo);
+
+    // Evita cobrar duas vezes: uma assinatura recorrente ativa no cartão não pode
+    // receber também um checkout avulso por Pix/boleto. A troca de plano no cartão
+    // continua permitida; o webhook cancela a recorrência anterior ao ativar a nova.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: atual, error: erroAssinatura } = await supabaseAdmin
+      .from("assinaturas")
+      .select("origem, status, auto_renova, expira_em")
+      .eq("fazenda_id", g.id)
+      .maybeSingle();
+    if (erroAssinatura) throw new Error("Não foi possível verificar a assinatura atual.");
+    const dentroDoPrazo =
+      !atual?.expira_em || new Date(atual.expira_em).getTime() > Date.now();
+    const ativa = !!atual && dentroDoPrazo &&
+      (atual.status === "ativa" || atual.status === "teste" || atual.status === "carencia");
+    if (ativa && atual.origem === "google_play")
+      throw new Error("Esta granja já tem uma assinatura pelo Google Play. Gerencie ou cancele por lá antes de contratar pelo Mercado Pago.");
+    if (data.meio === "pix" && ativa && atual.origem === "mercado_pago" && atual.auto_renova)
+      throw new Error("Esta granja já tem renovação automática no cartão. Cancele a renovação antes de pagar outro mês por Pix ou boleto.");
+
     const app = await enderecoDoApp();
     const voltarPara = `${app}/assinatura?mp=retorno`;
     const ref = { fazendaId: g.id, plano: data.plano };
