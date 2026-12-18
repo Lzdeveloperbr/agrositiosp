@@ -2,8 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { ORDEM_PLANOS, type PlanoId } from "@/lib/planos";
 
 /**
- * Pagamento pelo Mercado Pago (app por APK, fora da Play Store). O navegador só pede o
- * link de pagamento; quem libera ou corta é o servidor, consultando o Mercado Pago.
+ * Solicitação de pagamentos Pix manuais para o Agro Sítio SP.
  */
 
 type ComCodigo = { codigo: string };
@@ -27,13 +26,6 @@ async function granja(codigo: string) {
   const row = farm.data?.[0];
   if (farm.error || !row?.id) throw new Error("Código da granja inválido.");
   return { id: row.id as string, nome: (row.nome as string) || "Granja" };
-}
-
-async function enderecoDoApp() {
-  const fixo = process.env["APP_URL"];
-  if (fixo) return fixo.replace(/\/+$/, "");
-  const { getRequest } = await import("@tanstack/react-start/server");
-  return new URL(getRequest().url).origin;
 }
 
 /**
