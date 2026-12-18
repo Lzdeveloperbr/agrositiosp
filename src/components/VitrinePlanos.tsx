@@ -104,7 +104,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   /** Abre o checkout do Mercado Pago; lá a pessoa escolhe Pix, boleto ou cartão. */
   async function abrirPagamento(id: PlanoId) {
     if (!codigo || abrindo) return;
-    if (formaPagamento === "cartao" && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(emailCartao.trim())) {
+    if (formaPagamento === "cartao" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailCartao.trim())) {
       toast.error("Informe um e-mail válido para criar a assinatura recorrente no cartão.");
       return;
     }
