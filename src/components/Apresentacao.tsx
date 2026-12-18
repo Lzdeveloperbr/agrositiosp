@@ -118,11 +118,11 @@ const PERGUNTAS = [
   },
   {
     p: "Quais formas de pagamento são aceitas?",
-    r: "Você pode pagar por Pix ou boleto: cada pagamento aprovado libera 30 dias sem renovação automática. No cartão, é criada uma assinatura mensal recorrente pelo Mercado Pago.",
+    r: "No momento, a contratação é feita por Pix com atendimento pelo WhatsApp. Você recebe a chave em conversa privada, envia o comprovante e o acesso é liberado manualmente após a confirmação do crédito. Cada pagamento cobre 30 dias, sem renovação automática.",
   },
   {
     p: "Posso cancelar?",
-    r: "Pix e boleto são pagamentos avulsos de 30 dias. A assinatura no cartão renova mensalmente e pode ser cancelada pela tela de assinatura ou pelo Mercado Pago; o acesso permanece até o fim do período já pago.",
+    r: "Não há cobrança recorrente neste formato. Cada pagamento Pix cobre 30 dias; para continuar usando, basta solicitar a renovação pelo WhatsApp antes ou depois do vencimento.",
   },
   {
     p: "A IA substitui o técnico ou veterinário?",
@@ -183,10 +183,14 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
       </header>
 
       <main id="inicio" className="mx-auto max-w-6xl space-y-20 px-4 pt-8 md:pt-12">
-        <section className="landing-hero hero-central relative overflow-hidden rounded-[2rem] border border-border px-5 py-12 text-center md:px-12 md:py-20">
+        <section className="landing-hero hero-central relative overflow-hidden rounded-[2rem] border border-primary/20 px-5 py-12 text-center shadow-2xl shadow-primary/10 md:px-12 md:py-20">
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative mx-auto max-w-4xl">
+            <div className="relative mx-auto mb-5 grid h-24 w-24 place-items-center rounded-[2rem] border border-primary/20 bg-card/80 shadow-xl shadow-primary/15 backdrop-blur animate-[float_5s_ease-in-out_infinite]">
+              <span className="absolute inset-0 rounded-[2rem] bg-primary/10 blur-xl" />
+              <img src={logoUrl} alt="Logo Aviário Pro" width={76} height={76} className="relative h-[76px] w-[76px] object-contain drop-shadow-lg" />
+            </div>
             <span className="eyebrow inline-flex items-center gap-2">
               <Zap className="h-3.5 w-3.5 text-primary" />
               Gestão inteligente para frango de corte
@@ -283,7 +287,8 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             {DESTAQUES.map((item, i) => (
               <Card
                 key={item.titulo}
-                className="group h-full rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+                style={{ animationDelay: `${i * 70}ms` }}
+              className="group h-full rounded-2xl border-border/80 bg-card/90 p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <item.icon className="h-6 w-6" />
@@ -404,8 +409,8 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               Um plano para cada fase da granja
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Uma assinatura por granja, compartilhada com a equipe. Pix/boleto sem renovação
-              automática ou cartão recorrente cancelável.
+              Planos transparentes para diferentes tamanhos de operação. Um pagamento por granja,
+              com acesso compartilhado pela equipe autorizada.
             </p>
           </div>
           <div className="grid items-stretch gap-5 md:grid-cols-3">
@@ -415,14 +420,19 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               return (
                 <Card
                   key={id}
-                  className={`relative flex flex-col rounded-2xl p-6 ${destaque ? "border-2 border-primary shadow-xl md:-translate-y-2" : ""}`}
+                  className={`relative flex flex-col rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${destaque ? "border-2 border-primary shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 hover:border-primary/40"}`}
                 >
                   {destaque && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">
                       {plano.destaque}
                     </span>
                   )}
-                  <h3 className="text-2xl font-extrabold">{plano.nome}</h3>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-2xl font-extrabold">{plano.nome}</h3>
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                      {id === "essencial" ? "Começar" : id === "profissional" ? "Gestão avançada" : "Completo"}
+                    </span>
+                  </div>
                   <p className="mt-2 min-h-12 text-sm text-muted-foreground">{plano.chamada}</p>
                   <p className="mt-5 text-4xl font-extrabold tracking-tight">
                     {brl(plano.precoMensal)}
@@ -455,25 +465,25 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm">
-                <strong>Pagamento processado com segurança</strong>
+                <strong>Pagamento Pix acompanhado</strong>
                 <br />
-                <span className="text-muted-foreground">Checkout pelo Mercado Pago.</span>
+                <span className="text-muted-foreground">Chave enviada em conversa privada pelo WhatsApp.</span>
               </p>
             </div>
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm">
-                <strong>Equipe no mesmo acesso</strong>
+                <strong>Liberação após conferência</strong>
                 <br />
-                <span className="text-muted-foreground">A cobrança é vinculada à granja.</span>
+                <span className="text-muted-foreground">O acesso é ativado depois da confirmação do pagamento.</span>
               </p>
             </div>
             <div className="flex items-start gap-3">
               <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm">
-                <strong>Use no celular ou computador</strong>
+                <strong>30 dias por pagamento</strong>
                 <br />
-                <span className="text-muted-foreground">Acesse pelo navegador.</span>
+                <span className="text-muted-foreground">Sem renovação automática ou cobrança surpresa.</span>
               </p>
             </div>
           </div>
