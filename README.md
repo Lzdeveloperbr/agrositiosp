@@ -32,6 +32,13 @@ Os planos e seus limites são definidos em uma única fonte: `src/lib/planos.ts`
 
 Uma assinatura é vinculada à granja e compartilhada com sua equipe. Confira sempre `src/lib/planos.ts` antes de comunicar preços, limites ou recursos comercialmente.
 
+### Modalidades de pagamento
+
+- **Pix ou boleto:** pagamento avulso; cada pagamento aprovado libera 30 dias e não cria renovação automática.
+- **Cartão de crédito:** assinatura mensal recorrente pelo Mercado Pago; exige o e-mail do titular e pode ser cancelada. O acesso já pago permanece até o vencimento.
+- **Sem teste grátis automático:** novas granjas escolhem o plano e concluem o pagamento antes de acessar os módulos protegidos.
+- A página de assinatura informa a modalidade escolhida, a recorrência e os caminhos para gerenciar ou cancelar a cobrança.
+
 ## Cobrança e controle de acesso
 
 - **Web/APK:** Mercado Pago. O checkout oferece os meios de pagamento habilitados para a operação; pagamentos avulsos aprovados adicionam o período contratado.
