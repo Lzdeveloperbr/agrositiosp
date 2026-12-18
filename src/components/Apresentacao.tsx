@@ -453,10 +453,12 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                       </li>
                     ))}
                   </ul>
-                  <Comecar
-                    texto={`Escolher ${plano.nome}`}
-                    className="mt-7 h-12 w-full text-base"
-                  />
+                  <Button asChild className="mt-7 h-12 w-full text-base shadow-lg shadow-primary/15 transition-transform duration-200 group-hover:scale-[1.02]">
+                    <a href={linkContratar(plano.nome, brl(plano.precoMensal))} target="_blank" rel="noreferrer">
+                      <MessageCircle className="mr-2 h-4 w-4" /> Adquirir agora pelo WhatsApp
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
                 </Card>
               );
             })}
