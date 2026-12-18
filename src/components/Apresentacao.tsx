@@ -187,8 +187,8 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative mx-auto max-w-4xl">
-            <div className="relative mx-auto mb-5 grid h-24 w-24 place-items-center rounded-[2rem] border border-primary/20 bg-card/80 shadow-xl shadow-primary/15 backdrop-blur animate-[float_5s_ease-in-out_infinite]">
-              <span className="absolute inset-0 rounded-[2rem] bg-primary/10 blur-xl" />
+            <div className="relative mx-auto mb-5 grid h-24 w-24 place-items-center rounded-[2rem] border border-primary/20 bg-card/80 shadow-xl shadow-primary/15 backdrop-blur avi-logo-float">
+              <span className="avi-logo-glow absolute inset-0 rounded-[2rem] bg-primary/10 blur-xl" />
               <img src={logoUrl} alt="Logo Aviário Pro" width={76} height={76} className="relative h-[76px] w-[76px] object-contain drop-shadow-lg" />
             </div>
             <span className="eyebrow inline-flex items-center gap-2">
@@ -420,7 +420,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               return (
                 <Card
                   key={id}
-                  className={`relative flex flex-col rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${destaque ? "border-2 border-primary shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 hover:border-primary/40"}`}
+                  className={`avi-plan-card relative flex flex-col rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${destaque ? "border-2 border-primary shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 hover:border-primary/40"}`}
                 >
                   {destaque && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">
