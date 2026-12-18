@@ -99,24 +99,15 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
 
   const dias = diasParaVencer(assinatura);
 
-  /** Abre o checkout do Mercado Pago; lá a pessoa escolhe Pix, boleto ou cartão. */
+  /** Abre uma conversa privada para solicitar a chave Pix e enviar o comprovante. */
   async function abrirPagamento(id: PlanoId) {
     if (!codigo || abrindo) return;
-    if (formaPagamento === "cartao" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailCartao.trim())) {
-      toast.error("Informe um e-mail válido para criar a assinatura recorrente no cartão.");
-      return;
-    }
     setAbrindo(id);
     try {
-      const { url } = await pagar({
-        data: {
-          codigo,
-          plano: id,
-        },
-      });
+      const { url } = await pagar({ data: { codigo, plano: id } });
       window.location.href = url;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o WhatsApp.");
       setAbrindo(null);
     }
   }
@@ -304,7 +295,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                   disabled={
                     !!comprando ||
                     !!abrindo ||
-                    (atual && !!assinatura?.autoRenova && formaPagamento === "cartao")
+                    (atual && !!assinatura?.autoRenova && assinatura?.autoRenova)
                   }
                   onClick={() => abrirPagamento(id)}
                 >
@@ -315,8 +306,8 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                       : "Continuar com este plano"
                     : plano
                       ? `Mudar para ${p.nome}`
-                      : `Assinar ${p.nome}`}
-                  {formaPagamento === "cartao" ? " · cartão" : " · Pix/boleto"}
+                      : `Solicitar ${p.nome} pelo WhatsApp`}
+                  {formaPagamento === "cartao" ? " · Pix"}
                 </Button>
               </Card>
             );
