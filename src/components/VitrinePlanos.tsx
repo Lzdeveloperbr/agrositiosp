@@ -52,8 +52,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
   const cancelar = useServerFn(cancelarCartao);
   const [abrindo, setAbrindo] = useState<PlanoId | null>(null);
   const [conferindo, setConferindo] = useState(false);
-  const [formaPagamento, setFormaPagamento] = useState<"pix" | "cartao">("pix");
-  const [emailCartao, setEmailCartao] = useState("");
 
   // Volta do Mercado Pago: confere o pagamento na hora e espera a liberação.
   useEffect(() => {
@@ -114,8 +112,6 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
         data: {
           codigo,
           plano: id,
-          meio: formaPagamento,
-          ...(formaPagamento === "cartao" ? { email: emailCartao.trim().toLowerCase() } : {}),
         },
       });
       window.location.href = url;
@@ -165,8 +161,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
             />
           )}
           <p className="eyebrow inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Pix, boleto ou cartão pelo Mercado
-            Pago
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Pagamento Pix com confirmação manual
           </p>
           <h1 className="mt-1 text-3xl md:text-4xl">Escolha o plano da sua granja</h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -259,61 +254,16 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
           </Card>
         )}
 
-        <Card className="space-y-4 border-border/80 p-4 md:p-5">
-          <div>
-            <h2 className="text-lg font-bold">Como você prefere pagar?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Escolha a modalidade antes de selecionar o plano. O preço mensal é o mesmo.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant={formaPagamento === "pix" ? "default" : "outline"}
-              className="h-auto justify-start whitespace-normal px-4 py-3 text-left"
-              onClick={() => setFormaPagamento("pix")}
-            >
-              <span className="block">
-                <span className="block font-semibold">Pix ou boleto</span>
-                <span className="mt-1 block text-xs font-normal opacity-80">
-                  Pagamento avulso · 30 dias de acesso por pagamento · sem renovação automática
-                </span>
-              </span>
-            </Button>
-            <Button
-              type="button"
-              variant={formaPagamento === "cartao" ? "default" : "outline"}
-              className="h-auto justify-start whitespace-normal px-4 py-3 text-left"
-              onClick={() => setFormaPagamento("cartao")}
-            >
-              <span className="block">
-                <span className="block font-semibold">Cartão de crédito</span>
-                <span className="mt-1 block text-xs font-normal opacity-80">
-                  Assinatura mensal recorrente · cobrança automática · cancelável
-                </span>
-              </span>
-            </Button>
-          </div>
-          {formaPagamento === "cartao" && (
-            <div className="max-w-md space-y-2">
-              <label htmlFor="email-assinatura-cartao" className="text-sm font-medium">
-                E-mail do titular do cartão
-              </label>
-              <Input
-                id="email-assinatura-cartao"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                placeholder="seuemail@exemplo.com"
-                value={emailCartao}
-                onChange={(event) => setEmailCartao(event.target.value)}
-                aria-describedby="ajuda-email-cartao"
-              />
-              <p id="ajuda-email-cartao" className="text-xs text-muted-foreground">
-                O Mercado Pago usa esse e-mail para identificar o titular da assinatura.
-              </p>
-            </div>
-          )}
+        <Card className="space-y-2 border-border/80 p-4 md:p-5">
+          <h2 className="text-lg font-bold">Pagamento por Pix via WhatsApp</h2>
+          <p className="text-sm text-muted-foreground">
+            Ao escolher um plano, você conversa diretamente com o responsável, recebe a chave Pix
+            em particular e envia o comprovante. O acesso é liberado manualmente somente depois
+            da conferência do pagamento. Cada pagamento vale por 30 dias; a renovação não é automática.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Por segurança, a chave Pix não fica publicada no site.
+          </p>
         </Card>
 
         <div className="grid gap-4 md:grid-cols-3">
