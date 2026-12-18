@@ -174,6 +174,12 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </nav>
           <Comecar texto="Entrar" className="h-10 px-4" />
         </div>
+        <nav aria-label="Navegação da apresentação" className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 pb-3 text-xs font-semibold text-muted-foreground md:hidden">
+          <a className="shrink-0" href="#recursos">Recursos</a>
+          <a className="shrink-0" href="#como-funciona">Como funciona</a>
+          <a className="shrink-0" href="#planos">Planos e preços</a>
+          <a className="shrink-0" href="#duvidas">Dúvidas</a>
+        </nav>
       </header>
 
       <main id="inicio" className="mx-auto max-w-6xl space-y-20 px-4 pt-8 md:pt-12">
