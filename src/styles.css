@@ -476,3 +476,25 @@ html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 @keyframes silo-wave { to { transform: translateX(60px); } }
 .silo-ticker { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) { .silo-wave { animation: none; } }
+
+
+/* ── Página pública: apresentação comercial do Aviário Pro ── */
+.landing-hero {
+  isolation: isolate;
+  background:
+    radial-gradient(60rem 28rem at 50% -12rem, oklch(0.78 0.13 150 / 0.24), transparent 72%),
+    radial-gradient(34rem 22rem at 100% 100%, oklch(0.82 0.12 90 / 0.18), transparent 72%),
+    linear-gradient(145deg, oklch(0.99 0.008 145), oklch(0.955 0.025 150));
+}
+.landing-hero h1 { text-wrap: balance; letter-spacing: -0.045em; }
+.landing-preview {
+  box-shadow: 0 28px 80px -38px oklch(0.25 0.08 150 / 0.32), 0 8px 24px -16px oklch(0.25 0.08 150 / 0.18);
+  transform: translateY(0);
+  transition: transform 260ms ease, box-shadow 260ms ease;
+}
+.landing-preview:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 34px 90px -38px oklch(0.25 0.08 150 / 0.38), 0 12px 30px -16px oklch(0.25 0.08 150 / 0.22);
+}
+@media (max-width: 639px) { .landing-hero { border-radius: 1.35rem; } .landing-preview { margin-top: 2rem; } }
+@media (prefers-reduced-motion: reduce) { .landing-preview, .landing-preview:hover { transition: none; transform: none; } }
