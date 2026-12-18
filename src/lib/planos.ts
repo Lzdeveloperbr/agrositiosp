@@ -164,7 +164,7 @@ export function temAcesso(a: Assinatura | null, agora = new Date()): boolean {
   if (!a) return false;
   const dentroDoPrazo = !a.expiraEm || new Date(a.expiraEm).getTime() > agora.getTime();
   if (a.origem === "cortesia") return a.status === "ativa" && dentroDoPrazo;
-  if (a.status === "ativa" || a.status === "teste" || a.status === "carencia")
+  if (a.status === "ativa" || a.status === "carencia")
     return dentroDoPrazo || a.status === "carencia";
   if (a.status === "cancelada") return !!a.expiraEm && dentroDoPrazo;
   return false;

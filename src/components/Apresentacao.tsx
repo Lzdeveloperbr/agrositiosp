@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IndicarWhatsApp } from "@/components/IndicarWhatsApp";
-import { brl, ORDEM_PLANOS, PLANOS, precoPorDia } from "@/lib/planos";
+import { brl, ORDEM_PLANOS, PLANOS, precoPorDia } from "@/lib/planos";\n\nconst WHATSAPP_VENDAS = "5517997042834";\nconst linkContratar = (plano: string, valor: string) =>\n  `https://wa.me/${WHATSAPP_VENDAS}?text=${encodeURIComponent(\n    `Olá! Quero adquirir o plano ${plano} do Aviário Pro (${valor}/30 dias). Pode me enviar os dados para pagamento via Pix?`\n  )}`;
 import { NOME_APP } from "@/lib/legal";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -183,7 +183,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
       </header>
 
       <main id="inicio" className="mx-auto max-w-6xl space-y-20 px-4 pt-8 md:pt-12">
-        <section className="landing-hero hero-central relative overflow-hidden rounded-[2rem] border border-primary/20 px-5 py-12 text-center shadow-2xl shadow-primary/10 md:px-12 md:py-20">
+        <section className="landing-hero hero-central relative overflow-hidden rounded-[2rem] border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-background px-5 py-12 text-center shadow-2xl shadow-primary/10 md:px-12 md:py-20">
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative mx-auto max-w-4xl">
@@ -191,7 +191,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               <span className="avi-logo-glow absolute inset-0 rounded-[2rem] bg-primary/10 blur-xl" />
               <img src={logoUrl} alt="Logo Aviário Pro" width={76} height={76} className="relative h-[76px] w-[76px] object-contain drop-shadow-lg" />
             </div>
-            <span className="eyebrow inline-flex items-center gap-2">
+            <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/70 px-4 py-2 shadow-sm">
               <Zap className="h-3.5 w-3.5 text-primary" />
               Gestão inteligente para frango de corte
             </span>
@@ -218,7 +218,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                 <Check className="h-4 w-4 text-primary" /> Acesso pelo celular
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-primary" /> Cancele a renovação quando quiser
+                <Check className="h-4 w-4 text-primary" /> Pagamento mensal sem renovação automática
               </span>
             </div>
             <div className="landing-preview mx-auto mt-10 max-w-4xl rounded-2xl border border-white/50 bg-card/95 p-3 text-left shadow-2xl shadow-primary/10 backdrop-blur sm:p-5">
@@ -420,7 +420,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               return (
                 <Card
                   key={id}
-                  className={`avi-plan-card relative flex flex-col rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${destaque ? "border-2 border-primary shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 hover:border-primary/40"}`}
+                  className={`avi-plan-card group relative flex flex-col overflow-hidden rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 ${destaque ? "border-2 border-primary bg-gradient-to-b from-primary/10 via-card to-card shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 bg-card/90 hover:bg-card"}`}
                 >
                   {destaque && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">
@@ -428,13 +428,13 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                     </span>
                   )}
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="text-2xl font-extrabold">{plano.nome}</h3>
+                    <h3 className="text-2xl font-extrabold tracking-tight">{plano.nome}</h3>
                     <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
                       {id === "essencial" ? "Começar" : id === "profissional" ? "Gestão avançada" : "Completo"}
                     </span>
                   </div>
                   <p className="mt-2 min-h-12 text-sm text-muted-foreground">{plano.chamada}</p>
-                  <p className="mt-5 text-4xl font-extrabold tracking-tight">
+                  <p className="mt-5 text-4xl font-black tracking-tight text-foreground">
                     {brl(plano.precoMensal)}
                     <span className="text-sm font-medium text-muted-foreground">/mês</span>
                   </p>
@@ -453,10 +453,12 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                       </li>
                     ))}
                   </ul>
-                  <Comecar
-                    texto={`Escolher ${plano.nome}`}
-                    className="mt-7 h-12 w-full text-base"
-                  />
+                  <Button asChild className="mt-7 h-12 w-full text-base shadow-lg shadow-primary/15 transition-transform duration-200 group-hover:scale-[1.02]">
+                    <a href={linkContratar(plano.nome, brl(plano.precoMensal))} target="_blank" rel="noreferrer">
+                      <MessageCircle className="mr-2 h-4 w-4" /> Adquirir agora pelo WhatsApp
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
                 </Card>
               );
             })}
@@ -465,17 +467,17 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm">
-                <strong>Pagamento Pix acompanhado</strong>
+                <strong>Todos os planos são pagos</strong>
                 <br />
-                <span className="text-muted-foreground">Chave enviada em conversa privada pelo WhatsApp.</span>
+                <span className="text-muted-foreground">Contratação feita diretamente pelo WhatsApp, com Pix.</span>
               </p>
             </div>
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm">
-                <strong>Liberação após conferência</strong>
+                <strong>Ativação autorizada pelo responsável</strong>
                 <br />
-                <span className="text-muted-foreground">O acesso é ativado depois da confirmação do pagamento.</span>
+                <span className="text-muted-foreground">O acesso só é liberado depois que o pagamento for conferido e aprovado.</span>
               </p>
             </div>
             <div className="flex items-start gap-3">
@@ -483,7 +485,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               <p className="text-sm">
                 <strong>30 dias por pagamento</strong>
                 <br />
-                <span className="text-muted-foreground">Sem renovação automática ou cobrança surpresa.</span>
+                <span className="text-muted-foreground">Sem teste grátis, renovação automática ou cobrança surpresa.</span>
               </p>
             </div>
           </div>
