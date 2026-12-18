@@ -20,7 +20,11 @@ import { Card } from "@/components/ui/card";
 import { IndicarWhatsApp } from "@/components/IndicarWhatsApp";
 import { brl, ORDEM_PLANOS, PLANOS, precoPorDia } from "@/lib/planos";
 
-const WHATSAPP_VENDAS = "5517997042834";\nconst linkContratar = (plano: string, valor: string) =>\n  `https://wa.me/${WHATSAPP_VENDAS}?text=${encodeURIComponent(\n    `Olá! Quero adquirir o plano ${plano} do Aviário Pro (${valor}/30 dias). Pode me enviar os dados para pagamento via Pix?`\n  )}`;
+const WHATSAPP_VENDAS = "5517997042834";
+const linkContratar = (plano: string, valor: string) =>
+  `https://wa.me/${WHATSAPP_VENDAS}?text=${encodeURIComponent(
+    `Olá! Quero adquirir o plano ${plano} do Aviário Pro (${valor}/30 dias). Pode me enviar os dados para pagamento via Pix?`
+  )}`;
 import { NOME_APP } from "@/lib/legal";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
