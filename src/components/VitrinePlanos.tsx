@@ -294,7 +294,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                   disabled={
                     !!comprando ||
                     !!abrindo ||
-                    (atual && !!assinatura?.autoRenova && assinatura?.autoRenova)
+                    (atual && !!assinatura?.autoRenova)
                   }
                   onClick={() => abrirPagamento(id)}
                 >
