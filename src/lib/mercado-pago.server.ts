@@ -232,7 +232,6 @@ export function assinaturaAvisoValida(o: {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-
 /**
  * Se o segredo de webhook estiver configurado, a assinatura passa a ser obrigatória.
  * Sem segredo configurado, mantém o modo de compatibilidade: o servidor ainda consulta
