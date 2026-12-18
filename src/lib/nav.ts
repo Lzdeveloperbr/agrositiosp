@@ -293,9 +293,27 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Conta e configurações",
     icon: ShieldCheck,
     items: [
-      { to: "/assinatura", label: "Assinatura e planos", icon: Crown, desc: "Plano atual, pagamentos, renovação e acesso da granja", tags: ["conta", "pagamento", "mensalidade", "plano"] },
-      { to: "/backup", label: "Backup e dados", icon: Database, desc: "Exportar e proteger os dados da propriedade", tags: ["configuracoes", "seguranca", "exportar"] },
-      { to: "/privacidade", label: "Privacidade", icon: ShieldCheck, desc: "Política de privacidade e tratamento de dados", tags: ["lgpd", "dados", "seguranca"] },
+      {
+        to: "/assinatura",
+        label: "Assinatura e planos",
+        icon: Crown,
+        desc: "Plano atual, pagamentos, renovação e acesso da granja",
+        tags: ["conta", "pagamento", "mensalidade", "plano"],
+      },
+      {
+        to: "/backup",
+        label: "Backup e dados",
+        icon: Database,
+        desc: "Exportar e proteger os dados da propriedade",
+        tags: ["configuracoes", "seguranca", "exportar"],
+      },
+      {
+        to: "/privacidade",
+        label: "Privacidade",
+        icon: ShieldCheck,
+        desc: "Política de privacidade e tratamento de dados",
+        tags: ["lgpd", "dados", "seguranca"],
+      },
     ],
   },
 ];
