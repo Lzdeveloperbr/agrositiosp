@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { useAssinatura } from "@/lib/cloud/assinatura";
@@ -307,7 +306,7 @@ export function VitrinePlanos({ obrigatoria = false }: { obrigatoria?: boolean }
                     : plano
                       ? `Mudar para ${p.nome}`
                       : `Solicitar ${p.nome} pelo WhatsApp`}
-                  {assinatura?.autoRenova ? " · Pix"}
+                  <span className="ml-1">· Pix</span>
                 </Button>
               </Card>
             );
