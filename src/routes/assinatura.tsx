@@ -8,7 +8,8 @@ export const Route = createFileRoute("/assinatura")({
       { title: "Assinatura — Aviário Pro" },
       {
         name: "description",
-        content: "Planos Essencial, Profissional e Premium do Aviário Pro, com pagamento por Pix, boleto ou cartão recorrente.",
+        content:
+          "Planos Essencial, Profissional e Premium do Aviário Pro, com pagamento por Pix, boleto ou cartão recorrente.",
       },
     ],
   }),
