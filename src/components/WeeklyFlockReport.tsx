@@ -8,6 +8,7 @@ import type { Lote } from "@/lib/types";
 import { savePdf } from "@/lib/pdfHistory";
 import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
 import { NOME_APP } from "@/lib/legal";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export function WeeklyFlockReport({ lote }: { lote: Lote }) {
   const rows = useMemo(() => weeklyFlock(lote), [lote]);
@@ -18,7 +19,7 @@ export function WeeklyFlockReport({ lote }: { lote: Lote }) {
       import("jspdf"),
       import("jspdf-autotable"),
     ]);
-    const pdf = new jsPDF({ orientation: "landscape" });
+    const pdf = protegerTextoPdf(new jsPDF({ orientation: "landscape" }));
     pdf.setFontSize(18);
     pdf.text(`${NOME_APP} | Fechamento semanal — Lote ${lote.numero}`, 14, 18);
     pdf.setFontSize(10);

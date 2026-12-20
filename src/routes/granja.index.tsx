@@ -47,7 +47,7 @@ import {
   Gauge,
   CalendarDays,
 } from "lucide-react";
-import { gerarRelatorioLote } from "@/lib/pdf";
+import { useRelatorioLote } from "@/hooks/use-relatorio-lote";
 import { toast } from "sonner";
 import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
@@ -76,6 +76,7 @@ export const Route = createFileRoute("/granja/")({
 
 function GranjaPage() {
   const [lotes, setLotes, estadoLotes] = useLotes();
+  const { gerar: gerarPdf, gerando: gerandoPdf } = useRelatorioLote();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     numero: "",
@@ -655,7 +656,13 @@ function GranjaPage() {
                         Abrir <ArrowRight className="h-3 w-3 ml-1" />
                       </Link>
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => gerarRelatorioLote(l)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`PDF do lote ${l.numero}`}
+                      disabled={gerandoPdf === l.id}
+                      onClick={() => void gerarPdf(l)}
+                    >
                       <FileText className="h-4 w-4" />
                     </Button>
                   </div>

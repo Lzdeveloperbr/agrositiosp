@@ -47,6 +47,7 @@ import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
 import { numBR } from "@/lib/numeros";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({
@@ -618,7 +619,7 @@ function EntregaForm({
 }
 
 function exportarRelatorio(entregas: Entrega[]) {
-  const doc = new jsPDF();
+  const doc = protegerTextoPdf(new jsPDF());
   const w = doc.internal.pageSize.getWidth();
   doc.setFillColor(88, 165, 90);
   doc.rect(0, 0, w, 28, "F");

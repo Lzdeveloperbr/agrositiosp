@@ -42,6 +42,7 @@ import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { SeletorLote } from "@/components/SeletorLote";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export const Route = createFileRoute("/checklist-granja")({
   head: () => ({
@@ -364,7 +365,7 @@ function ChecklistGranjaPage() {
   const deOutroDia = estado.data < hojeISO() && temConteudo(estado);
 
   const gerarPDF = () => {
-    const doc = new jsPDF();
+    const doc = protegerTextoPdf(new jsPDF());
     const w = doc.internal.pageSize.getWidth();
     doc.setFillColor(88, 165, 90);
     doc.rect(0, 0, w, 32, "F");
@@ -419,7 +420,7 @@ function ChecklistGranjaPage() {
     SECOES_BASE.forEach((sec) => {
       const rows = sec.itens.map((it) => {
         const r = estado.respostas[it.id];
-        return [(r?.v ? "✓" : "○") + (it.critico ? " *" : ""), it.label, r?.obs || ""];
+        return [(r?.v ? "Sim" : "Não") + (it.critico ? " *" : ""), it.label, r?.obs || ""];
       });
       autoTable(doc, {
         startY: y,
@@ -460,7 +461,7 @@ function ChecklistGranjaPage() {
       startY: y,
       body: [
         ["Conformidade total", `${stats.ok}/${totalItens} (${stats.pct}%)`],
-        ["Itens críticos OK", `${stats.criticosOk}/${totalCriticos} (${stats.pctCrit}%)`],
+        ["Itens críticos (*) OK", `${stats.criticosOk}/${totalCriticos} (${stats.pctCrit}%)`],
       ],
       theme: "plain",
       styles: { fontSize: 10, fontStyle: "bold" },

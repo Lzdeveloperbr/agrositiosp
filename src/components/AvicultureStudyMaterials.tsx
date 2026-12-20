@@ -3,6 +3,7 @@ import { BookOpen, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NOME_APP } from "@/lib/legal";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 type Chapter = {
   title: string;
@@ -345,7 +346,7 @@ function addParagraph(
 }
 
 function makePdf(chapter: Chapter, index: number) {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const doc = protegerTextoPdf(new jsPDF({ unit: "mm", format: "a4" }));
   doc.setFillColor(20, 55, 43);
   doc.rect(0, 0, 210, 297, "F");
   doc.setTextColor(240, 222, 174);
@@ -404,7 +405,7 @@ function makePdf(chapter: Chapter, index: number) {
 
 export function AvicultureStudyMaterials() {
   const downloadAll = () => {
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const doc = protegerTextoPdf(new jsPDF({ unit: "mm", format: "a4" }));
     CHAPTERS.forEach((chapter, index) => {
       if (index > 0) doc.addPage();
       doc.setTextColor(25, 45, 36);

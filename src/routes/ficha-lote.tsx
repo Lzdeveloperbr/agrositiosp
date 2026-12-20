@@ -28,6 +28,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { ROSS_AP95_PHOTO_TARGETS, ROSS_AP95_SOURCE } from "@/lib/ross-ap95";
 import { decBR, pctBR } from "@/lib/numeros";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export const Route = createFileRoute("/ficha-lote")({
   head: () => ({
@@ -886,7 +887,7 @@ function gerarPdfFicha(
     pctAcum: number;
   }>,
 ) {
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const doc = protegerTextoPdf(new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" }));
   const W = doc.internal.pageSize.getWidth();
   const BRAND = { r: 88, g: 165, b: 90 };
 

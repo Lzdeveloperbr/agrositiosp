@@ -6,6 +6,8 @@ import { NOME_APP } from "./legal";
 import { identidadeRelatorio } from "./relatorio-identidade";
 import { rotuloResposta, type QuizDia } from "./quizQuestions";
 import { fmtData } from "@/lib/data";
+import { decBR } from "./numeros";
+import { protegerTextoPdf } from "./pdf-texto";
 
 const BRAND = { r: 88, g: 165, b: 90 };
 
@@ -39,7 +41,7 @@ function sectionTitle(doc: jsPDF, y: number, label: string): number {
 }
 
 export function gerarPdfQuizDiario(q: QuizDia) {
-  const doc = new jsPDF();
+  const doc = protegerTextoPdf(new jsPDF());
   const dataLabel = fmtData(q.data + "T12:00:00", {
     weekday: "long",
     day: "2-digit",
@@ -62,10 +64,10 @@ export function gerarPdfQuizDiario(q: QuizDia) {
       body: [
         ["Local", c.cidade ?? "—"],
         ["Condição", c.condicao],
-        ["Temperatura", `${c.tempC.toFixed(1)} °C (sensação ${c.feelsC.toFixed(1)} °C)`],
-        ["Umidade", `${c.umidade.toFixed(0)} %`],
-        ["Vento", `${c.vento.toFixed(0)} km/h`],
-        ["Probabilidade de chuva", `${c.chuvaProb.toFixed(0)} %`],
+        ["Temperatura", `${decBR(c.tempC, 1)} °C (sensação ${decBR(c.feelsC, 1)} °C)`],
+        ["Umidade", `${decBR(c.umidade, 0)} %`],
+        ["Vento", `${decBR(c.vento, 0)} km/h`],
+        ["Probabilidade de chuva", `${decBR(c.chuvaProb, 0)} %`],
         ["Alertas", c.alertas.length ? c.alertas.join(" · ") : "—"],
       ],
       styles: { fontSize: 9 },

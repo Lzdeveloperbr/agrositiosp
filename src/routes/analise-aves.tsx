@@ -30,6 +30,7 @@ import { useLoteEmFoco } from "@/lib/lote-foco";
 import { calcularResumoLote } from "@/lib/granja";
 import { resolveLinhagem } from "@/lib/linhagens";
 import { SeletorLote } from "@/components/SeletorLote";
+import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export const Route = createFileRoute("/analise-aves")({
   head: () => ({
@@ -171,7 +172,7 @@ function AnaliseAvesPage() {
 
   function baixarPdf() {
     if (!texto) return;
-    const doc = new jsPDF();
+    const doc = protegerTextoPdf(new jsPDF());
     const w = doc.internal.pageSize.getWidth();
     doc.setFillColor(88, 165, 90);
     doc.rect(0, 0, w, 32, "F");

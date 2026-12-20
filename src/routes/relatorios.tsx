@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLotes, useDiario, useFinanceiro, useEstoque } from "@/lib/state";
-import { gerarRelatorioLote, gerarRelatorioDiario, gerarLivroCaixa } from "@/lib/pdf";
+import { gerarRelatorioDiario, gerarLivroCaixa } from "@/lib/pdf";
+import { useRelatorioLote } from "@/hooks/use-relatorio-lote";
 import {
   listPdfHistory,
   deletePdfHistory,
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/relatorios")({
 
 function RelatoriosPage() {
   const [lotes] = useLotes();
+  const { gerar: gerarPdf, gerando: gerandoPdf } = useRelatorioLote();
   const [diario] = useDiario();
 
   return (
@@ -102,7 +104,12 @@ function RelatoriosPage() {
                       {fmtData(l.dataEntrada)} · {l.entries.length} lançamentos
                     </p>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => gerarRelatorioLote(l)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={gerandoPdf === l.id}
+                    onClick={() => void gerarPdf(l)}
+                  >
                     <FileText className="h-4 w-4 mr-1" /> PDF
                   </Button>
                 </div>

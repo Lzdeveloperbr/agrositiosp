@@ -23,7 +23,7 @@ import {
   Legend,
 } from "recharts";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
-import { gerarRelatorioLote } from "@/lib/pdf";
+import { useRelatorioLote } from "@/hooks/use-relatorio-lote";
 import { FechamentoLoteCard } from "@/components/FechamentoLoteCard";
 import { toast } from "sonner";
 import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/granja/$id")({
 
 function LoteDetalhe() {
   const { id } = Route.useParams();
+  const { gerar: gerarPdf, gerando: gerandoPdf } = useRelatorioLote();
   const navigate = useNavigate();
   const [lotes, setLotes, estadoLotes] = useLotes();
   const [estoque] = useEstoque();
@@ -162,7 +163,11 @@ function LoteDetalhe() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => gerarRelatorioLote(lote)}>
+              <Button
+                variant="outline"
+                disabled={gerandoPdf === lote.id}
+                onClick={() => void gerarPdf(lote)}
+              >
                 <FileText className="h-4 w-4 mr-1" /> PDF
               </Button>
               <Button variant="outline" onClick={encerrar}>
