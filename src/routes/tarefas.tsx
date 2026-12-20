@@ -51,6 +51,7 @@ export const Route = createFileRoute("/tarefas")({
 });
 
 const PRIO = { baixa: "secondary", media: "outline", alta: "destructive" } as const;
+const PRIO_ROTULO = { baixa: "baixa", media: "média", alta: "alta" } as const;
 
 function TarefasPage() {
   const [tarefas, setTarefas] = useTarefas();
@@ -90,7 +91,10 @@ function TarefasPage() {
 
   const toggle = (id: string) =>
     setTarefas((p) => p.map((t) => (t.id === id ? { ...t, concluida: !t.concluida } : t)));
-  const remover = (id: string) => setTarefas((p) => p.filter((t) => t.id !== id));
+  const remover = (t: Tarefa) => {
+    if (!confirm(`Excluir a tarefa "${t.titulo}"?`)) return;
+    setTarefas((p) => p.filter((x) => x.id !== t.id));
+  };
 
   const visiveis = useMemo(() => {
     return tarefas
@@ -245,7 +249,7 @@ function TarefasPage() {
                         {t.titulo}
                       </p>
                       <Badge variant={PRIO[t.prioridade]} className="text-[10px]">
-                        {t.prioridade}
+                        {PRIO_ROTULO[t.prioridade] ?? t.prioridade}
                       </Badge>
                       <Badge variant="outline" className="text-[10px] capitalize">
                         {t.categoria}
@@ -268,7 +272,12 @@ function TarefasPage() {
                       </p>
                     )}
                   </div>
-                  <Button size="icon" variant="ghost" onClick={() => remover(t.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Excluir tarefa ${t.titulo}`}
+                    onClick={() => remover(t)}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </Card>

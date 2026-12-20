@@ -5,11 +5,27 @@ import { criarProjecaoPeso } from "@/lib/projecaoPeso";
 
 export type ResumoZootecnico = ReturnType<typeof calcularResumoLote>;
 
+/**
+ * Dia em que o lote é avaliado: hoje para lote ativo; para lote encerrado, o último
+ * registro (a idade, o peso e o ciclo param de crescer com o calendário).
+ */
+export function dataDeReferencia(lote: Lote, agora = new Date()): Date {
+  if (!lote.encerrado) return agora;
+  let ultima: string | null = null;
+  for (const e of lote.entries ?? []) {
+    if (e.date && e.date >= lote.dataEntrada && (!ultima || e.date > ultima)) ultima = e.date;
+  }
+  const d = ultima ? parseData(ultima) : null;
+  if (!d) return agora;
+  d.setHours(12);
+  return d;
+}
+
 export function calcularResumoLote(
   lote: Lote,
   linhagem: Linhagem = lote.linhagem ?? "ross_ap95",
   sexo: Sexo = lote.sexo ?? "misto",
-  hoje = new Date(),
+  hoje: Date = dataDeReferencia(lote),
 ) {
   const entries = [...(lote.entries || [])]
     .filter((e) => e.date && e.date >= lote.dataEntrada && e.date <= isoLocal(hoje))

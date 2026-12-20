@@ -50,7 +50,7 @@ import { gerarRelatorioLote } from "@/lib/pdf";
 import { toast } from "sonner";
 import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
-import { refPesoG } from "@/lib/silo";
+import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 
 export const Route = createFileRoute("/granja/")({
   head: () => ({
@@ -500,7 +500,17 @@ function GranjaPage() {
             {lotes.map((l) => {
               const resumo = calcularResumoLote(l);
               const dias = resumo.idade;
-              const progresso = Math.min(100, (dias / Math.max(1, l.previsaoAbateDias)) * 100);
+              const progresso = l.encerrado
+                ? 100
+                : Math.min(100, (dias / Math.max(1, l.previsaoAbateDias)) * 100);
+              const linhagemLote = l.linhagem ?? "ross_ap95";
+              // Encerrado: a meta acompanha a idade da última pesagem (a mesma da "Situação").
+              const idadeMeta =
+                l.encerrado && resumo.ultimaPesagem ? resumo.ultimaPesagem.idade : dias;
+              const metaG =
+                idadeMeta === dias
+                  ? resumo.pesoEsperadoHojeG
+                  : refPesoG(idadeMeta, linhagemLote, l.sexo ?? "misto");
               const lancouHoje = l.entries.some((e) => e.date === hojeISO());
               const ultimaAtualizacao = [...l.entries].sort((a, b) =>
                 b.date.localeCompare(a.date),
@@ -534,7 +544,8 @@ function GranjaPage() {
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Entrada: {fmtData(l.dataEntrada)} · {dias}d
+                        Entrada: {fmtData(l.dataEntrada)} ·{" "}
+                        {l.encerrado ? `encerrado com ${dias}d` : `${dias}d`}
                       </p>
                     </div>
                     <Button
@@ -551,20 +562,24 @@ function GranjaPage() {
                     <Mini label="Vivas" value={resumo.vivas.toLocaleString("pt-BR")} />
                     <Mini label="Baixas" value={`${resumo.mortalidadePct.toFixed(1)}%`} />
                     <Mini
-                      label="Peso"
+                      label={l.encerrado ? "Última pesagem" : "Peso"}
                       value={
-                        resumo.ultimaPesagem
-                          ? `${Math.round(resumo.pesoProjetadoHojeG)}g est.`
-                          : `${refPesoG(dias, l.linhagem ?? "ross_ap95", l.sexo ?? "misto").toFixed(0)}g est.`
+                        l.encerrado
+                          ? resumo.ultimaPesagem
+                            ? `${Math.round(resumo.ultimaPesagem.pesoG)}g`
+                            : "—"
+                          : resumo.ultimaPesagem
+                            ? `${Math.round(resumo.pesoProjetadoHojeG)}g est.`
+                            : `${refPesoG(dias, linhagemLote, l.sexo ?? "misto").toFixed(0)}g est.`
                       }
                     />
                   </div>
                   <div className="mb-4 rounded-md border border-border/60 bg-muted/30 p-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-muted-foreground">Meta Ross AP D{dias}</span>
-                      <span className="font-semibold tabular-nums">
-                        {resumo.pesoEsperadoHojeG.toFixed(0)} g
+                      <span className="text-muted-foreground">
+                        Meta {LINHAGEM_SILO_LABEL[linhagemLote] ?? "da linhagem"} D{idadeMeta}
                       </span>
+                      <span className="font-semibold tabular-nums">{metaG.toFixed(0)} g</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-1">
                       <span className="text-muted-foreground">Situação</span>
@@ -598,9 +613,9 @@ function GranjaPage() {
                   )}
                   <div className="space-y-1 mb-4">
                     <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Ciclo produtivo</span>
+                      <span>{l.encerrado ? "Ciclo encerrado" : "Ciclo produtivo"}</span>
                       <span>
-                        {dias}/{l.previsaoAbateDias} dias
+                        {l.encerrado ? `${dias} dias` : `${dias}/${l.previsaoAbateDias} dias`}
                       </span>
                     </div>
                     <Progress value={progresso} />

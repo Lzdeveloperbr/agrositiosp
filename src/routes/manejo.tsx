@@ -929,6 +929,7 @@ function ManejoPage() {
   const loteId = lote?.id ?? "";
   const linhagem: Linhagem = lote?.linhagem ?? "ross_ap95";
   const sexo: Sexo = lote?.sexo ?? "misto";
+  const ehRossAp95 = linhagem === "ross_ap95";
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
   const [cfgSilo, setCfgSilo] = useState<SiloCfg>(CFG_PADRAO);
   const [agora, setAgora] = useState(() => new Date());
@@ -1549,27 +1550,34 @@ function ManejoPage() {
           <TabsContent value="semanal" className="mt-4 space-y-6">
             {lote && <WeeklyFlockReport lote={lote} />}
             <section className="space-y-3">
-              <h3 className="font-display text-2xl">Peso Ross AP95 · dia a dia</h3>
+              <h3 className="font-display text-2xl">
+                Peso {LINHAGEM_SILO_LABEL[linhagem]} · dia a dia
+              </h3>
               <p className="text-sm text-muted-foreground">
-                Aviagen 2022, misto. Metas da ficha da integradora são mostradas separadamente. Sexo
-                específico utiliza ajuste estimado; não é tabela oficial por sexo.
+                Referência da linhagem do lote ({sexo}).
+                {ehRossAp95
+                  ? " Aviagen 2022; metas da ficha da integradora aparecem em coluna separada."
+                  : ""}{" "}
+                Sexo específico usa ajuste estimado; não é tabela oficial por sexo.
               </p>
-              <a
-                className="text-sm text-primary underline"
-                href={ROSS_AP95_SOURCE}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Referência Aviagen
-              </a>
+              {ehRossAp95 && (
+                <a
+                  className="text-sm text-primary underline"
+                  href={ROSS_AP95_SOURCE}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Referência Aviagen
+                </a>
+              )}
               <div className="max-h-80 overflow-auto border-y border-border">
                 <table className="w-full text-sm">
                   <thead>
                     <tr>
                       {[
                         "Idade",
-                        "Referência misto",
-                        "Meta da ficha",
+                        `Referência ${sexo}`,
+                        ...(ehRossAp95 ? ["Meta da ficha"] : []),
                         "Projeção do lote",
                         "Peso medido",
                       ].map((h) => (
@@ -1584,11 +1592,13 @@ function ManejoPage() {
                       <tr key={d} className="border-t border-border">
                         <td className="p-3">D{d}</td>
                         <td className="p-3 text-right">
-                          {refPesoG(d, "ross_ap95", "misto").toFixed(0)} g
+                          {refPesoG(d, linhagem, sexo).toFixed(0)} g
                         </td>
-                        <td className="p-3 text-right">
-                          {ROSS_AP95_PHOTO_TARGETS[d] ? `${ROSS_AP95_PHOTO_TARGETS[d]} g` : "—"}
-                        </td>
+                        {ehRossAp95 && (
+                          <td className="p-3 text-right">
+                            {ROSS_AP95_PHOTO_TARGETS[d] ? `${ROSS_AP95_PHOTO_TARGETS[d]} g` : "—"}
+                          </td>
+                        )}
                         <td className="p-3 text-right">
                           {resumoLote ? `${resumoLote.projetarPesoG(d).toFixed(0)} g` : "—"}
                         </td>
@@ -1602,7 +1612,7 @@ function ManejoPage() {
               </div>
             </section>
             <section className="border-y border-border py-4 space-y-2">
-              <h3 className="font-display text-2xl">Prioridades de manejo Ross AP95</h3>
+              <h3 className="font-display text-2xl">Prioridades de manejo</h3>
               <ul className="list-disc pl-5 text-sm space-y-2">
                 <li>
                   D0–D7: acesso imediato à água e ração; conferir distribuição e enchimento de papo.

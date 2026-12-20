@@ -6,6 +6,8 @@ import { weeklyFlock } from "@/lib/weekly-flock";
 import { fmtData } from "@/lib/data";
 import type { Lote } from "@/lib/types";
 import { savePdf } from "@/lib/pdfHistory";
+import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
+import { NOME_APP } from "@/lib/legal";
 
 export function WeeklyFlockReport({ lote }: { lote: Lote }) {
   const rows = useMemo(() => weeklyFlock(lote), [lote]);
@@ -18,10 +20,10 @@ export function WeeklyFlockReport({ lote }: { lote: Lote }) {
     ]);
     const pdf = new jsPDF({ orientation: "landscape" });
     pdf.setFontSize(18);
-    pdf.text(`Aviário Pro | Fechamento semanal — Lote ${lote.numero}`, 14, 18);
+    pdf.text(`${NOME_APP} | Fechamento semanal — Lote ${lote.numero}`, 14, 18);
     pdf.setFontSize(10);
     pdf.text(
-      `Ross AP95 | Alojamento ${fmtData(lote.dataEntrada)} | ${number(lote.quantidadeInicial)} aves`,
+      `${LINHAGEM_SILO_LABEL[lote.linhagem ?? "ross_ap95"]} (${lote.sexo ?? "misto"}) | Alojamento ${fmtData(lote.dataEntrada)} | ${number(lote.quantidadeInicial)} aves`,
       14,
       26,
     );

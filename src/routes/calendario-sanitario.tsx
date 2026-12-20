@@ -130,6 +130,7 @@ function CalendarioSanitario() {
   };
 
   const remover = (codigo: string) => {
+    if (!confirm("Desfazer o registro desta aplicação?")) return;
     setLotes((prev) =>
       prev.map((l) =>
         l.id === lote.id
@@ -269,7 +270,12 @@ function CalendarioSanitario() {
                 </div>
                 <div className="shrink-0 flex flex-col gap-1.5">
                   {item.aplicado ? (
-                    <Button size="sm" variant="ghost" onClick={() => remover(item.codigo)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Desfazer registro da aplicação"
+                      onClick={() => remover(item.codigo)}
+                    >
                       <X className="h-3.5 w-3.5" />
                     </Button>
                   ) : (

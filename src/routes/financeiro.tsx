@@ -91,7 +91,15 @@ function FinanceiroPage() {
       ),
     );
 
-  const remover = (id: string) => setLan((p) => p.filter((l) => l.id !== id));
+  // Pendente com vencimento já passado aparece como atrasado (só na tela; o registro não muda).
+  const hoje = hojeISO();
+  const statusDe = (l: Lancamento) =>
+    l.status === "pendente" && l.vencimento && l.vencimento < hoje ? "atrasado" : l.status;
+
+  const remover = (l: Lancamento) => {
+    if (!confirm(`Excluir "${l.descricao}" (${fmt(l.valor)})?`)) return;
+    setLan((p) => p.filter((x) => x.id !== l.id));
+  };
 
   const visiveis = useMemo(
     () =>
@@ -289,10 +297,10 @@ function FinanceiroPage() {
               {visiveis.map((l) => (
                 <div
                   key={l.id}
-                  className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-card/40"
+                  className="flex items-start gap-3 p-3 rounded-lg border border-border/60 bg-card/40"
                 >
                   <div
-                    className={`h-9 w-9 rounded-md flex items-center justify-center ${l.tipo === "receita" ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}
+                    className={`h-9 w-9 shrink-0 rounded-md flex items-center justify-center ${l.tipo === "receita" ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}
                   >
                     {l.tipo === "receita" ? (
                       <TrendingUp className="h-4 w-4" />
@@ -301,8 +309,16 @@ function FinanceiroPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">{l.descricao}</p>
-                    <div className="flex flex-wrap gap-1 mt-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-medium text-sm min-w-0 break-words">{l.descricao}</p>
+                      <p
+                        className={`shrink-0 whitespace-nowrap font-display font-bold tabular-nums ${l.tipo === "receita" ? "text-primary" : "text-destructive"}`}
+                      >
+                        {l.tipo === "receita" ? "+" : "-"}
+                        {fmt(l.valor)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1 mt-1">
                       <span className="text-[11px] text-muted-foreground">{fmtData(l.data)}</span>
                       {l.categoria && (
                         <Badge variant="outline" className="text-[10px]">
@@ -321,28 +337,37 @@ function FinanceiroPage() {
                       )}
                       <Badge
                         variant={
-                          l.status === "pago"
+                          statusDe(l) === "pago"
                             ? "default"
-                            : l.status === "atrasado"
+                            : statusDe(l) === "atrasado"
                               ? "destructive"
                               : "secondary"
                         }
                         className="text-[10px] cursor-pointer"
+                        role="button"
+                        tabIndex={0}
+                        title={l.status === "pago" ? "Marcar como pendente" : "Marcar como pago"}
                         onClick={() => togglePago(l.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            togglePago(l.id);
+                          }
+                        }}
                       >
-                        {l.status}
+                        {statusDe(l)}
                       </Badge>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="ml-auto h-8 w-8 text-muted-foreground"
+                        aria-label={`Excluir ${l.descricao}`}
+                        onClick={() => remover(l)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
-                  <p
-                    className={`font-display font-bold tabular-nums ${l.tipo === "receita" ? "text-primary" : "text-destructive"}`}
-                  >
-                    {l.tipo === "receita" ? "+" : "-"}
-                    {fmt(l.valor)}
-                  </p>
-                  <Button size="icon" variant="ghost" onClick={() => remover(l.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
               ))}
             </div>

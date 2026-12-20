@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import type { DailyEntry } from "@/lib/types";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
@@ -95,9 +96,15 @@ function LoteDetalhe() {
   const pesoTotalKg = (vivas * ultPeso) / 1000;
   const previsao = addDias(lote.dataEntrada, lote.previsaoAbateDias);
 
-  const removerEntry = (idx: number) => {
+  const removerEntry = (e: DailyEntry) => {
+    if (!confirm(`Apagar o lançamento de ${fmtData(e.date)}?`)) return;
+    const alvo = JSON.stringify(e);
     setLotes((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, entries: l.entries.filter((_, i) => i !== idx) } : l)),
+      prev.map((l) => {
+        if (l.id !== id) return l;
+        const i = l.entries.findIndex((x) => x === e || JSON.stringify(x) === alvo);
+        return i < 0 ? l : { ...l, entries: l.entries.filter((_, j) => j !== i) };
+      }),
     );
   };
 
@@ -384,9 +391,8 @@ function LoteDetalhe() {
                   {[...lote.entries]
                     .sort((a, b) => b.date.localeCompare(a.date))
                     .map((e, idx) => {
-                      const realIdx = lote.entries.indexOf(e);
                       return (
-                        <tr key={idx} className="border-b border-border/50">
+                        <tr key={`${e.date}-${idx}`} className="border-b border-border/50">
                           <td className="py-2">{fmtData(e.date)}</td>
                           <td className="py-2 text-right tabular-nums">{e.mortalidade}</td>
                           <td className="py-2 text-right tabular-nums">{e.eliminados ?? 0}</td>
@@ -396,7 +402,8 @@ function LoteDetalhe() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => removerEntry(realIdx)}
+                              aria-label={`Apagar lançamento de ${fmtData(e.date)}`}
+                              onClick={() => removerEntry(e)}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
