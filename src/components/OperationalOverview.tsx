@@ -6,13 +6,11 @@ import { Button } from "@/components/ui/button";
 import { useDiario, useEstoque, useFinanceiro, useLotes, useTarefas } from "@/lib/state";
 import { hojeISO } from "@/lib/data";
 import {
-  AlertTriangle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock3,
   Package,
-  Receipt,
   ClipboardList,
   Wallet,
 } from "lucide-react";
@@ -178,109 +176,51 @@ export function OperationalOverview() {
         </Card>
 
         <Card className="p-4 md:p-5">
-          <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-primary" />
-              <h3 className="text-xl">Pontos de atenção</h3>
+              <BookOpen className="h-4 w-4 text-primary" />
+              <h3 className="text-xl">Diário recente</h3>
             </div>
-            <span className="text-xs text-muted-foreground">
-              {data.atrasadas.length + data.criticos.length} alerta(s)
-            </span>
+            <Link to="/diario" className="text-xs text-primary inline-flex items-center gap-1">
+              Abrir diário <ArrowRight className="h-3 w-3" />
+            </Link>
           </div>
-          <div className="space-y-2">
-            {data.atrasadas.slice(0, 3).map((t) => (
-              <Link
-                key={t.id}
-                to="/tarefas"
-                className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3"
-              >
-                <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
-                <span className="text-sm">
-                  <strong className="block">Tarefa atrasada</strong>
-                  {t.titulo}
-                </span>
-              </Link>
-            ))}
-            {data.criticos.slice(0, 4).map((i) => (
-              <Link
-                key={i.id}
-                to="/estoque"
-                className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 p-3"
-              >
-                <Package className="h-4 w-4 text-warning-foreground mt-0.5 shrink-0" />
-                <span className="text-sm min-w-0">
-                  <strong className="block">Estoque no mínimo</strong>
-                  {i.nome}: {i.quantidade} {i.unidade} (mínimo {i.minimo})
-                </span>
-              </Link>
-            ))}
-            {!data.atrasadas.length && !data.criticos.length && (
-              <div className="rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">
-                Nenhum alerta de tarefa atrasada ou estoque mínimo. Continue registrando as
-                conferências.
-              </div>
-            )}
-            {data.contasAbertas.length > 0 && (
-              <Link
-                to="/financeiro"
-                className="flex items-start gap-2 rounded-lg border border-border p-3"
-              >
-                <Receipt className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                <span className="text-sm">
-                  <strong className="block">Financeiro</strong>
-                  {data.contasAbertas.length} conta(s) em aberto · {brl(data.valorAberto)}
-                </span>
-              </Link>
-            )}
-          </div>
+          {data.recentes.length ? (
+            <div className="grid gap-2">
+              {data.recentes.map((d) => (
+                <Link
+                  key={d.id}
+                  to="/diario"
+                  className="rounded-lg border border-border p-3 hover:border-primary/50 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="capitalize">
+                      {d.categoria}
+                    </Badge>
+                    <span className="text-[11px] text-muted-foreground">
+                      {d.data.split("-").reverse().join("/")}
+                    </span>
+                  </div>
+                  <p className="font-semibold text-sm mt-2 line-clamp-1">{d.titulo}</p>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    {d.texto || "Sem descrição adicional."}
+                  </p>
+                  {d.fotos.length > 0 && (
+                    <p className="text-[11px] text-primary mt-2">
+                      {d.fotos.length} foto(s) anexada(s)
+                    </p>
+                  )}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground py-3">
+              Nenhum registro no diário ainda. Use o diário para documentar ocorrências, serviços e
+              observações.
+            </p>
+          )}
         </Card>
       </div>
-
-      <Card className="p-4 md:p-5">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" />
-            <h3 className="text-xl">Diário recente</h3>
-          </div>
-          <Link to="/diario" className="text-xs text-primary inline-flex items-center gap-1">
-            Abrir diário <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-        {data.recentes.length ? (
-          <div className="grid sm:grid-cols-3 gap-2">
-            {data.recentes.map((d) => (
-              <Link
-                key={d.id}
-                to="/diario"
-                className="rounded-lg border border-border p-3 hover:border-primary/50 transition-colors"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="capitalize">
-                    {d.categoria}
-                  </Badge>
-                  <span className="text-[11px] text-muted-foreground">
-                    {d.data.split("-").reverse().join("/")}
-                  </span>
-                </div>
-                <p className="font-semibold text-sm mt-2 line-clamp-1">{d.titulo}</p>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {d.texto || "Sem descrição adicional."}
-                </p>
-                {d.fotos.length > 0 && (
-                  <p className="text-[11px] text-primary mt-2">
-                    {d.fotos.length} foto(s) anexada(s)
-                  </p>
-                )}
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground py-3">
-            Nenhum registro no diário ainda. Use o diário para documentar ocorrências, serviços e
-            observações.
-          </p>
-        )}
-      </Card>
     </section>
   );
 }

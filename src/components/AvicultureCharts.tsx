@@ -6,10 +6,10 @@ import { refPesoG } from "@/lib/silo";
 import { Activity, HeartPulse } from "lucide-react";
 import {
   Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  ComposedChart,
   Line,
   ResponsiveContainer,
   Tooltip,
@@ -86,7 +86,8 @@ export function AvicultureCharts() {
         {data.weight.length ? (
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.weight} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+              {/* ComposedChart: o AreaChart não desenha a linha de referência. */}
+              <ComposedChart data={data.weight} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="aviWeightArea" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#16845b" stopOpacity={0.28} />
@@ -95,7 +96,11 @@ export function AvicultureCharts() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.55} />
                 <XAxis dataKey="age" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} width={46} />
+                <YAxis
+                  tick={{ fontSize: 11 }}
+                  width={44}
+                  tickFormatter={(v) => Number(v).toLocaleString("pt-BR")}
+                />
                 <Tooltip
                   formatter={(v, name) => [
                     `${Number(v).toLocaleString("pt-BR")} g`,
@@ -119,7 +124,7 @@ export function AvicultureCharts() {
                   strokeWidth={2}
                   dot={false}
                 />
-              </AreaChart>
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         ) : (
@@ -143,7 +148,7 @@ export function AvicultureCharts() {
         {data.mortality.length ? (
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.mortality} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+              <BarChart data={data.mortality} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="aviMortBars" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#e18a42" />
@@ -152,7 +157,7 @@ export function AvicultureCharts() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.55} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={42} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
                 <Tooltip formatter={(v) => [Number(v).toLocaleString("pt-BR"), "Aves"]} />
                 <Bar
                   dataKey="birds"

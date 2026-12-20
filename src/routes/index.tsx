@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useTarefas } from "@/lib/state";
 import { useLoteEmFoco } from "@/lib/lote-foco";
@@ -15,7 +14,6 @@ import {
   Wind,
   BookOpen,
   FileText,
-  ListChecks,
   Plus,
   GraduationCap,
   Target,
@@ -109,7 +107,7 @@ function Central() {
 
   return (
     <AppShell>
-      <div className="space-y-6 md:space-y-8">
+      <div className="flex flex-col gap-6 md:gap-8">
         <header className="hero-central reveal relative overflow-hidden rounded-2xl border border-border px-5 py-6 md:px-7 md:py-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="eyebrow min-h-4">
@@ -206,36 +204,8 @@ function Central() {
         <AlertasInteligentes />
         <NotificationsManager />
 
-        <div className="cv-auto grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2">
-            <WeatherWidget />
-          </div>
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-2xl">Rotina</h2>
-              <ListChecks className="h-5 w-5 text-primary" />
-            </div>
-            {pendentes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma tarefa pendente.</p>
-            ) : (
-              <ul className="space-y-2">
-                {pendentes.slice(0, 5).map((t) => (
-                  <li
-                    key={t.id}
-                    className="flex items-center gap-2 text-sm border-b border-border/60 pb-2 last:border-0"
-                  >
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${t.prioridade === "alta" ? "bg-destructive" : t.prioridade === "media" ? "bg-warning" : "bg-muted-foreground"}`}
-                    />
-                    <span className="truncate">{t.titulo}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Button asChild variant="outline" size="sm" className="mt-4 w-full">
-              <Link to="/tarefas">Abrir tarefas</Link>
-            </Button>
-          </Card>
+        <div className="cv-auto">
+          <WeatherWidget />
         </div>
 
         <AIInsightsCard

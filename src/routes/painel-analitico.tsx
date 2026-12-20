@@ -27,9 +27,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Legend,
   Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -85,6 +85,7 @@ function PainelAnalitico() {
           .map((e) => ({
             data: e.date,
             lote: l.numero,
+            loteId: l.id,
             peso: Number(e.pesoMedioG),
             idade: Math.max(0, diffDias(l.dataEntrada, e.date)),
           })),
@@ -106,15 +107,23 @@ function PainelAnalitico() {
     const mortalidade = [...mortalidadePorDia.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([data, aves]) => ({ data: data.slice(5).split("-").reverse().join("/"), aves }));
-    const pesosPorDia = new Map<string, number[]>();
-    pesagens.forEach((p) => pesosPorDia.set(p.data, [...(pesosPorDia.get(p.data) ?? []), p.peso]));
-    const pesos = [...pesosPorDia.entries()]
+    // Uma linha por lote: misturar lotes diferentes numa média por data fazia a curva subir e
+    // descer entre um galpão e outro.
+    const series: { chave: string; nome: string }[] = [];
+    const porData = new Map<string, Record<string, number | string>>();
+    pesagens.forEach((p) => {
+      const chave = `lote_${p.loteId}`;
+      if (!series.some((x) => x.chave === chave)) series.push({ chave, nome: `Lote ${p.lote}` });
+      const linha = porData.get(p.data) ?? {
+        data: p.data.slice(5).split("-").reverse().join("/"),
+      };
+      linha[chave] = p.peso;
+      porData.set(p.data, linha);
+    });
+    const pesos = [...porData.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([data, valores]) => ({
-        data: data.slice(5).split("-").reverse().join("/"),
-        peso: valores.reduce((s, v) => s + v, 0) / valores.length,
-      }));
-    return { pesagens, pesos, mortalidade };
+      .map(([, linha]) => linha);
+    return { pesagens, pesos, series, mortalidade };
   }, [lotesVisiveis, periodo, hoje]);
 
   const resumo = useMemo(
@@ -235,7 +244,7 @@ function PainelAnalitico() {
                   <h2 className="text-lg font-semibold">Evolução das pesagens</h2>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Média das pesagens registradas (gramas) por data
+                  Peso médio de cada pesagem registrada (gramas), uma linha por lote
                 </p>
               </div>
               <select
@@ -255,9 +264,9 @@ function PainelAnalitico() {
             {producao.pesos.length ? (
               <div className="h-72 rounded-xl bg-gradient-to-br from-primary/[0.07] via-transparent to-emerald-500/[0.04] p-2 [filter:drop-shadow(0_12px_14px_rgb(20_90_60/0.08))]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
+                  <ComposedChart
                     data={producao.pesos}
-                    margin={{ top: 12, right: 12, left: -16, bottom: 4 }}
+                    margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
                   >
                     <defs>
                       <linearGradient id="pesoGradient" x1="0" y1="0" x2="0" y2="1">
@@ -267,22 +276,43 @@ function PainelAnalitico() {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.65} />
                     <XAxis dataKey="data" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} width={48} />
+                    <YAxis
+                      tick={{ fontSize: 11 }}
+                      width={44}
+                      tickFormatter={(v) => Number(v).toLocaleString("pt-BR")}
+                    />
                     <Tooltip
-                      formatter={(v) => [`${Number(v).toLocaleString("pt-BR")} g`, "Peso médio"]}
+                      formatter={(v, nome) => [
+                        `${Math.round(Number(v)).toLocaleString("pt-BR")} g`,
+                        String(nome),
+                      ]}
                       labelFormatter={(v) => `Data: ${v}`}
                     />
-                    <Area type="monotone" dataKey="peso" fill="url(#pesoGradient)" stroke="none" />
-                    <Line
-                      type="monotone"
-                      dataKey="peso"
-                      name="Peso médio"
-                      stroke="#16845b"
-                      strokeWidth={3}
-                      dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}
-                      activeDot={{ r: 7 }}
-                    />
-                  </AreaChart>
+                    {producao.series.length === 1 && (
+                      <Area
+                        type="monotone"
+                        dataKey={producao.series[0].chave}
+                        fill="url(#pesoGradient)"
+                        stroke="none"
+                        legendType="none"
+                        tooltipType="none"
+                      />
+                    )}
+                    {producao.series.map((serie, i) => (
+                      <Line
+                        key={serie.chave}
+                        type="monotone"
+                        dataKey={serie.chave}
+                        name={serie.nome}
+                        stroke={PALETTE[i % PALETTE.length]}
+                        strokeWidth={3}
+                        connectNulls
+                        dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}
+                        activeDot={{ r: 7 }}
+                      />
+                    ))}
+                    {producao.series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
+                  </ComposedChart>
                 </ResponsiveContainer>
               </div>
             ) : (
@@ -313,7 +343,7 @@ function PainelAnalitico() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={producao.mortalidade}
-                    margin={{ top: 10, right: 6, left: -18, bottom: 4 }}
+                    margin={{ top: 10, right: 6, left: 0, bottom: 4 }}
                   >
                     <defs>
                       <linearGradient id="mortGradient" x1="0" y1="0" x2="0" y2="1">
