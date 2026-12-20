@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,10 @@ import { identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio-identidad
 import { savePdf } from "@/lib/pdfHistory";
 import { hojeISO } from "@/lib/data";
 import { useFazenda } from "@/lib/cloud/fazenda";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { calcularResumoLote } from "@/lib/granja";
+import { resolveLinhagem } from "@/lib/linhagens";
+import { SeletorLote } from "@/components/SeletorLote";
 
 export const Route = createFileRoute("/analise-aves")({
   head: () => ({
@@ -68,27 +72,35 @@ function AnaliseAvesPage() {
   const [texto, setTexto] = useState<string>("");
   const [erro, setErro] = useState<string>("");
 
-  // Carrega config persistida do estoque (entregas-racao) para já preencher idade/linhagem
-  const cfgFromStorage = (() => {
-    try {
-      const keys = Object.keys(localStorage).filter((k) => k.startsWith("racao_lote_cfg_"));
-      if (keys.length) return JSON.parse(localStorage.getItem(keys[0])!);
-    } catch {
-      /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
-    }
-    return null;
-  })();
-
   const [ctx, setCtx] = useState({
-    dataAlojamento: cfgFromStorage?.dataAlojamento || hojeISO(),
-    qtdInicial: cfgFromStorage?.qtdInicial || 0,
-    mortalidadeAcum: cfgFromStorage?.mortalidadeAcum || 0,
-    eliminadosAcum: cfgFromStorage?.eliminadosAcum || 0,
-    linhagem: (cfgFromStorage?.linhagem as LinhagemOpt) || "ross_ap95",
-    sexo: (cfgFromStorage?.sexo as SexoOpt) || "misto",
-    pesoMedioRealG: cfgFromStorage?.pesoMedioRealG || undefined,
+    dataAlojamento: hojeISO(),
+    qtdInicial: 0,
+    mortalidadeAcum: 0,
+    eliminadosAcum: 0,
+    linhagem: "ross_ap95" as LinhagemOpt,
+    sexo: "misto" as SexoOpt,
+    pesoMedioRealG: undefined as number | undefined,
     observacoes: "",
   });
+
+  // O formulário começa com o que o app já sabe do lote em foco; tudo continua editável.
+  const { lote } = useLoteEmFoco();
+  useEffect(() => {
+    if (!lote) return;
+    const r = calcularResumoLote(lote);
+    setCtx((c) => ({
+      ...c,
+      dataAlojamento: lote.dataEntrada,
+      qtdInicial: lote.quantidadeInicial,
+      mortalidadeAcum: r.mortalidade,
+      eliminadosAcum: r.eliminados,
+      linhagem: resolveLinhagem(lote.linhagem),
+      sexo: lote.sexo ?? "misto",
+      // Só uma pesagem de hoje ou de ontem descreve o peso atual; uma antiga confundiria o laudo.
+      pesoMedioRealG: r.ultimaPesagem && r.diasSemPesar <= 1 ? r.ultimaPesagem.pesoG : undefined,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lote?.id]);
 
   const idade = Math.max(
     0,
@@ -261,6 +273,8 @@ function AnaliseAvesPage() {
             comportamento, ambiência e sanidade, e gera um laudo profissional em PDF.
           </p>
         </div>
+
+        <SeletorLote />
 
         <Card className="p-4 space-y-3">
           <h3 className="font-semibold text-sm flex items-center gap-2">

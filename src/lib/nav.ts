@@ -186,7 +186,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/custos",
         label: "Custos por lote",
         icon: TrendingUp,
-        desc: "Custo, margem e projeção",
+        desc: "Despesas lançadas e valor das aves hoje",
         tags: ["margem", "lucro"],
       },
       {

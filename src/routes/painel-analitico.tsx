@@ -37,7 +37,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { reaisEixo } from "@/lib/numeros";
+import { numBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/painel-analitico")({
   head: () => ({
@@ -467,7 +467,7 @@ function PainelAnalitico() {
                       opacity={0.5}
                       horizontal={false}
                     />
-                    <XAxis type="number" tick={{ fontSize: 10 }} />
+                    <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={numBR} />
                     <YAxis type="category" dataKey="item" width={100} tick={{ fontSize: 10 }} />
                     <Tooltip formatter={(v) => Number(v).toLocaleString("pt-BR")} />
                     <Bar dataKey="atual" name="Atual" radius={[0, 6, 6, 0]}>
@@ -554,7 +554,7 @@ function PainelAnalitico() {
                       label="Último peso"
                       value={
                         dados.ultimaPesagem
-                          ? `${num(dados.ultimaPesagem.pesoG / 1000, 3)} kg`
+                          ? `${numBR(Math.round(dados.ultimaPesagem.pesoG))} g`
                           : "Sem dado"
                       }
                     />
