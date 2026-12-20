@@ -81,7 +81,7 @@ import {
   type PesagemSilo,
   type EntregaSilo,
 } from "@/lib/silo";
-import { numeroEixo } from "@/lib/utils";
+import { numeroEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({

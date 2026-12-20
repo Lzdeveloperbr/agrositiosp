@@ -20,7 +20,7 @@ import {
   Legend,
 } from "recharts";
 import { fmtData } from "@/lib/data";
-import { numeroEixo } from "@/lib/utils";
+import { decBR, numeroEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/historico-lotes")({
   head: () => ({
@@ -103,7 +103,7 @@ function HistoricoLotes() {
   const melhorLucro = [...base].sort((a, b) => b.f.lucroLiquido - a.f.lucroLiquido)[0];
   const melhorMort = [...base].sort((a, b) => a.f.mortPct - b.f.mortPct)[0];
   const melhorPeso = [...comPeso].sort((a, b) => b.f.pesoVsMetaPct - a.f.pesoVsMetaPct)[0];
-  const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+  const pct = (v: number) => `${v > 0 ? "+" : ""}${decBR(v, 1)}%`;
 
   const chartData = dados.map((d, i) => {
     // média móvel últimos 3
@@ -128,11 +128,11 @@ function HistoricoLotes() {
       );
     return diff > 0 ? (
       <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">
-        +{diff.toFixed(1)} p.p. melhor
+        +{decBR(diff, 1)} p.p. melhor
       </Badge>
     ) : (
       <Badge variant="destructive" className="text-[10px]">
-        {diff.toFixed(1)} p.p. pior
+        {decBR(diff, 1)} p.p. pior
       </Badge>
     );
   }
@@ -149,12 +149,12 @@ function HistoricoLotes() {
     if (pct > 0)
       return (
         <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">
-          +{pct.toFixed(1)}% melhor
+          +{decBR(pct, 1)}% melhor
         </Badge>
       );
     return (
       <Badge variant="destructive" className="text-[10px]">
-        {Math.abs(pct).toFixed(1)}% pior
+        {decBR(Math.abs(pct), 1)}% pior
       </Badge>
     );
   }
@@ -180,14 +180,14 @@ function HistoricoLotes() {
               Mortalidade média
             </p>
             <p className="font-display font-bold text-2xl text-destructive">
-              {media.mort.toFixed(2)}%
+              {decBR(media.mort, 2)}%
             </p>
           </Card>
           <Card className="p-4" style={{ background: "var(--gradient-surface)" }}>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Viabilidade média
             </p>
-            <p className="font-display font-bold text-2xl text-primary">{media.viab.toFixed(2)}%</p>
+            <p className="font-display font-bold text-2xl text-primary">{decBR(media.viab, 2)}%</p>
           </Card>
           <Card className="p-4" style={{ background: "var(--gradient-surface)" }}>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -219,7 +219,7 @@ function HistoricoLotes() {
             icon={Award}
             label="✨ Menor mortalidade"
             lote={melhorMort.lote.numero}
-            valor={`${melhorMort.f.mortPct.toFixed(2)}%`}
+            valor={`${decBR(melhorMort.f.mortPct, 2)}%`}
             id={melhorMort.lote.id}
           />
           {melhorPeso && (
@@ -302,7 +302,7 @@ function HistoricoLotes() {
                       {fmtData(d.lote.dataEntrada)}
                     </td>
                     <td className="py-3 text-right">
-                      <div className="tabular-nums">{d.f.mortPct.toFixed(2)}%</div>
+                      <div className="tabular-nums">{decBR(d.f.mortPct, 2)}%</div>
                       <div className="mt-0.5">{badgeBenchmark(d.f.mortPct, media.mort, true)}</div>
                     </td>
                     <td className="py-3 text-right pr-2">

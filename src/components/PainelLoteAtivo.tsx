@@ -37,7 +37,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { refConsumoAcumG, refPesoG } from "@/lib/silo";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
-import { numeroEixo } from "@/lib/utils";
+import { numeroEixo } from "@/lib/numeros";
 
 const fmtN = (v: number, d: number) =>
   v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });

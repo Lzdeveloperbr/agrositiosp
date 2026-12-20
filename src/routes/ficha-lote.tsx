@@ -27,6 +27,7 @@ import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { ROSS_AP95_PHOTO_TARGETS, ROSS_AP95_SOURCE } from "@/lib/ross-ap95";
+import { decBR, pctBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/ficha-lote")({
   head: () => ({
@@ -201,7 +202,7 @@ function FichaLotePage() {
                 ["Alojadas", lote.quantidadeInicial.toLocaleString("pt-BR")],
                 ["Alojamento", fmtData(lote.dataEntrada)],
                 ["Aves vivas", resumo?.vivas.toLocaleString("pt-BR")],
-                ["Baixas acumuladas", `${resumo?.mortalidadePct.toFixed(2)}%`],
+                ["Baixas acumuladas", resumo ? pctBR(resumo.mortalidadePct, 2) : "—"],
               ].map(([label, value]) => (
                 <div key={label}>
                   <p className="text-xs text-muted-foreground">{label}</p>
@@ -252,14 +253,16 @@ function FichaLotePage() {
                       <tr key={d} className="border-t border-border">
                         <td className="p-3">D{d}</td>
                         <td className="p-3 text-right">
-                          {refPesoG(d, linhagem, sexo).toFixed(0)} g
+                          {decBR(refPesoG(d, linhagem, sexo), 0)} g
                         </td>
                         <td className="p-3 text-right">
                           {ehRossAp95 && ROSS_AP95_PHOTO_TARGETS[d]
                             ? `${ROSS_AP95_PHOTO_TARGETS[d]} g`
                             : "—"}
                         </td>
-                        <td className="p-3 text-right">{resumo?.projetarPesoG(d).toFixed(0)} g</td>
+                        <td className="p-3 text-right">
+                          {resumo ? `${decBR(resumo.projetarPesoG(d), 0)} g` : "—"}
+                        </td>
                         <td className="p-3 text-right">
                           {resumo?.pesagens.find((p) => p.idade === d)?.pesoG ?? "—"}
                         </td>
@@ -715,11 +718,11 @@ function ManualFichaLotePage() {
                         <td className="border p-1 text-center bg-muted/40">{t?.m || 0}</td>
                         <td className="border p-1 text-center bg-muted/40">{t?.e || 0}</td>
                         <td className="border p-1 text-center bg-muted/40">
-                          {t ? t.pctSem.toFixed(2) : "0.00"}%
+                          {t ? decBR(t.pctSem, 2) : "0,00"}%
                         </td>
                         <td className="border p-1 text-center bg-muted/40">{t?.acumME || 0}</td>
                         <td className="border p-1 text-center bg-muted/40">
-                          {t ? t.pctAcum.toFixed(2) : "0.00"}%
+                          {t ? decBR(t.pctAcum, 2) : "0,00"}%
                         </td>
                       </tr>
                     );
@@ -795,7 +798,7 @@ function ManualFichaLotePage() {
                       const pct = esp > 0 ? (real / esp) * 100 : 0;
                       return (
                         <td key={i} className="border p-2 text-center">
-                          {pct ? pct.toFixed(1) + "%" : "—"}
+                          {pct ? decBR(pct, 1) + "%" : "—"}
                         </td>
                       );
                     })}
@@ -1015,9 +1018,9 @@ function gerarPdfFicha(
     cels.push(
       String(t?.m || 0),
       String(t?.e || 0),
-      `${(t?.pctSem || 0).toFixed(2)}%`,
+      `${decBR(t?.pctSem || 0, 2)}%`,
       String(t?.acumME || 0),
-      `${(t?.pctAcum || 0).toFixed(2)}%`,
+      `${decBR(t?.pctAcum || 0, 2)}%`,
     );
     return cels;
   });
@@ -1054,7 +1057,7 @@ function gerarPdfFicha(
         ...IDADES.map((i) => {
           const esp = num(f.pesos[i]?.esperado || "");
           const real = num(f.pesos[i]?.real || "");
-          return esp > 0 ? `${((real / esp) * 100).toFixed(1)}%` : "—";
+          return esp > 0 ? pctBR((real / esp) * 100) : "—";
         }),
       ],
     ],

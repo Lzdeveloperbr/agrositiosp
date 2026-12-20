@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import {
 import { useLotes, useFinanceiro } from "@/lib/state";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { fechamentoLote } from "@/lib/fechamentoLote";
-import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
+import { resolveLinhagem } from "@/lib/linhagens";
+import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
 import { baixarCSV } from "@/lib/exportar";
 import { Wallet, Download, TrendingUp, Bird, Percent, Scale, ArrowRight } from "lucide-react";
 import {
@@ -30,7 +31,7 @@ import {
   CartesianGrid,
   Cell,
 } from "recharts";
-import { reaisEixo } from "@/lib/utils";
+import { lerDecimal, pctBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/financeiro-lote")({
   head: () => ({
@@ -54,13 +55,7 @@ export const Route = createFileRoute("/financeiro-lote")({
 });
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const brl2 = (v: number) =>
-  v.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  });
+const kg = (v: number) => `${Math.round(v).toLocaleString("pt-BR")} kg`;
 
 type Params = {
   precoPintinho: number;
@@ -68,7 +63,6 @@ type Params = {
   outrosCustos: number;
   precoKgVivo: number;
   participacaoPct: number;
-  linhagem: Linhagem;
 };
 const PADRAO: Params = {
   precoPintinho: 2.8,
@@ -76,7 +70,6 @@ const PADRAO: Params = {
   outrosCustos: 0,
   precoKgVivo: 5.5,
   participacaoPct: 14,
-  linhagem: "ross_ap95",
 };
 const KEY = "agro:financeiro-lote:params";
 
@@ -104,11 +97,7 @@ function FinanceiroLotePage() {
   // Sem escolha na tela, vale o lote em foco.
   const { lote: loteFoco } = useLoteEmFoco();
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
-  const set = (k: keyof Params) => (v: string) =>
-    setP((s) => ({
-      ...s,
-      [k]: k === "linhagem" ? (v as Linhagem) : Number(v.replace(",", ".")) || 0,
-    }));
+  const set = (k: keyof Params) => (v: number) => setP((s) => ({ ...s, [k]: v }));
 
   const calc = useMemo(() => {
     if (!lote) return null;
@@ -121,28 +110,35 @@ function FinanceiroLotePage() {
         outrosCustos: p.outrosCustos,
       },
     );
-    // Despesas reais lançadas no financeiro para o período do lote
+    // Despesas reais lançadas no financeiro durante o ciclo do lote (até o último registro,
+    // se já encerrado, para não somar gastos do lote seguinte).
     const inicio = lote.dataEntrada;
+    const fim = f.encerrado
+      ? lote.entries.reduce<string | null>((m, e) => (!m || e.date > m ? e.date : m), null)
+      : null;
     const reais = fin.filter(
-      (l) => l.tipo === "despesa" && l.data >= inicio && (l.modulo === "granja" || !l.modulo),
+      (l) =>
+        l.tipo === "despesa" &&
+        l.data >= inicio &&
+        (!fim || l.data <= fim) &&
+        (l.modulo === "granja" || !l.modulo),
     );
     const despesasReais = reais.reduce((s, l) => s + l.valor, 0);
-    const pesoKg = f.pesoVivoKg > 0 ? f.pesoVivoKg : (f.vivas * f.pesoMetaG) / 1000;
+    // Custo e receita valem para o ciclo inteiro, então o kg também é o do abate
+    // (previsto pela curva ancorada nas pesagens) ou o do fechamento.
+    const pesoFinalKg = f.pesoVivoFinalKg;
     const custoPorAve = f.vivas > 0 ? f.custoTotal / f.vivas : 0;
-    const custoPorKg = pesoKg > 0 ? f.custoTotal / pesoKg : 0;
+    const custoPorKg = pesoFinalKg > 0 ? f.custoTotal / pesoFinalKg : 0;
     const participacao = f.receitaEstimada * (p.participacaoPct / 100);
-    const lucroProdutor =
-      participacao - (f.custoRacao > 0 && p.precoRacaoKg === 0 ? 0 : 0) - f.custoOutros;
-    const breakEvenKg = pesoKg > 0 ? f.custoTotal / pesoKg : 0;
+    const saldoProdutor = participacao - despesasReais;
     return {
       f,
       despesasReais,
-      pesoKg,
+      pesoFinalKg,
       custoPorAve,
       custoPorKg,
       participacao,
-      lucroProdutor,
-      breakEvenKg,
+      saldoProdutor,
     };
   }, [lote, p, fin]);
 
@@ -166,14 +162,17 @@ function FinanceiroLotePage() {
         vivas: calc.f.vivas,
         mortalidade_pct: calc.f.mortPct.toFixed(2),
         peso_medio_g: calc.f.pesoMedioG ?? "",
-        ca_estimada: calc.f.caEstimado.toFixed(3),
-        peso_vivo_kg: calc.pesoKg.toFixed(1),
+        ca_referencia: calc.f.caEstimado.toFixed(3),
+        peso_vivo_hoje_kg: calc.f.pesoVivoKg.toFixed(1),
+        peso_vivo_abate_kg: calc.pesoFinalKg.toFixed(1),
         custo_total: calc.f.custoTotal.toFixed(2),
         custo_por_ave: calc.custoPorAve.toFixed(3),
         custo_por_kg: calc.custoPorKg.toFixed(3),
         receita_estimada: calc.f.receitaEstimada.toFixed(2),
         participacao_pct: p.participacaoPct,
         ganho_produtor: calc.participacao.toFixed(2),
+        despesas_lancadas: calc.despesasReais.toFixed(2),
+        saldo_produtor: calc.saldoProdutor.toFixed(2),
         lucro_liquido: calc.f.lucroLiquido.toFixed(2),
         margem_pct: calc.f.margemPct.toFixed(2),
       },
@@ -229,17 +228,10 @@ function FinanceiroLotePage() {
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-xs">Linhagem</Label>
-                  <Select value={resolveLinhagem(lote?.linhagem)} disabled>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ross_ap95">Ross AP95 (Ross 308 AP)</SelectItem>
-                      <SelectItem value="cobb500">Cobb 500</SelectItem>
-                      <SelectItem value="ross308">Ross 308</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-xs">Linhagem e sexo (do cadastro do lote)</Label>
+                  <p className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
+                    {LINHAGEM_SILO_LABEL[resolveLinhagem(lote?.linhagem)]} · {lote?.sexo ?? "misto"}
+                  </p>
                 </div>
                 <Campo
                   label="Preço do pintinho (R$)"
@@ -280,8 +272,8 @@ function FinanceiroLotePage() {
                   />
                   <KPI
                     label="Custo por kg vivo"
-                    value={brl2(calc.custoPorKg)}
-                    hint={`${calc.pesoKg.toFixed(0)} kg estimados`}
+                    value={brl(calc.custoPorKg)}
+                    hint={`${kg(calc.pesoFinalKg)} ${calc.f.encerrado ? "no fechamento" : "previstos no abate"}`}
                     icon={Scale}
                   />
                   <KPI
@@ -323,18 +315,21 @@ function FinanceiroLotePage() {
                   </Card>
 
                   <Card className="p-5 space-y-2" style={{ background: "var(--gradient-surface)" }}>
-                    <h2 className="font-display font-semibold text-lg mb-2">Resultado projetado</h2>
-                    <Linha k="Custo total" v={brl(calc.f.custoTotal)} />
-                    <Linha k="Despesas lançadas" v={brl(calc.despesasReais)} />
+                    <h2 className="font-display font-semibold text-lg mb-2">
+                      {calc.f.encerrado ? "Resultado do lote" : "Resultado projetado"}
+                    </h2>
+                    <Linha k="Custo total (pintinhos, ração, outros)" v={brl(calc.f.custoTotal)} />
                     <Linha k="Receita do lote" v={brl(calc.f.receitaEstimada)} />
+                    <Linha k="Lucro líquido (integração)" v={brl(calc.f.lucroLiquido)} />
+                    <Linha k="Margem" v={pctBR(calc.f.margemPct)} />
+                    <Linha k="Ponto de equilíbrio (R$/kg)" v={brl(calc.custoPorKg)} />
                     <Linha
                       k={`Sua participação (${p.participacaoPct}%)`}
                       v={brl(calc.participacao)}
                       destaque
                     />
-                    <Linha k="Lucro líquido (integração)" v={brl(calc.f.lucroLiquido)} />
-                    <Linha k="Margem" v={`${calc.f.margemPct.toFixed(1)}%`} />
-                    <Linha k="Break-even (custo/kg)" v={brl2(calc.breakEvenKg)} />
+                    <Linha k="Despesas lançadas no ciclo" v={brl(calc.despesasReais)} />
+                    <Linha k="Participação − despesas" v={brl(calc.saldoProdutor)} destaque />
                   </Card>
                 </div>
 
@@ -344,28 +339,32 @@ function FinanceiroLotePage() {
                       <Percent className="h-4 w-4 text-primary" /> Indicadores zootécnicos
                     </h2>
                     <Badge variant="secondary">
-                      Dia {calc.f.idade} de {calc.f.diasPrevistos}
+                      {calc.f.encerrado
+                        ? `Encerrado no D${calc.f.idade}`
+                        : `Dia ${calc.f.idade} de ${calc.f.diasPrevistos}`}
                     </Badge>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <Mini k="Viabilidade" v={`${calc.f.viabilidade.toFixed(2)}%`} />
-                    <Mini k="Mortalidade" v={`${calc.f.mortPct.toFixed(2)}%`} />
+                    <Mini k="Viabilidade" v={pctBR(calc.f.viabilidade, 2)} />
+                    <Mini k="Mortalidade" v={pctBR(calc.f.mortPct, 2)} />
                     <Mini
                       k="Peso médio"
                       v={calc.f.pesoMedioG ? `${Math.round(calc.f.pesoMedioG)} g` : "—"}
                     />
-                    <Mini k="CA estimada" v={calc.f.caEstimado.toFixed(3)} />
                     <Mini
-                      k="Ração consumida"
-                      v={`${Math.round(calc.f.racaoConsumidaKg).toLocaleString("pt-BR")} kg`}
+                      k="CA de referência"
+                      v={calc.f.caEstimado.toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     />
+                    <Mini k="Ração consumida (estimada)" v={kg(calc.f.racaoConsumidaKg)} />
+                    {!calc.f.encerrado && (
+                      <Mini k="Ração restante (estimada)" v={kg(calc.f.racaoRestanteKg)} />
+                    )}
                     <Mini
-                      k="Ração restante"
-                      v={`${Math.round(calc.f.racaoRestanteKg).toLocaleString("pt-BR")} kg`}
-                    />
-                    <Mini
-                      k="Peso vivo total"
-                      v={`${Math.round(calc.pesoKg).toLocaleString("pt-BR")} kg`}
+                      k={calc.f.encerrado ? "Peso vivo final" : "Peso vivo hoje"}
+                      v={kg(calc.f.pesoVivoKg)}
                     />
                     <Mini k="Lucro por ave" v={brl(calc.f.lucroPorAve)} />
                   </div>
@@ -379,6 +378,8 @@ function FinanceiroLotePage() {
   );
 }
 
+const paraTexto = (n: number) => String(n).replace(".", ",");
+
 function Campo({
   label,
   value,
@@ -386,12 +387,28 @@ function Campo({
 }: {
   label: string;
   value: number;
-  onChange: (v: string) => void;
+  onChange: (v: number) => void;
 }) {
+  const id = useId();
+  // O texto digitado fica como está ("2," no meio da digitação); só o número vai para o cálculo.
+  const [texto, setTexto] = useState(() => paraTexto(value));
+  useEffect(() => {
+    setTexto((t) => (lerDecimal(t) === value ? t : paraTexto(value)));
+  }, [value]);
   return (
     <div>
-      <Label className="text-xs">{label}</Label>
-      <Input inputMode="decimal" value={String(value)} onChange={(e) => onChange(e.target.value)} />
+      <Label htmlFor={id} className="text-xs">
+        {label}
+      </Label>
+      <Input
+        id={id}
+        inputMode="decimal"
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          onChange(lerDecimal(e.target.value));
+        }}
+      />
     </div>
   );
 }

@@ -58,6 +58,7 @@ import { useFazenda } from "@/lib/cloud/fazenda";
 import { fmtDataHora } from "@/lib/data";
 import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { ROSS_AP95_SOURCE, ROSS_AP95_PHOTO_TARGETS } from "@/lib/ross-ap95";
+import { decBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/manejo")({
   head: () => ({
@@ -1151,23 +1152,23 @@ function ManejoPage() {
                 <p className="text-xs opacity-80">
                   Peso {caReal.pesoReal ? "medido hoje" : "projetado"}
                 </p>
-                <p className="text-2xl font-display font-bold">{caReal.peso.toFixed(0)}g</p>
+                <p className="text-2xl font-display font-bold">{decBR(caReal.peso, 0)} g</p>
               </div>
               <div>
                 <p className="text-xs opacity-80">Padrão da linhagem</p>
-                <p className="text-2xl font-display font-bold">{caReal.meta.toFixed(0)}g</p>
+                <p className="text-2xl font-display font-bold">{decBR(caReal.meta, 0)} g</p>
               </div>
               <div>
                 <p className="text-xs opacity-80">Diferença da meta</p>
                 <p className="text-2xl font-display font-bold">
                   {caReal.diferenca == null
                     ? "—"
-                    : `${caReal.diferenca > 0 ? "+" : ""}${caReal.diferenca.toFixed(1)}%`}
+                    : `${caReal.diferenca > 0 ? "+" : ""}${decBR(caReal.diferenca, 1)}%`}
                 </p>
               </div>
               <div>
                 <p className="text-xs opacity-80">CA de referência</p>
-                <p className="text-2xl font-display font-bold">{caReal.ca.toFixed(2)}</p>
+                <p className="text-2xl font-display font-bold">{decBR(caReal.ca, 2)}</p>
               </div>
             </div>
             {caReal.diasSemPesar > 3 && (
@@ -1202,12 +1203,12 @@ function ManejoPage() {
                 icon={Activity}
                 label="Aves vivas"
                 value={resumoLote.vivas.toLocaleString("pt-BR")}
-                hint={`${resumoLote.baixas.toLocaleString("pt-BR")} baixas · ${resumoLote.mortalidadePct.toFixed(2)}%`}
+                hint={`${resumoLote.baixas.toLocaleString("pt-BR")} baixas · ${decBR(resumoLote.mortalidadePct, 2)}%`}
               />
               <LoteMetric
                 icon={Scale}
                 label="Peso atual"
-                value={`${silo.pesoAtualG.toFixed(0)} g`}
+                value={`${decBR(silo.pesoAtualG, 0)} g`}
                 hint={
                   silo.ultPesagem ? `pesado no D${silo.ultPesagem.idade}` : "estimado pela curva"
                 }
@@ -1216,13 +1217,13 @@ function ManejoPage() {
                 icon={Utensils}
                 label="Consumo hoje"
                 value={`${silo.consumoHojeKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg`}
-                hint={`${silo.consumoKgPor1000Dia.toFixed(1)} kg/1.000 aves`}
+                hint={`${decBR(silo.consumoKgPor1000Dia, 1)} kg/1.000 aves`}
               />
               <LoteMetric
                 icon={Boxes}
                 label="Saldo no silo"
                 value={`${silo.estoqueAtualKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg`}
-                hint={`faixa ${silo.faixa.min.toFixed(0)}–${silo.faixa.max.toFixed(0)} kg`}
+                hint={`faixa ${decBR(silo.faixa.min, 0)}–${decBR(silo.faixa.max, 0)} kg`}
               />
             </div>
 
@@ -1296,7 +1297,7 @@ function ManejoPage() {
                   <div>
                     <p className="text-xs text-muted-foreground">Autonomia estimada</p>
                     <p className="text-2xl font-display font-bold mt-0.5">
-                      {silo.autonomiaDias.toFixed(1)} dias
+                      {decBR(silo.autonomiaDias, 1)} dias
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {silo.tRuptura
@@ -1463,7 +1464,7 @@ function ManejoPage() {
             icon={<Utensils className="h-5 w-5" />}
             label="Ração"
             value={dia.racao}
-            hint={`${refConsumoDiaG(diaDisplay, linhagem, sexo).toFixed(0)}g/ave/dia · peso ${refPesoG(diaDisplay, linhagem, sexo).toFixed(0)}g`}
+            hint={`${decBR(refConsumoDiaG(diaDisplay, linhagem, sexo), 0)} g/ave/dia · peso ${decBR(refPesoG(diaDisplay, linhagem, sexo), 0)} g`}
           />
         </div>
 
@@ -1592,7 +1593,7 @@ function ManejoPage() {
                       <tr key={d} className="border-t border-border">
                         <td className="p-3">D{d}</td>
                         <td className="p-3 text-right">
-                          {refPesoG(d, linhagem, sexo).toFixed(0)} g
+                          {decBR(refPesoG(d, linhagem, sexo), 0)} g
                         </td>
                         {ehRossAp95 && (
                           <td className="p-3 text-right">
@@ -1600,7 +1601,7 @@ function ManejoPage() {
                           </td>
                         )}
                         <td className="p-3 text-right">
-                          {resumoLote ? `${resumoLote.projetarPesoG(d).toFixed(0)} g` : "—"}
+                          {resumoLote ? `${decBR(resumoLote.projetarPesoG(d), 0)} g` : "—"}
                         </td>
                         <td className="p-3 text-right">
                           {resumoLote?.pesagens.find((p) => p.idade === d)?.pesoG ?? "—"}
@@ -1710,10 +1711,10 @@ function ManejoPage() {
                         <td className="py-2 font-bold">{s.sem}ª</td>
                         <td className="py-2">{s.dias}</td>
                         <td className="py-2 text-right tabular-nums">
-                          {refPesoG(s.fim, linhagem, sexo).toFixed(0)}g
+                          {decBR(refPesoG(s.fim, linhagem, sexo), 0)} g
                         </td>
                         <td className="py-2 text-right tabular-nums">
-                          {refCA(s.fim, linhagem, sexo).toFixed(2)}
+                          {decBR(refCA(s.fim, linhagem, sexo), 2)}
                         </td>
                         <td className="py-2 text-right">{s.temp}</td>
                         <td className="py-2 pl-3">{s.racao}</td>

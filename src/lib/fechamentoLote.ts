@@ -36,7 +36,10 @@ export type FechamentoLote = {
   pesoMedioG: number | null;
   pesoMetaG: number;
   pesoVsMetaPct: number;
+  /** Peso vivo total de hoje (kg); no lote encerrado, o do fechamento. */
   pesoVivoKg: number;
+  /** Peso vivo total previsto no abate (kg); no lote encerrado, o do fechamento. */
+  pesoVivoFinalKg: number;
   caEstimado: number;
   racaoConsumidaKg: number;
   racaoTotalKg: number;
@@ -134,6 +137,7 @@ export function fechamentoLote(
     pesoMetaG,
     pesoVsMetaPct,
     pesoVivoKg,
+    pesoVivoFinalKg,
     caEstimado,
     racaoConsumidaKg,
     racaoTotalKg,

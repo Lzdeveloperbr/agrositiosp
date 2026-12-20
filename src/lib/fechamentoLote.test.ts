@@ -43,5 +43,25 @@ describe("fechamento do lote", () => {
     const f = fechamentoLote(lote);
     expect(f.idade).toBe(43);
     expect(f.pesoVivoKg).toBeCloseTo((999 * 3000) / 1000);
+    expect(f.pesoVivoFinalKg).toBe(f.pesoVivoKg);
+  });
+
+  it("prices an active lot on its projected slaughter weight, not on today's weight", () => {
+    const entrada = addDias(hoje, -12);
+    const lote: Lote = {
+      id: "l",
+      numero: "1",
+      dataEntrada: entrada,
+      quantidadeInicial: 1000,
+      integradora: "",
+      previsaoAbateDias: 42,
+      percentualLucro: 0,
+      precoKgVivo: 5,
+      entries: [{ date: addDias(entrada, 10), mortalidade: 5, pesoMedioG: 300 }],
+    };
+    const f = fechamentoLote(lote);
+    // Aos 12 dias as aves pesam uma fração do peso de abate.
+    expect(f.pesoVivoFinalKg).toBeGreaterThan(f.pesoVivoKg * 5);
+    expect(f.receitaEstimada).toBeCloseTo(f.pesoVivoFinalKg * 5);
   });
 });

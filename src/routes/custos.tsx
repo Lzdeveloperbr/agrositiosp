@@ -29,7 +29,7 @@ import {
 } from "recharts";
 import { hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
-import { reaisEixo } from "@/lib/utils";
+import { decBR, pctBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/custos")({
   head: () => ({
@@ -53,7 +53,9 @@ export const Route = createFileRoute("/custos")({
 });
 
 const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const fmtPct = (v: number) => `${v.toFixed(2)}%`;
+const fmtPct = (v: number) => pctBR(v, 2);
+const dec2 = (v: number) =>
+  v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function CustosPage() {
   const [lotes] = useLotes();
@@ -68,7 +70,8 @@ function CustosPage() {
     if (!lote) return null;
     const inicio = lote.dataEntrada;
     const ents = [...lote.entries].sort((a, b) => a.date.localeCompare(b.date));
-    const fim = ents[ents.length - 1]?.date ?? hojeISO();
+    // Lote em andamento: tudo até hoje. Encerrado: até o último registro do ciclo.
+    const fim = lote.encerrado ? (ents[ents.length - 1]?.date ?? hojeISO()) : hojeISO();
     const resumo = calcularResumoLote(lote);
     const mort = resumo.baixas;
     const vivas = resumo.vivas;
@@ -116,9 +119,10 @@ function CustosPage() {
       0,
     );
 
-    // Projeção
+    // Valor das aves pelo peso da última pesagem (no lote encerrado, o peso final).
+    // Receita lançada no financeiro, quando houver, vale mais que a estimativa.
     const precoKg = lote.precoKgVivo ?? 0;
-    const receitaPrevista = vivas * pesoKg * precoKg;
+    const receitaPrevista = totalRec > 0 ? totalRec : vivas * pesoKg * precoKg;
     const margemPrevista = receitaPrevista - totalDesp;
     const margemPct = receitaPrevista > 0 ? (margemPrevista / receitaPrevista) * 100 : 0;
 
@@ -140,6 +144,7 @@ function CustosPage() {
       ganhoDiario,
       totalDesp,
       totalRec,
+      encerrado: !!lote.encerrado,
       catData,
       kgRacao,
       precoKg,
@@ -159,7 +164,7 @@ function CustosPage() {
           <div>
             <h1 className="text-2xl md:text-3xl font-display font-bold">Custos por Lote</h1>
             <p className="text-muted-foreground text-sm">
-              Receita prevista, margem real e indicadores zootécnicos.
+              Despesas lançadas, valor das aves e indicadores zootécnicos do lote.
             </p>
           </div>
           <div className="min-w-[220px]">
@@ -200,8 +205,14 @@ function CustosPage() {
                 />
                 <Kpi
                   label="Peso médio"
-                  value={`${analise.pesoKg.toFixed(2)} kg`}
-                  hint={`${analise.ganhoDiario.toFixed(0)} g/dia`}
+                  value={
+                    analise.pesoG > 0
+                      ? `${Math.round(analise.pesoG).toLocaleString("pt-BR")} g`
+                      : "—"
+                  }
+                  hint={
+                    analise.pesoG > 0 ? `${Math.round(analise.ganhoDiario)} g/dia` : "sem pesagem"
+                  }
                   icon={Scale}
                   tone="accent"
                 />
@@ -214,58 +225,82 @@ function CustosPage() {
                 />
                 <Kpi
                   label="Conversão alimentar"
-                  value={analise.ca > 0 ? analise.ca.toFixed(2) : "—"}
-                  hint={`${analise.kgRacao.toFixed(0)} kg ração`}
+                  value={analise.ca > 0 ? dec2(analise.ca) : "—"}
+                  hint={`${Math.round(analise.kgRacao).toLocaleString("pt-BR")} kg de ração (saídas do estoque)`}
                   icon={Percent}
                   tone={analise.ca > 0 && analise.ca < 1.7 ? "primary" : "muted"}
                 />
               </div>
 
               <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-start justify-between gap-3 mb-4">
                   <div>
-                    <h2 className="font-display font-semibold">Projeção financeira</h2>
+                    <h2 className="font-display font-semibold">
+                      {analise.encerrado ? "Resultado do lote" : "Situação financeira hoje"}
+                    </h2>
                     <p className="text-xs text-muted-foreground">
-                      Baseada em peso atual × aves vivas × R$/kg.
+                      {analise.totalRec > 0
+                        ? "Receitas e despesas lançadas no financeiro durante o ciclo."
+                        : analise.encerrado
+                          ? "Aves vivas × peso final × preço do kg vivo, menos as despesas lançadas."
+                          : "Quanto valem as aves hoje (aves vivas × última pesagem × preço do kg vivo), menos as despesas lançadas até agora."}
                     </p>
                   </div>
-                  <Badge
-                    variant={
-                      analise.margemPct >= 15
-                        ? "default"
-                        : analise.margemPct >= 0
-                          ? "secondary"
-                          : "destructive"
-                    }
-                  >
-                    Margem {fmtPct(analise.margemPct)}
-                  </Badge>
+                  {analise.encerrado && (
+                    <Badge
+                      variant={
+                        analise.margemPct >= 15
+                          ? "default"
+                          : analise.margemPct >= 0
+                            ? "secondary"
+                            : "destructive"
+                      }
+                    >
+                      Margem {fmtPct(analise.margemPct)}
+                    </Badge>
+                  )}
                 </div>
                 <div className="grid md:grid-cols-3 gap-4">
                   <Box
-                    label="Receita prevista"
+                    label={
+                      analise.totalRec > 0
+                        ? "Receitas lançadas"
+                        : analise.encerrado
+                          ? "Valor das aves no fechamento"
+                          : "Valor das aves hoje"
+                    }
                     value={fmt(analise.receitaPrevista)}
-                    sub={`R$ ${analise.precoKg.toFixed(2)}/kg`}
+                    sub={analise.totalRec > 0 ? "no financeiro" : `${fmt(analise.precoKg)}/kg`}
                     icon={TrendingUp}
                     positive
                   />
                   <Box
-                    label="Custo total no período"
+                    label="Despesas lançadas"
                     value={fmt(analise.totalDesp)}
-                    sub={`${analise.dias} dias`}
+                    sub={`${analise.dias} dias de lote`}
                     icon={TrendingDown}
                   />
                   <Box
-                    label="Lucro previsto"
+                    label={analise.encerrado ? "Saldo do lote" : "Saldo se vendesse hoje"}
                     value={fmt(analise.margemPrevista)}
                     sub={analise.margemPrevista >= 0 ? "no positivo" : "atenção"}
                     icon={Wallet}
                     positive={analise.margemPrevista >= 0}
                   />
                 </div>
-                {analise.precoKg === 0 && (
+                {analise.precoKg === 0 && analise.totalRec === 0 && (
                   <p className="text-xs text-muted-foreground mt-3">
-                    Defina o <strong>preço do kg vivo</strong> no lote para projeção precisa.
+                    Defina o <strong>preço do kg vivo</strong> no lote para estimar o valor das
+                    aves.
+                  </p>
+                )}
+                {!analise.encerrado && (
+                  <p className="text-xs text-muted-foreground mt-3">
+                    O resultado previsto até o abate, com ração e pintinhos, está em{" "}
+                    <Link to="/financeiro-lote" className="text-primary underline">
+                      Resultado do lote
+                    </Link>
+                    .
                   </p>
                 )}
               </Card>
@@ -309,16 +344,16 @@ function CustosPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   <Mini label="Dias do lote" v={`${analise.dias}`} />
                   <Mini label="Mortalidade" v={fmtPct(analise.mortPct)} />
-                  <Mini label="GPD" v={`${analise.ganhoDiario.toFixed(0)} g`} />
+                  <Mini label="GPD" v={`${decBR(analise.ganhoDiario, 0)} g`} />
                   <Mini
                     label="IEP"
                     v={
                       analise.ca > 0
-                        ? (
+                        ? Math.round(
                             (((100 - analise.mortPct) * analise.pesoKg) /
                               (analise.ca * analise.dias)) *
-                            100
-                          ).toFixed(0)
+                              100,
+                          ).toLocaleString("pt-BR")
                         : "—"
                     }
                   />

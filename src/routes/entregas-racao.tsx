@@ -46,7 +46,7 @@ import autoTable from "jspdf-autotable";
 import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
-import { numeroEixo } from "@/lib/utils";
+import { numeroEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({

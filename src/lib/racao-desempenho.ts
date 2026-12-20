@@ -1,3 +1,4 @@
+import { decBR } from "./numeros";
 /**
  * Programa de ração por fase e diagnóstico de conversão/peso.
  * O consumo vem sempre do motor do silo (integrarConsumo), para que fases, pedido e
@@ -148,7 +149,7 @@ export function diagnosticarDesempenho(inp: {
       id: "baixo-consumo",
       gravidade: peso < -7 ? "alta" : "media",
       titulo: "Peso baixo por falta de consumo",
-      detalhe: `Peso ${peso.toFixed(1)}% e consumo medido ${consumo.toFixed(1)}% abaixo da referência: as aves estão comendo pouco.`,
+      detalhe: `Peso ${decBR(peso, 1)}% e consumo medido ${decBR(consumo, 1)}% abaixo da referência: as aves estão comendo pouco.`,
       acoes: [
         "Conferir água: vazão dos nipples, pressão das linhas, temperatura e cloro",
         "Ajustar altura dos comedouros ao dorso e garantir comedouro nunca vazio",
@@ -162,7 +163,7 @@ export function diagnosticarDesempenho(inp: {
       id: "ma-conversao",
       gravidade: "alta",
       titulo: "Comendo normal, mas convertendo mal",
-      detalhe: `Consumo medido dentro/acima do esperado e peso ${peso.toFixed(1)}% abaixo: a ração não está virando carne.`,
+      detalhe: `Consumo medido dentro/acima do esperado e peso ${decBR(peso, 1)}% abaixo: a ração não está virando carne.`,
       acoes: [
         "Avaliar saúde intestinal (fezes, necropsia de amostra): coccidiose e enterite",
         "Checar qualidade da ração: pelete com muito fino, troca de fórmula recente",
@@ -175,7 +176,7 @@ export function diagnosticarDesempenho(inp: {
     causas.push({
       id: "peso-baixo",
       gravidade: peso < -7 ? "alta" : "media",
-      titulo: `Peso ${peso.toFixed(1)}% abaixo da referência`,
+      titulo: `Peso ${decBR(peso, 1)}% abaixo da referência`,
       detalhe:
         "O consumo ainda é estimado. Pese o silo (ou registre as entregas e uma pesagem física) para saber se é falta de consumo ou má conversão.",
       acoes: [
@@ -190,7 +191,7 @@ export function diagnosticarDesempenho(inp: {
     causas.push({
       id: "consumo-alto",
       gravidade: consumo > 10 ? "alta" : "media",
-      titulo: `Consumo ${consumo.toFixed(1)}% acima da referência`,
+      titulo: `Consumo ${decBR(consumo, 1)}% acima da referência`,
       detalhe: "Ração acima do esperado sem ganho de peso equivalente piora a CA.",
       acoes: [
         "Procurar desperdício: regulagem dos pratos, comedouro cheio além de 1/3",
@@ -219,7 +220,7 @@ export function diagnosticarDesempenho(inp: {
       id: "mortalidade",
       gravidade: "media",
       titulo: "Mortalidade acima da referência piora a CA",
-      detalhe: `${inp.mortalidadePct.toFixed(2)}% contra ~${inp.mortalidadeRefPct.toFixed(2)}%: ração consumida por aves que morrem não vira kg vendido.`,
+      detalhe: `${decBR(inp.mortalidadePct, 2)}% contra ~${decBR(inp.mortalidadeRefPct, 2)}%: ração consumida por aves que morrem não vira kg vendido.`,
       acoes: [
         "Recolher mortas 2× ao dia e registrar causa provável",
         "Revisar biosseguridade e calendário sanitário",

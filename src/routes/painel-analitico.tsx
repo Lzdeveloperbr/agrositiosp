@@ -37,7 +37,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { reaisEixo } from "@/lib/utils";
+import { reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/painel-analitico")({
   head: () => ({

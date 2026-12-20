@@ -52,6 +52,7 @@ import { toast } from "sonner";
 import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
+import { decBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/granja/")({
   head: () => ({
@@ -191,7 +192,7 @@ function GranjaPage() {
       resumoPrincipal.situacao === "critico" || resumoPrincipal.situacao === "atencao"
         ? {
             label: "Revisar desempenho",
-            detalhe: `Peso ${Math.abs(resumoPrincipal.diferencaPesoPct ?? 0).toFixed(1)}% abaixo da meta`,
+            detalhe: `Peso ${decBR(Math.abs(resumoPrincipal.diferencaPesoPct ?? 0), 1)}% abaixo da meta`,
             to: "/manejo",
             tone: resumoPrincipal.situacao === "critico" ? ("bad" as const) : ("warn" as const),
           }
@@ -328,7 +329,7 @@ function GranjaPage() {
                     ? `${Math.round(resumoPrincipal.pesoProjetadoHojeG).toLocaleString("pt-BR")} g est.`
                     : "Sem pesagem"
                 }
-                detail={`Padrão ${resumoPrincipal.pesoEsperadoHojeG.toFixed(0)} g · pesagem ${resumoPrincipal.ultimaPesagem ? fmtData(resumoPrincipal.ultimaPesagem.data) : "pendente"}`}
+                detail={`Padrão ${decBR(resumoPrincipal.pesoEsperadoHojeG, 0)} g · pesagem ${resumoPrincipal.ultimaPesagem ? fmtData(resumoPrincipal.ultimaPesagem.data) : "pendente"}`}
                 tone={
                   resumoPrincipal.situacao === "critico"
                     ? "bad"
@@ -339,7 +340,7 @@ function GranjaPage() {
               />
               <OperationalMetric
                 label="Mortalidade"
-                value={`${resumoPrincipal.mortalidadePct.toFixed(2)}%`}
+                value={`${decBR(resumoPrincipal.mortalidadePct, 2)}%`}
                 detail={`${resumoPrincipal.mortalidade} mortes · ${resumoPrincipal.eliminados} eliminados`}
                 tone={
                   resumoPrincipal.mortalidadePct > 5
@@ -351,7 +352,7 @@ function GranjaPage() {
               />
               <OperationalMetric
                 label="Projeção abate"
-                value={`${(resumoPrincipal.pesoProjetadoAbateG / 1000).toFixed(2)} kg`}
+                value={`${decBR(resumoPrincipal.pesoProjetadoAbateG / 1000, 2)} kg`}
                 detail={`em D${lotePrincipal.previsaoAbateDias}`}
               />
             </div>
@@ -428,7 +429,7 @@ function GranjaPage() {
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
                     {kpis.ativos} lote{kpis.ativos > 1 ? "s" : ""} em produção · idade média{" "}
-                    {kpis.idadeMedia.toFixed(0)}d
+                    {decBR(kpis.idadeMedia, 0)}d
                   </p>
                 </div>
               </div>
@@ -446,7 +447,7 @@ function GranjaPage() {
               <KpiTile
                 icon={Target}
                 label="Mortalidade"
-                value={`${kpis.mortalidade.toFixed(2)}%`}
+                value={`${decBR(kpis.mortalidade, 2)}%`}
                 sub={kpis.mortalidade < 3 ? "Excelente" : kpis.mortalidade < 5 ? "Bom" : "Atenção"}
                 tone={kpis.mortalidade < 3 ? "ok" : kpis.mortalidade < 5 ? "warn" : "bad"}
               />
@@ -456,7 +457,7 @@ function GranjaPage() {
                 value={
                   kpis.desvioPeso === null
                     ? "—"
-                    : `${kpis.desvioPeso > 0 ? "+" : ""}${kpis.desvioPeso.toFixed(1)}%`
+                    : `${kpis.desvioPeso > 0 ? "+" : ""}${decBR(kpis.desvioPeso, 1)}%`
                 }
                 sub={kpis.desvioPeso === null ? "sem pesagem" : "última pesagem de cada lote"}
                 tone={
@@ -472,7 +473,7 @@ function GranjaPage() {
               <KpiTile
                 icon={Clock3}
                 label="Idade média"
-                value={`${kpis.idadeMedia.toFixed(0)} d`}
+                value={`${decBR(kpis.idadeMedia, 0)} d`}
                 sub="dias de vida"
               />
             </div>
@@ -543,10 +544,10 @@ function GranjaPage() {
                   ? `Pesagem atrasada (${resumo.diasSemPesar} dias)`
                   : null,
                 resumo.situacao === "critico"
-                  ? `Peso ${Math.abs(resumo.diferencaPesoPct ?? 0).toFixed(1)}% abaixo da meta`
+                  ? `Peso ${decBR(Math.abs(resumo.diferencaPesoPct ?? 0), 1)}% abaixo da meta`
                   : null,
                 resumo.mortalidadePct > 5
-                  ? `Baixas elevadas (${resumo.mortalidadePct.toFixed(1)}%)`
+                  ? `Baixas elevadas (${decBR(resumo.mortalidadePct, 1)}%)`
                   : null,
               ].filter((item): item is string => Boolean(item));
               return (
@@ -582,17 +583,17 @@ function GranjaPage() {
                   </div>
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <Mini label="Vivas" value={resumo.vivas.toLocaleString("pt-BR")} />
-                    <Mini label="Baixas" value={`${resumo.mortalidadePct.toFixed(1)}%`} />
+                    <Mini label="Baixas" value={`${decBR(resumo.mortalidadePct, 1)}%`} />
                     <Mini
                       label={l.encerrado ? "Última pesagem" : "Peso"}
                       value={
                         l.encerrado
                           ? resumo.ultimaPesagem
-                            ? `${Math.round(resumo.ultimaPesagem.pesoG)}g`
+                            ? `${decBR(resumo.ultimaPesagem.pesoG, 0)} g`
                             : "—"
                           : resumo.ultimaPesagem
-                            ? `${Math.round(resumo.pesoProjetadoHojeG)}g est.`
-                            : `${refPesoG(dias, linhagemLote, l.sexo ?? "misto").toFixed(0)}g est.`
+                            ? `${decBR(resumo.pesoProjetadoHojeG, 0)} g est.`
+                            : `${decBR(refPesoG(dias, linhagemLote, l.sexo ?? "misto"), 0)} g est.`
                       }
                     />
                   </div>
@@ -601,7 +602,7 @@ function GranjaPage() {
                       <span className="text-muted-foreground">
                         Meta {LINHAGEM_SILO_LABEL[linhagemLote] ?? "da linhagem"} D{idadeMeta}
                       </span>
-                      <span className="font-semibold tabular-nums">{metaG.toFixed(0)} g</span>
+                      <span className="font-semibold tabular-nums">{decBR(metaG, 0)} g</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-1">
                       <span className="text-muted-foreground">Situação</span>
@@ -616,7 +617,7 @@ function GranjaPage() {
                       >
                         {resumo.diferencaPesoPct === null
                           ? "Pesar para calibrar"
-                          : `${resumo.diferencaPesoPct > 0 ? "+" : ""}${resumo.diferencaPesoPct.toFixed(1)}% da meta`}
+                          : `${resumo.diferencaPesoPct > 0 ? "+" : ""}${decBR(resumo.diferencaPesoPct, 1)}% da meta`}
                       </span>
                     </div>
                   </div>

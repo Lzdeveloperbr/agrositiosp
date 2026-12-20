@@ -12,6 +12,7 @@
 import { diffDias, isoLocal, parseData } from "@/lib/data";
 import { criarProjecaoPeso } from "@/lib/projecaoPeso";
 import { dailyTable, ROSS_AP95_WEIGHTS, ROSS_AP95_FEED } from "./ross-ap95";
+import { decBR } from "./numeros";
 
 // ---------- Curvas de referência (g/ave) ----------
 export type Linhagem = "cobb500" | "ross308" | "ross_ap95";
@@ -660,10 +661,10 @@ export function calcularSilo(inp: SiloInput) {
   if (avesVivas > inp.qtdInicial)
     anomalias.push("Aves vivas maiores que o alojamento — revisar mortalidade.");
   if (mortalidadePct > 8)
-    anomalias.push(`Mortalidade acumulada alta (${mortalidadePct.toFixed(1)}%).`);
+    anomalias.push(`Mortalidade acumulada alta (${decBR(mortalidadePct, 1)}%).`);
   if (ultimoErro && ultimoErro.erroPct !== null && Math.abs(ultimoErro.erroPct) > 10)
     anomalias.push(
-      `Divergência de ${Number(ultimoErro.erro).toFixed(0)} kg entre estimativa e pesagem física.`,
+      `Divergência de ${decBR(Number(ultimoErro.erro), 0)} kg entre estimativa e pesagem física.`,
     );
   if (consumoPorAveG > refConsumoAcumG(idade, lin, sx) * 1.4 && idade > 5)
     anomalias.push(
@@ -680,7 +681,7 @@ export function calcularSilo(inp: SiloInput) {
     anomalias.push("Possível entrega duplicada (mesma data e quantidade).");
   if (Math.abs(difConsumoPct) > 15 && idade > 7)
     anomalias.push(
-      `Consumo ${classeConsumo} (${difConsumoPct.toFixed(1)}% vs referência) — investigar ração, água, ambiência ou manejo.`,
+      `Consumo ${classeConsumo} (${decBR(difConsumoPct, 1)}% vs referência) — investigar ração, água, ambiência ou manejo.`,
     );
 
   // ----- alertas -----
@@ -707,7 +708,7 @@ export function calcularSilo(inp: SiloInput) {
     alertas.push({
       nivel: "ok",
       titulo: "🟢 Estoque normal",
-      detalhe: `Autonomia de ${autonomiaDias.toFixed(1)} dias.`,
+      detalhe: `Autonomia de ${decBR(autonomiaDias, 1)} dias.`,
     });
 
   if (!ultAncora)
@@ -722,7 +723,7 @@ export function calcularSilo(inp: SiloInput) {
     alertas.push({
       nivel: "info",
       titulo: "🔵 Pesagem do silo antiga",
-      detalhe: `Última pesagem física há ${(horasDesdeAncora / 24).toFixed(1)} dias.`,
+      detalhe: `Última pesagem física há ${decBR(horasDesdeAncora / 24, 1)} dias.`,
     });
   if (!ultAncora && ultPesagem && (diasDesdePesagemAve ?? 0) > 3)
     alertas.push({
@@ -734,13 +735,13 @@ export function calcularSilo(inp: SiloInput) {
     alertas.push({
       nivel: "medio",
       titulo: "⚠️ Consumo fora do padrão",
-      detalhe: `Acumulado ${classeConsumo}: ${difConsumoPct.toFixed(1)}% vs referência.`,
+      detalhe: `Acumulado ${classeConsumo}: ${decBR(difConsumoPct, 1)}% vs referência.`,
     });
   if (ultimoErro && ultimoErro.erro !== null && Math.abs(ultimoErro.erro) > cfg.erroBalancaKg * 3)
     alertas.push({
       nivel: "medio",
       titulo: "⚠️ Divergência estimado × físico",
-      detalhe: `${ultimoErro.erro > 0 ? "+" : ""}${ultimoErro.erro.toFixed(0)} kg na última pesagem.`,
+      detalhe: `${ultimoErro.erro > 0 ? "+" : ""}${decBR(ultimoErro.erro, 0)} kg na última pesagem.`,
     });
   if (confianca < 45)
     alertas.push({

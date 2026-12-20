@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { diffDias } from "@/lib/data";
-import { numeroEixo } from "@/lib/utils";
+import { decBR, numeroEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
@@ -481,12 +481,12 @@ function ExcelenciaLote() {
                   </div>
                   <div>
                     <div className="text-[10px] uppercase text-muted-foreground">Peso médio</div>
-                    <div className="text-xl font-bold">{amostra.media.toFixed(0)}g</div>
+                    <div className="text-xl font-bold">{decBR(amostra.media, 0)} g</div>
                   </div>
                   <div>
                     <div className="text-[10px] uppercase text-muted-foreground">CV%</div>
                     <div className={"text-xl font-bold " + classifCV(amostra.cv).cor}>
-                      {amostra.cv.toFixed(1)}%
+                      {decBR(amostra.cv, 1)}%
                     </div>
                     <div className={"text-[10px] " + classifCV(amostra.cv).cor}>
                       {classifCV(amostra.cv).label}
@@ -496,7 +496,7 @@ function ExcelenciaLote() {
                     <div className="text-[10px] uppercase text-muted-foreground">
                       Uniformidade ±10%
                     </div>
-                    <div className="text-xl font-bold">{amostra.unif.toFixed(0)}%</div>
+                    <div className="text-xl font-bold">{decBR(amostra.unif, 0)}%</div>
                     <div className="text-[10px] text-muted-foreground">
                       Mín {amostra.min} / Máx {amostra.max}g
                     </div>

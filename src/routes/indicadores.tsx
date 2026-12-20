@@ -29,7 +29,7 @@ import {
   Legend,
 } from "recharts";
 import { isoLocal, diffDias, hojeISO } from "@/lib/data";
-import { numeroEixo, reaisEixo } from "@/lib/utils";
+import { decBR, numeroEixo, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/indicadores")({
   head: () => ({
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/indicadores")({
 
 const fmtBRL = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const n2 = (v: number | null) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(2) : "—");
+const n2 = (v: number | null) => (typeof v === "number" && Number.isFinite(v) ? decBR(v, 2) : "—");
 
 type LoteKPI = {
   id: string;

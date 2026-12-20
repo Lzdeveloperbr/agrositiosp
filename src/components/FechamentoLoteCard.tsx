@@ -9,6 +9,7 @@ import { Wheat, Calculator, AlertTriangle, CheckCircle2, FileText } from "lucide
 import { fechamentoLote, curvaRacaoPorFase, type CustosLote } from "@/lib/fechamentoLote";
 import { gerarFechamentoPDF } from "@/lib/pdf";
 import type { Lote } from "@/lib/types";
+import { decBR } from "@/lib/numeros";
 
 interface Props {
   lote: Lote;
@@ -84,7 +85,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           />
           <Linha
             label="Margem"
-            valor={`${f.margemPct.toFixed(1)}%`}
+            valor={`${decBR(f.margemPct, 1)}%`}
             tom={f.margemPct >= 0 ? "accent" : "destructive"}
           />
           <Linha
@@ -101,7 +102,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           <h2 className="font-display font-semibold text-lg flex items-center gap-2">
             <Wheat className="h-5 w-5 text-primary" /> Curva de ração automática
           </h2>
-          <Badge variant="outline">Total ~{(racaoTotalLote / 1000).toFixed(1)} t no lote</Badge>
+          <Badge variant="outline">Total ~{decBR(racaoTotalLote / 1000, 1)} t no lote</Badge>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
@@ -117,7 +118,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
                 </p>
                 <p className="font-display font-bold text-lg mt-1">{fa.gPorAve} g/ave</p>
                 <p className="text-xs text-muted-foreground">
-                  {(totalKg / 1000).toFixed(2)} t no lote
+                  {decBR(totalKg / 1000, 2)} t no lote
                 </p>
               </div>
             );

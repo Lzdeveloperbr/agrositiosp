@@ -569,10 +569,10 @@ function ConfigRemuneracao({
         <MiniStat
           label="Ganho frigorífico"
           value={`R$ ${ganhoFrig.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`}
-          sub={`${vivas.toLocaleString("pt-BR")} × R$ ${precoAve.toFixed(2)}`}
+          sub={`${vivas.toLocaleString("pt-BR")} × ${reais(precoAve)}`}
         />
         <MiniStat
-          label={`Sua parte (${pctIntegrado.toFixed(1)}%)`}
+          label={`Sua parte (${pctIntegrado.toLocaleString("pt-BR")}%)`}
           value={`R$ ${receita.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`}
           tone="primary"
         />
@@ -597,12 +597,14 @@ function ConfigRemuneracao({
         <Button onClick={save}>Salvar configurações</Button>
         <span className="text-xs text-muted-foreground self-center">
           Peso vivo atual: {pesoVivoKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg ·
-          R$/kg estimado: R$ {pesoVivoKg > 0 ? (receita / pesoVivoKg).toFixed(3) : "—"}
+          Sua parte por kg vivo: {pesoVivoKg > 0 ? reais(receita / pesoVivoKg) : "—"}
         </span>
       </div>
     </Card>
   );
 }
+
+const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function MiniStat({
   label,

@@ -31,6 +31,7 @@ import {
   Table,
 } from "lucide-react";
 import { fmtData } from "@/lib/data";
+import { decBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/relatorios")({
   head: () => ({
@@ -131,9 +132,7 @@ function HistoricoPdfs() {
   }, []);
 
   const fmtSize = (b: number) =>
-    b > 1024 * 1024
-      ? `${(b / 1024 / 1024).toFixed(1)} MB`
-      : `${Math.max(1, Math.round(b / 1024))} KB`;
+    b > 1024 * 1024 ? `${decBR(b / 1024 / 1024, 1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 
   return (
     <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>

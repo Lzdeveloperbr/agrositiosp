@@ -31,7 +31,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { numeroEixo } from "@/lib/utils";
+import { decBR, numeroEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/comparativo-lotes")({
   head: () => ({
@@ -185,7 +185,7 @@ function Comparativo() {
               <Kpi
                 icon={Target}
                 label="Mortalidade média"
-                value={`${mediaMort.toFixed(2)}%`}
+                value={`${decBR(mediaMort, 2)}%`}
                 tone="muted"
               />
             </div>
@@ -260,16 +260,14 @@ function Comparativo() {
                             {d.encerrado ? "Encerrado" : `D${d.idade}/${d.diasPrevistos}`}
                           </div>
                         </td>
-                        <td className="py-3 text-right tabular-nums">{d.mortPct.toFixed(2)}%</td>
+                        <td className="py-3 text-right tabular-nums">{decBR(d.mortPct, 2)}%</td>
+                        <td className="py-3 text-right tabular-nums">{decBR(d.viabilidade, 2)}%</td>
                         <td className="py-3 text-right tabular-nums">
-                          {d.viabilidade.toFixed(2)}%
+                          {d.pesoMedioG ? `${decBR(d.pesoMedioG, 0)} g` : "—"}
                         </td>
+                        <td className="py-3 text-right tabular-nums">{decBR(d.caEstimado, 2)}</td>
                         <td className="py-3 text-right tabular-nums">
-                          {d.pesoMedioG ? `${d.pesoMedioG} g` : "—"}
-                        </td>
-                        <td className="py-3 text-right tabular-nums">{d.caEstimado.toFixed(2)}</td>
-                        <td className="py-3 text-right tabular-nums">
-                          {(d.racaoConsumidaKg / 1000).toFixed(1)} t
+                          {decBR(d.racaoConsumidaKg / 1000, 1)} t
                         </td>
                         <td className="py-3 text-right tabular-nums pr-2">
                           {fmtBRL(d.receitaEstimada)}
@@ -283,7 +281,7 @@ function Comparativo() {
                           {fmtBRL(d.lucroLiquido)}
                         </td>
                         <td className="py-3 text-right tabular-nums pr-4">
-                          {d.lucroPorAve.toFixed(2)}
+                          {decBR(d.lucroPorAve, 2)}
                         </td>
                         <td className="py-3 pr-3 text-right">
                           <Button asChild size="icon" variant="ghost" className="h-7 w-7">

@@ -45,6 +45,7 @@ import { toast } from "sonner";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import { lastWeighing, waterFeedRatio, missingDailyEntry } from "@/lib/automation-checks";
 import { refPesoG } from "@/lib/silo";
+import { decBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/automacoes")({
   head: () => ({
@@ -181,7 +182,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: pct > limite * 1.6 ? "critico" : "alerta",
-                mensagem: `Lote ${loteAtivo.numero}: ${pct.toFixed(2)}% acumulado (${m} aves) — limite de triagem para D${idade}: ${limite.toFixed(2)}%.`,
+                mensagem: `Lote ${loteAtivo.numero}: ${decBR(pct, 2)}% acumulado (${m} aves) — limite de triagem para D${idade}: ${decBR(limite, 2)}%.`,
                 acao: { to: "/granja", label: "Ver lote" },
               },
             ];
@@ -215,7 +216,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: desvio < -8 ? "critico" : "alerta",
-                mensagem: `D${idade}: ${ult.pesoMedioG} g vs. meta ${meta} g ${LINHAGEM_LABEL[cfg.linhagem]} (${desvio.toFixed(1)}%).`,
+                mensagem: `D${idade}: ${ult.pesoMedioG} g vs. meta ${meta} g ${LINHAGEM_LABEL[cfg.linhagem]} (${decBR(desvio, 1)}%).`,
                 acao: { to: "/excelencia-lote", label: "Analisar" },
               },
             ];
@@ -223,7 +224,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: "info",
-                mensagem: `D${idade}: ${ult.pesoMedioG} g, ${desvio.toFixed(1)}% acima da meta. Ótimo desempenho.`,
+                mensagem: `D${idade}: ${ult.pesoMedioG} g, ${decBR(desvio, 1)}% acima da meta. Ótimo desempenho.`,
               },
             ];
           return [];
@@ -318,7 +319,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: silo.autonomiaDias < 1.5 ? "critico" : "alerta",
-                mensagem: `Estoque estimado ${Math.round(silo.estoqueAtualKg).toLocaleString("pt-BR")} kg · autonomia ${silo.autonomiaDias.toFixed(1)} dias · confiança ${Math.round(silo.confianca)}%. Pedido sugerido: ${Math.round(silo.pedidoRecomendadoKg)} kg.`,
+                mensagem: `Estoque estimado ${Math.round(silo.estoqueAtualKg).toLocaleString("pt-BR")} kg · autonomia ${decBR(silo.autonomiaDias, 1)} dias · confiança ${Math.round(silo.confianca)}%. Pedido sugerido: ${Math.round(silo.pedidoRecomendadoKg)} kg.`,
                 acao: { to: "/silo", label: "Conferir silo" },
               },
             ];
@@ -448,7 +449,7 @@ function AutomacoesPage() {
             ? [
                 {
                   severidade: "alerta",
-                  mensagem: `Relação medida ${ratio.toFixed(2)} L/kg. Verifique hidrômetro, vazamentos, nipples e calor antes de concluir a causa.`,
+                  mensagem: `Relação medida ${decBR(ratio, 2)} L/kg. Verifique hidrômetro, vazamentos, nipples e calor antes de concluir a causa.`,
                   acao: { to: "/manejo", label: "Conferir" },
                 },
               ]
