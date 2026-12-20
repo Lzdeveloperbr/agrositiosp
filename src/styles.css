@@ -418,7 +418,8 @@
   background-size: 28px 28px;
   mask-image: radial-gradient(80% 100% at 80% 20%, black, transparent 75%);
 }
-.hero-central > * { position: relative; z-index: 1; }
+/* Conteúdo acima da grade; enfeites com .absolute continuam fora do fluxo. */
+.hero-central > :not(.absolute) { position: relative; z-index: 1; }
 @media (min-width: 640px) { .galpao3d-scene { scale: 1.2; } }
 @media (min-width: 1280px) { .galpao3d-scene { scale: 1.35; } }
 

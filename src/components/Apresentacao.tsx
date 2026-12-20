@@ -8,7 +8,6 @@ import {
   CloudOff,
   Gauge,
   LockKeyhole,
-  MessageCircle,
   ShieldCheck,
   Smartphone,
   Truck,
@@ -18,7 +17,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IndicarWhatsApp } from "@/components/IndicarWhatsApp";
-import { brl, ORDEM_PLANOS, PLANOS, precoPorDia } from "@/lib/planos";\n\nconst WHATSAPP_VENDAS = "5517997042834";\nconst linkContratar = (plano: string, valor: string) =>\n  `https://wa.me/${WHATSAPP_VENDAS}?text=${encodeURIComponent(\n    `Olá! Quero adquirir o plano ${plano} do Aviário Pro (${valor}/30 dias). Pode me enviar os dados para pagamento via Pix?`\n  )}`;
 import { NOME_APP } from "@/lib/legal";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -56,7 +54,7 @@ const DESTAQUES = [
     icon: BrainCircuit,
     titulo: "Converse com os dados da granja",
     texto:
-      "No Premium, o assistente de IA ajuda a consultar informações operacionais e entender indicadores registrados.",
+      "O assistente de IA ajuda a consultar informações operacionais e entender os indicadores registrados.",
   },
 ];
 
@@ -69,8 +67,7 @@ const FLUXO = [
   {
     numero: "02",
     titulo: "Compartilhe com a equipe",
-    texto:
-      "A equipe autorizada usa o mesmo código da granja, sem cobrança individual por funcionário.",
+    texto: "A equipe autorizada usa o mesmo código da granja, sem custo por funcionário.",
   },
   {
     numero: "03",
@@ -103,6 +100,22 @@ const CONFIANCA = [
   },
 ];
 
+/** Tudo o que a granja usa sem pagar nada. */
+const INCLUSO = [
+  "Lotes ilimitados e equipe no mesmo código",
+  "Lançamento do dia em segundos, até sem internet",
+  "Pesagem guiada com uniformidade e CV",
+  "Silo ao vivo: estoque, autonomia e pedido de ração",
+  "Piloto automático com plano de ação e alertas",
+  "Gêmeo digital 3D do galpão",
+  "Fases de ração e diagnóstico de conversão e peso",
+  "Planejamento de abate: dia ótimo, jejum, caixas e caminhões",
+  "Relatórios em PDF, comparativo e histórico de lotes",
+  "Custos e resultado do lote",
+  "Assistente de IA e análise das aves por foto",
+  "Checklist, manejo diário e calendário sanitário",
+];
+
 const PERGUNTAS = [
   {
     p: "Preciso instalar um aplicativo?",
@@ -113,16 +126,16 @@ const PERGUNTAS = [
     r: "O lançamento rápido mantém os dados digitados em uma fila local e tenta sincronizar quando a conexão retorna. Recursos que dependem do servidor precisam de internet.",
   },
   {
-    p: "A assinatura é por funcionário?",
-    r: "Não. A assinatura é vinculada à granja; a equipe autorizada utiliza o mesmo código de acesso, conforme as permissões disponíveis.",
+    p: "Quanto custa?",
+    r: "Nada. O Aviário Pro é gratuito: todos os recursos ficam liberados, sem cartão, sem mensalidade e sem limite de lotes.",
   },
   {
-    p: "Quais formas de pagamento são aceitas?",
-    r: "No momento, a contratação é feita por Pix com atendimento pelo WhatsApp. Você recebe a chave em conversa privada, envia o comprovante e o acesso é liberado manualmente após a confirmação do crédito. Cada pagamento cobre 30 dias, sem renovação automática.",
+    p: "Toda a equipe pode usar?",
+    r: "Sim. Família e funcionários usam o mesmo código da granja, sem custo por pessoa. Compartilhe o código só com quem trabalha na granja.",
   },
   {
-    p: "Posso cancelar?",
-    r: "Não há cobrança recorrente neste formato. Cada pagamento Pix cobre 30 dias; para continuar usando, basta solicitar a renovação pelo WhatsApp antes ou depois do vencimento.",
+    p: "Como eu começo?",
+    r: "Toque em “Acessar o sistema”, crie a granja com um nome e um código de acesso e faça o primeiro lançamento. Leva menos de um minuto.",
   },
   {
     p: "A IA substitui o técnico ou veterinário?",
@@ -165,8 +178,8 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             <a className="transition-colors hover:text-foreground" href="#como-funciona">
               Como funciona
             </a>
-            <a className="transition-colors hover:text-foreground" href="#planos">
-              Planos
+            <a className="transition-colors hover:text-foreground" href="#gratis">
+              É grátis
             </a>
             <a className="transition-colors hover:text-foreground" href="#duvidas">
               Dúvidas
@@ -174,11 +187,22 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </nav>
           <Comecar texto="Entrar" className="h-10 px-4" />
         </div>
-        <nav aria-label="Navegação da apresentação" className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 pb-3 text-xs font-semibold text-muted-foreground md:hidden">
-          <a className="shrink-0" href="#recursos">Recursos</a>
-          <a className="shrink-0" href="#como-funciona">Como funciona</a>
-          <a className="shrink-0" href="#planos">Planos e preços</a>
-          <a className="shrink-0" href="#duvidas">Dúvidas</a>
+        <nav
+          aria-label="Navegação da apresentação"
+          className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 pb-3 text-xs font-semibold text-muted-foreground md:hidden"
+        >
+          <a className="shrink-0" href="#recursos">
+            Recursos
+          </a>
+          <a className="shrink-0" href="#como-funciona">
+            Como funciona
+          </a>
+          <a className="shrink-0" href="#gratis">
+            É grátis
+          </a>
+          <a className="shrink-0" href="#duvidas">
+            Dúvidas
+          </a>
         </nav>
       </header>
 
@@ -189,7 +213,13 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           <div className="relative mx-auto max-w-4xl">
             <div className="relative mx-auto mb-5 grid h-24 w-24 place-items-center rounded-[2rem] border border-primary/20 bg-card/80 shadow-xl shadow-primary/15 backdrop-blur avi-logo-float">
               <span className="avi-logo-glow absolute inset-0 rounded-[2rem] bg-primary/10 blur-xl" />
-              <img src={logoUrl} alt="Logo Aviário Pro" width={76} height={76} className="relative h-[76px] w-[76px] object-contain drop-shadow-lg" />
+              <img
+                src={logoUrl}
+                alt="Logo Aviário Pro"
+                width={76}
+                height={76}
+                className="relative h-[76px] w-[76px] object-contain drop-shadow-lg"
+              />
             </div>
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/70 px-4 py-2 shadow-sm">
               <Zap className="h-3.5 w-3.5 text-primary" />
@@ -205,20 +235,20 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             <div className="mx-auto mt-8 flex max-w-xl flex-col justify-center gap-3 sm:flex-row">
               <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />
               <Button asChild variant="outline" className="h-12 px-7 text-base">
-                <a href="#planos">
-                  Comparar planos <ChevronRight className="ml-1 h-4 w-4" />
+                <a href="#recursos">
+                  Ver recursos <ChevronRight className="ml-1 h-4 w-4" />
                 </a>
               </Button>
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground md:text-sm">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-primary" /> Uma assinatura por granja
+                <Check className="h-4 w-4 text-primary" /> 100% gratuito
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" /> Acesso pelo celular
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-primary" /> Pagamento mensal sem renovação automática
+                <Check className="h-4 w-4 text-primary" /> Sem cartão e sem mensalidade
               </span>
             </div>
             <div className="landing-preview mx-auto mt-10 max-w-4xl rounded-2xl border border-white/50 bg-card/95 p-3 text-left shadow-2xl shadow-primary/10 backdrop-blur sm:p-5">
@@ -288,7 +318,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               <Card
                 key={item.titulo}
                 style={{ animationDelay: `${i * 70}ms` }}
-              className="group h-full rounded-2xl border-border/80 bg-card/90 p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10"
+                className="group h-full rounded-2xl border-border/80 bg-card/90 p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <item.icon className="h-6 w-6" />
@@ -365,7 +395,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               </span>
               <h3 className="mt-4 font-bold">Assistente inteligente</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Consulta de informações operacionais no plano Premium.
+                Pergunte sobre o lote e receba respostas com os dados da granja.
               </p>
             </Card>
           </div>
@@ -402,93 +432,43 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
           </ol>
         </section>
 
-        <section id="planos" aria-labelledby="planos-titulo" className="scroll-mt-24 space-y-7">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Escolha o tamanho certo</p>
-            <h2 id="planos-titulo" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-              Um plano para cada fase da granja
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Planos transparentes para diferentes tamanhos de operação. Um pagamento por granja,
-              com acesso compartilhado pela equipe autorizada.
-            </p>
-          </div>
-          <div className="grid items-stretch gap-5 md:grid-cols-3">
-            {ORDEM_PLANOS.map((id) => {
-              const plano = PLANOS[id];
-              const destaque = !!plano.destaque;
-              return (
-                <Card
-                  key={id}
-                  className={`avi-plan-card group relative flex flex-col overflow-hidden rounded-3xl p-6 transition-all duration-300 hover:-translate-y-2 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 ${destaque ? "border-2 border-primary bg-gradient-to-b from-primary/10 via-card to-card shadow-xl shadow-primary/15 md:-translate-y-2" : "border-border/80 bg-card/90 hover:bg-card"}`}
+        <section id="gratis" aria-labelledby="gratis-titulo" className="scroll-mt-24">
+          <Card className="relative overflow-hidden rounded-[2rem] border-2 border-primary bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-xl shadow-primary/15 md:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
+            <div className="relative grid gap-8 md:grid-cols-[1fr_1.25fr] md:items-center">
+              <div>
+                <p className="eyebrow">Sem mensalidade</p>
+                <h2
+                  id="gratis-titulo"
+                  className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl"
                 >
-                  {destaque && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground">
-                      {plano.destaque}
-                    </span>
-                  )}
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="text-2xl font-extrabold tracking-tight">{plano.nome}</h3>
-                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                      {id === "essencial" ? "Começar" : id === "profissional" ? "Gestão avançada" : "Completo"}
-                    </span>
-                  </div>
-                  <p className="mt-2 min-h-12 text-sm text-muted-foreground">{plano.chamada}</p>
-                  <p className="mt-5 text-4xl font-black tracking-tight text-foreground">
-                    {brl(plano.precoMensal)}
-                    <span className="text-sm font-medium text-muted-foreground">/mês</span>
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    aproximadamente {brl(Math.round(precoPorDia(plano) * 100) / 100)} por dia
-                  </p>
-                  <div className="my-5 h-px bg-border" />
-                  <ul className="flex-1 space-y-3">
-                    {plano.beneficios.map((beneficio) => (
-                      <li
-                        key={beneficio}
-                        className="flex items-start gap-2 text-sm leading-relaxed"
-                      >
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <span>{beneficio}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button asChild className="mt-7 h-12 w-full text-base shadow-lg shadow-primary/15 transition-transform duration-200 group-hover:scale-[1.02]">
-                    <a href={linkContratar(plano.nome, brl(plano.precoMensal))} target="_blank" rel="noreferrer">
-                      <MessageCircle className="mr-2 h-4 w-4" /> Adquirir agora pelo WhatsApp
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </a>
-                  </Button>
-                </Card>
-              );
-            })}
-          </div>
-          <div className="grid gap-4 rounded-2xl border border-border bg-muted/30 p-5 md:grid-cols-3">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <p className="text-sm">
-                <strong>Todos os planos são pagos</strong>
-                <br />
-                <span className="text-muted-foreground">Contratação feita diretamente pelo WhatsApp, com Pix.</span>
-              </p>
+                  Tudo liberado. <span className="text-primary">De graça.</span>
+                </h2>
+                <p className="mt-4 leading-relaxed text-muted-foreground">
+                  O {NOME_APP} é gratuito para toda granja: todos os recursos, lotes ilimitados e a
+                  equipe inteira no mesmo código. Sem cartão, sem plano e sem cobrança.
+                </p>
+                <p className="mt-6 text-5xl font-black tracking-tight text-foreground">
+                  R$ 0<span className="text-base font-medium text-muted-foreground">/mês</span>
+                </p>
+                <Comecar
+                  texto="Criar minha granja grátis"
+                  className="mt-6 h-12 w-full px-7 text-base sm:w-auto"
+                />
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {INCLUSO.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 rounded-xl border border-border/70 bg-background/70 p-3 text-sm leading-snug"
+                  >
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex items-start gap-3">
-              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <p className="text-sm">
-                <strong>Ativação autorizada pelo responsável</strong>
-                <br />
-                <span className="text-muted-foreground">O acesso só é liberado depois que o pagamento for conferido e aprovado.</span>
-              </p>
-            </div>
-            <div className="flex items-start gap-3">
-              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <p className="text-sm">
-                <strong>30 dias por pagamento</strong>
-                <br />
-                <span className="text-muted-foreground">Sem teste grátis, renovação automática ou cobrança surpresa.</span>
-              </p>
-            </div>
-          </div>
+          </Card>
         </section>
 
         <section aria-labelledby="seguranca-titulo" className="space-y-6">
@@ -545,7 +525,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
             Leve a gestão da sua granja para um novo nível.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Conheça as ferramentas, escolha seu plano e organize os dados da próxima rotina.
+            Crie sua granja grátis agora e organize os dados da próxima rotina.
           </p>
           <div className="mx-auto mt-7 flex max-w-lg flex-col justify-center gap-3 sm:flex-row">
             <Comecar texto="Acessar o sistema" className="h-12 px-7 text-base" />

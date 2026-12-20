@@ -63,16 +63,8 @@ function Privacidade() {
           <strong>Mensagens do chat da equipe</strong> da granja.
         </li>
         <li>
-          <strong>Assinatura:</strong> plano, situação, data de vencimento, o identificador da
-          assinatura ou do pagamento no Mercado Pago (ou no Google Play) e, se você assinar no
-          cartão, o e-mail informado ao Mercado Pago.{" "}
-          <strong>Não recebemos nem guardamos dados de cartão</strong>; o pagamento é feito e
-          processado pelo Mercado Pago (ou pelo Google Play).
-        </li>
-        <li>
           <strong>Dados guardados só no seu aparelho:</strong> preferências, rascunhos de pesagem,
-          lançamentos ainda não enviados por falta de internet, parâmetros de planejamento e a
-          última situação da assinatura (para funcionar sem sinal).
+          lançamentos ainda não enviados por falta de internet e parâmetros de planejamento.
         </li>
       </ul>
 
@@ -91,7 +83,6 @@ function Privacidade() {
           Responder perguntas no assistente de inteligência artificial e analisar fotos, quando você
           usa esses recursos.
         </li>
-        <li>Controlar a assinatura e liberar os recursos do plano contratado.</li>
         <li>Dar suporte quando você entra em contato.</li>
       </ul>
       <p>
@@ -106,17 +97,13 @@ function Privacidade() {
       </p>
       <ul className="list-disc space-y-1 pl-6">
         <li>
-          <strong>Hospedagem e banco de dados</strong> (Lovable Cloud, Supabase e Cloudflare), onde
-          os dados da granja ficam armazenados.
+          <strong>Hospedagem e banco de dados</strong> (Supabase e Cloudflare), onde os dados da
+          granja ficam armazenados.
         </li>
         <li>
-          <strong>Mercado Pago</strong> (ou Google Play, quando o app vier da loja), para cobrança e
-          gestão da assinatura.
-        </li>
-        <li>
-          <strong>Provedor de inteligência artificial</strong> (por meio do Lovable AI), que recebe
-          os dados do lote e as fotos somente quando você usa o assistente, a voz ou a análise de
-          fotos.
+          <strong>Provedor de inteligência artificial</strong> (Google Gemini), que recebe os dados
+          do lote e as fotos somente quando você usa o assistente, a voz, a leitura de notas ou a
+          análise de fotos.
         </li>
         <li>
           <strong>Open-Meteo</strong>, que recebe apenas as coordenadas da granja para fornecer a
@@ -131,9 +118,8 @@ function Privacidade() {
       <H2>5. Por quanto tempo guardamos</H2>
       <p>
         Os dados da granja ficam guardados enquanto a granja estiver em uso. Quando você pede a
-        exclusão, apagamos os dados em até 15 dias, exceto o que a lei obriga a manter. Os registros
-        de pagamento são mantidos pelo Mercado Pago (ou Google Play) conforme as regras deles e a
-        lei.
+        exclusão, apagamos os dados em até 15 dias, exceto o que a lei obriga a manter. O {NOME_APP}{" "}
+        é gratuito e não coleta dados de pagamento.
       </p>
 
       <H2>6. Seus direitos</H2>
@@ -159,10 +145,9 @@ function Privacidade() {
         oferece listagem pública dessas imagens, mas isso não equivale a armazenamento privado.
         Evite compartilhar links diretos de fotos publicamente. Arquivos já enviados para serviços
         externos conectados, como OneDrive ou Google Drive, e cópias baixadas para o aparelho
-        permanecem nesses locais e precisam ser removidos diretamente pelo titular. A assinatura só
-        pode ser alterada pelo servidor depois de confirmada pelo Google Play ou Mercado Pago.
-        Nenhum sistema é totalmente imune a falhas; se ocorrer um incidente relevante, avisaremos os
-        afetados e a ANPD conforme a lei.
+        permanecem nesses locais e precisam ser removidos diretamente pelo titular. Nenhum sistema é
+        totalmente imune a falhas; se ocorrer um incidente relevante, avisaremos os afetados e a
+        ANPD conforme a lei.
       </p>
 
       <H2>8. Público</H2>

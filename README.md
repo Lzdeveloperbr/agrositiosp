@@ -14,39 +14,21 @@
 - **Planejamento de abate:** simulações de carregamento, densidade, jejum, caixas e caminhões.
 - **Relatórios:** fichas, PDFs, comparativos, histórico e indicadores.
 - **Gestão financeira do lote:** custos e resultado operacional.
-- **Assistente de IA:** consulta contextual dos dados e recursos adicionais conforme o plano.
-- **Integrações:** bot WhatsApp, OneDrive e integrações compatíveis com o plano.
+- **Assistente de IA:** consulta contextual dos dados do lote, análise de aves por foto e leitura de notas de ração.
+- **Integrações:** bot WhatsApp e OneDrive.
 - **Experiência móvel:** aplicação web instalável (PWA), com suporte a rotinas offline selecionadas.
 
 Os cálculos e projeções são ferramentas de apoio à decisão. Uma estimativa nunca deve ser apresentada como medição observada; decisões técnicas, sanitárias e nutricionais devem ser validadas pelo responsável da granja.
 
-## Planos
+## Gratuito
 
-Os planos e seus limites são definidos em uma única fonte: `src/lib/planos.ts`. A interface e as verificações de recursos usam essa definição.
+O Aviário Pro é **gratuito para toda granja**: todos os recursos liberados, lotes ilimitados e a
+equipe inteira no mesmo código, sem cartão, sem plano e sem cobrança. As funções do servidor
+(IA, voz, leitura de nota, bot do WhatsApp, OneDrive) exigem apenas um código de granja válido,
+conferido no servidor pela função `entrar_fazenda` (`src/lib/granja-acesso.server.ts`).
 
-| Plano | Preço mensal atual no código | Limite de lotes ativos | Perfil |
-|---|---:|---:|---|
-| Essencial | R$ 19,90 | 1 | Rotina e registros essenciais |
-| Profissional | R$ 39,90 | 4 | Análises, relatórios, piloto automático e planejamento |
-| Premium | R$ 69,90 | Ilimitado | IA, WhatsApp e integrações |
-
-Uma assinatura é vinculada à granja e compartilhada com sua equipe. Confira sempre `src/lib/planos.ts` antes de comunicar preços, limites ou recursos comercialmente.
-
-### Modalidades de pagamento
-
-- **Pix via WhatsApp:** o cliente escolhe o plano e inicia uma conversa privada com o responsável.
-- A chave Pix é enviada somente em particular; não fica exposta no site.
-- O cliente envia o comprovante e o responsável confere o crédito antes de liberar o acesso.
-- Cada pagamento confirmado cobre 30 dias; não há renovação automática por Pix.
-- **Sem liberação automática por comprovante:** o envio de uma imagem ou mensagem não confirma o recebimento bancário.
-- Não anuncie cartão ou boleto como disponíveis enquanto esses meios não estiverem efetivamente habilitados e testados.
-
-## Cobrança e controle de acesso
-
-- **Pix:** conferência do crédito e liberação do período de 30 dias são manuais.
-- **Google Play:** há suporte de verificação server-side para assinaturas Play existentes; a publicação na loja depende das configurações externas descritas em `docs/play-store-assinaturas.md`.
-- **Autorização:** o acesso é conferido no servidor. Não confie em estado de plano enviado pelo navegador.
-- **Offline:** o dispositivo mantém o último estado de assinatura confirmado por até 7 dias, conforme as regras do produto.
+A tabela `assinaturas` e as migrações da época em que o app era pago continuam no banco (sem
+apagar dados), mas não são mais lidas pelo app.
 
 ## Arquitetura
 
@@ -61,10 +43,10 @@ Uma assinatura é vinculada à granja e compartilhada com sua equipe. Confira se
 ### Segurança e dados
 
 - Cada granja é isolada por identificador e políticas RLS.
-- Recursos pagos devem verificar o plano no servidor, não apenas esconder botões na interface.
+- Funções do servidor conferem o código da granja no servidor, não apenas na interface.
 - O bot usa segredo compartilhado de servidor, código da granja e cliente sujeito ao RLS.
 - A fila offline armazena apenas lançamentos ainda não enviados; os dados da granja não devem ser tratados como cache público.
-- Exclusão de granja utiliza a rotina protegida do banco e não cancela automaticamente cobranças externas.
+- Exclusão de granja utiliza a rotina protegida do banco e remove as fotos antes dos dados.
 - Nunca publique tokens, chaves privadas, credenciais de serviço ou conteúdo de arquivos de ambiente.
 
 ## Desenvolvimento local
@@ -91,8 +73,6 @@ Configure as variáveis de ambiente no ambiente local e no provedor de hospedage
 
 - [Roadmap do produto](roadmap.md)
 - [Roadmap de funcionalidades](docs/roadmap-120-funcionalidades.md)
-- [Cobrança Mercado Pago](docs/apk-mercado-pago.md)
-- [Configuração Google Play](docs/play-store-assinaturas.md)
 - [Integração com bot WhatsApp](docs/integracao-bot-whatsapp.md)
 - [Migração e hospedagem própria](docs/sair-do-lovable.md)
 

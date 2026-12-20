@@ -22,9 +22,7 @@ export const ocrNotaRacao = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }): Promise<OcrNotaResult> => {
-    await (
-      await import("@/lib/assinatura.server")
-    ).exigirRecursoPorCodigo(data.codigo, "racao_avancada");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um OCR especializado em notas/comprovantes de entrega de ração para granjas.

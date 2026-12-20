@@ -19,7 +19,7 @@ export const gerarInsightAgro = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
-    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     const { chatIa } = await import("@/lib/ia.server");
 
     const prompt = `Você é um consultor agropecuário brasileiro experiente (granja de frango de corte, gado de corte e plantio).
@@ -73,7 +73,7 @@ export const gerarRelatorioDiarioIA = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
-    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um consultor agropecuário sênior (granja de frango, gado de corte e plantio) escrevendo o RELATÓRIO DIÁRIO PROFISSIONAL do Sítio Santo Antônio (Meridiano-SP).
@@ -150,7 +150,7 @@ export const analisarAvesFoto = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
-    await (await import("@/lib/assinatura.server")).exigirRecursoPorCodigo(data.codigo, "ia");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     const { chatIa } = await import("@/lib/ia.server");
 
     const system = `Você é um MÉDICO VETERINÁRIO especialista em avicultura industrial (frango de corte) e EXTENSIONISTA RURAL sênior, com 25+ anos em granjas integradas (Cobb, Ross 308, Ross AP 95). Está produzindo um LAUDO TÉCNICO PROFISSIONAL a partir de fotos do lote enviadas pelo granjeiro.

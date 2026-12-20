@@ -8,10 +8,10 @@ export async function streamPoultry(
   data: { codigo: string; numeroLote?: string; messages: UIMessage[] },
   signal: AbortSignal,
 ) {
-  // O endpoint HTTP é público; o plano precisa ser validado no servidor antes de
-  // carregar dados da granja ou consumir créditos do provedor de IA.
-  const { exigirRecursoPorCodigo } = await import("@/lib/assinatura.server");
-  await exigirRecursoPorCodigo(data.codigo, "ia");
+  // O endpoint HTTP é público; o código da granja precisa ser validado no servidor antes
+  // de carregar dados da granja ou consumir créditos do provedor de IA.
+  const { exigirGranjaPorCodigo } = await import("@/lib/granja-acesso.server");
+  await exigirGranjaPorCodigo(data.codigo, signal);
 
   const ia = exigirProvedorIa();
   const facts = await getPoultryContext(data.codigo, data.numeroLote ?? null);

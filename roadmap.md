@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] App gratuito para todas as granjas: sem planos, vitrine, bloqueios nem limite de lotes; servidor confere só o código da granja; cobrança (Pix/WhatsApp, Mercado Pago e Google Play) removida, tabelas antigas mantidas no banco.
 - [x] Modernizar a apresentação pública com prévia ilustrativa da central, hierarquia visual renovada e melhor adaptação ao celular.
 - [x] Corrigir a jornada de assinatura: escolha explícita entre Pix/boleto avulso (30 dias) e cartão recorrente, validação do e-mail do titular e explicação clara de renovação/cancelamento.
 - [x] Organizar atalhos de assinatura, backup e privacidade em um grupo de conta e configurações na navegação.
@@ -8,7 +9,6 @@
 - [x] Aviso para granjas que já usavam o app, mostrado uma vez antes da vitrine, e exclusão da granja na hora pelo app (/excluir-conta), com cópia dos dados antes.
 - [x] Cobrança pelo Mercado Pago para o app por APK: teste grátis de 7 dias, Pix/boleto mensal, cartão recorrente, aviso de vencimento e corte automático (docs/apk-mercado-pago.md).
 - [x] Sair do Lovable: Supabase próprio, Cloudflare Workers, Gemini e publicação automática pelo GitHub; botão "Trazer minha granja do app antigo" (docs/sair-do-lovable.md).
-- [ ] Publicar na Play Store: conta de desenvolvedor, perfil de pagamentos, produtos, conta de serviço, Pub/Sub, SHA-256 no assetlinks, política de privacidade e teste fechado (ver docs/play-store-assinaturas.md). Bloqueado: depende das contas do dono no Google.
 
 - [x] Assistente IA com plano do piloto automático, fases de ração, diagnóstico de conversão e dia de maior IEP; notificações de lote vindas do plano do dia (teste do contexto com nuvem simulada).
 - [ ] Validar respostas do assistente com dados reais. Bloqueado: sem código de granja na sessão de teste.

@@ -4,13 +4,13 @@ import { createServerFn } from "@tanstack/react-start";
  * Traz uma granja de outra instalação do Aviário Pro (por exemplo, a antiga no Lovable)
  * a partir da cópia baixada em "Baixar cópia dos dados". Mantém o mesmo código de acesso e
  * os mesmos identificadores, para a equipe continuar entrando com o código de sempre.
- * A assinatura NÃO é importada: ela só vem de pagamento confirmado no servidor.
+ * A antiga tabela de assinaturas (de quando o app era pago) nunca é importada.
  */
 const MAX_BYTES = 30 * 1024 * 1024;
 const LOTE = 500;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Tabelas que a cópia pode trazer (as mesmas do backup, menos a assinatura). */
+/** Tabelas que a cópia pode trazer (as mesmas do backup). */
 export const TABELAS_IMPORTAVEIS = [
   "lotes",
   "lote_medicoes",

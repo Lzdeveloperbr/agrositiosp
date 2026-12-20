@@ -49,8 +49,6 @@ import { Route as TutorialRouteImport } from './routes/tutorial'
 import { Route as ApiPoultryChatRouteImport } from './routes/api/poultry-chat'
 import { Route as GranjaIndexRouteImport } from './routes/granja.index'
 import { Route as GranjaIdRouteImport } from './routes/granja.$id'
-import { Route as ApiPublicMercadoPagoRouteImport } from './routes/api/public/mercado-pago'
-import { Route as ApiPublicPlayRtdnRouteImport } from './routes/api/public/play-rtdn'
 import { Route as ApiPublicWhatsappRouteImport } from './routes/api/public/whatsapp'
 
 const IndexRoute = IndexRouteImport.update({
@@ -253,16 +251,6 @@ const GranjaIdRoute = GranjaIdRouteImport.update({
   path: '/granja/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicMercadoPagoRoute = ApiPublicMercadoPagoRouteImport.update({
-  id: '/api/public/mercado-pago',
-  path: '/api/public/mercado-pago',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicPlayRtdnRoute = ApiPublicPlayRtdnRouteImport.update({
-  id: '/api/public/play-rtdn',
-  path: '/api/public/play-rtdn',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicWhatsappRoute = ApiPublicWhatsappRouteImport.update({
   id: '/api/public/whatsapp',
   path: '/api/public/whatsapp',
@@ -310,8 +298,6 @@ export interface FileRoutesByFullPath {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja/': typeof GranjaIndexRoute
-  '/api/public/mercado-pago': typeof ApiPublicMercadoPagoRoute
-  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesByTo {
@@ -355,8 +341,6 @@ export interface FileRoutesByTo {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja': typeof GranjaIndexRoute
-  '/api/public/mercado-pago': typeof ApiPublicMercadoPagoRoute
-  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesById {
@@ -401,8 +385,6 @@ export interface FileRoutesById {
   '/api/poultry-chat': typeof ApiPoultryChatRoute
   '/granja/$id': typeof GranjaIdRoute
   '/granja/': typeof GranjaIndexRoute
-  '/api/public/mercado-pago': typeof ApiPublicMercadoPagoRoute
-  '/api/public/play-rtdn': typeof ApiPublicPlayRtdnRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRouteTypes {
@@ -448,8 +430,6 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja/'
-    | '/api/public/mercado-pago'
-    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -493,8 +473,6 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja'
-    | '/api/public/mercado-pago'
-    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   id:
     | '__root__'
@@ -538,8 +516,6 @@ export interface FileRouteTypes {
     | '/api/poultry-chat'
     | '/granja/$id'
     | '/granja/'
-    | '/api/public/mercado-pago'
-    | '/api/public/play-rtdn'
     | '/api/public/whatsapp'
   fileRoutesById: FileRoutesById
 }
@@ -584,8 +560,6 @@ export interface RootRouteChildren {
   ApiPoultryChatRoute: typeof ApiPoultryChatRoute
   GranjaIdRoute: typeof GranjaIdRoute
   GranjaIndexRoute: typeof GranjaIndexRoute
-  ApiPublicMercadoPagoRoute: typeof ApiPublicMercadoPagoRoute
-  ApiPublicPlayRtdnRoute: typeof ApiPublicPlayRtdnRoute
   ApiPublicWhatsappRoute: typeof ApiPublicWhatsappRoute
 }
 
@@ -871,20 +845,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GranjaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/mercado-pago': {
-      id: '/api/public/mercado-pago'
-      path: '/api/public/mercado-pago'
-      fullPath: '/api/public/mercado-pago'
-      preLoaderRoute: typeof ApiPublicMercadoPagoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/play-rtdn': {
-      id: '/api/public/play-rtdn'
-      path: '/api/public/play-rtdn'
-      fullPath: '/api/public/play-rtdn'
-      preLoaderRoute: typeof ApiPublicPlayRtdnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/whatsapp': {
       id: '/api/public/whatsapp'
       path: '/api/public/whatsapp'
@@ -936,8 +896,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPoultryChatRoute: ApiPoultryChatRoute,
   GranjaIdRoute: GranjaIdRoute,
   GranjaIndexRoute: GranjaIndexRoute,
-  ApiPublicMercadoPagoRoute: ApiPublicMercadoPagoRoute,
-  ApiPublicPlayRtdnRoute: ApiPublicPlayRtdnRoute,
   ApiPublicWhatsappRoute: ApiPublicWhatsappRoute,
 }
 export const routeTree = rootRouteImport

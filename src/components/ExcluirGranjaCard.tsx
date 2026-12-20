@@ -8,11 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFazenda } from "@/lib/cloud/fazenda";
-import { useAssinatura } from "@/lib/cloud/assinatura";
 import { excluirGranja } from "@/lib/granja-exclusao.functions";
 import { baixarCopiaGranja } from "@/lib/exportar-granja";
-import { linkGerenciarAssinatura } from "@/lib/play-billing";
-import { produtoPlay } from "@/lib/planos";
 
 /** Remove do aparelho o que pertence à granja apagada (fila, rascunhos, preferências). */
 function limparAparelho(fazendaId: string) {
@@ -35,7 +32,6 @@ function limparAparelho(fazendaId: string) {
 
 export function ExcluirGranjaCard() {
   const { client, fazendaId, fazendaNome, codigo, sair } = useFazenda();
-  const { assinatura } = useAssinatura();
   const excluir = useServerFn(excluirGranja);
   const navigate = useNavigate();
   const [nome, setNome] = useState("");
@@ -46,7 +42,6 @@ export function ExcluirGranjaCard() {
   if (!fazendaId || !codigo) return null;
   const confere =
     nome.trim().toLowerCase() === (fazendaNome ?? "").trim().toLowerCase() && nome.trim() !== "";
-  const cobrancaAtiva = assinatura?.origem === "google_play" && assinatura.autoRenova;
 
   async function baixar() {
     setBaixando(true);
@@ -62,11 +57,7 @@ export function ExcluirGranjaCard() {
     if (!confere || !ciente) return;
     setExcluindo(true);
     try {
-      const r = await excluir({ data: { codigo: codigo!, confirmacao: nome } });
-      if (r.tinhaCartao && !r.cobrancaCancelada)
-        toast.warning(
-          "Não conseguimos cancelar a cobrança no cartão. Cancele em mercadopago.com.br/subscriptions.",
-        );
+      await excluir({ data: { codigo: codigo!, confirmacao: nome } });
       limparAparelho(fazendaId!);
       toast.success("Granja e dados excluídos.");
       sair();
@@ -105,34 +96,9 @@ export function ExcluirGranjaCard() {
         </Button>
       </div>
 
-      {cobrancaAtiva && (
-        <div className="rounded-lg border border-warning/60 bg-warning/10 p-3 text-sm">
-          <p className="font-semibold">2. Cancele a cobrança no Google Play</p>
-          <p className="text-muted-foreground">
-            Excluir a granja não cancela a assinatura. Cancele antes para não ser cobrado no próximo
-            mês.
-          </p>
-          <a
-            className="font-semibold text-primary underline"
-            href={linkGerenciarAssinatura(produtoPlay(assinatura!.plano))}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Gerenciar assinatura no Google Play
-          </a>
-        </div>
-      )}
-
-      {assinatura?.origem === "mercado_pago" && assinatura.autoRenova && (
-        <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          A renovação no cartão (Mercado Pago) é <strong>cancelada automaticamente</strong> junto
-          com a granja.
-        </p>
-      )}
-
       <div className="space-y-2">
         <Label htmlFor="confirma-nome" className="text-sm font-semibold">
-          {cobrancaAtiva ? "3" : "2"}. Digite o nome da granja para confirmar:{" "}
+          2. Digite o nome da granja para confirmar:{" "}
           <span className="font-bold">{fazendaNome}</span>
         </Label>
         <Input

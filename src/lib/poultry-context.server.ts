@@ -4,7 +4,6 @@ import type { DailyEntry, Lote } from "@/lib/types";
 import { calcularResumoLote } from "@/lib/granja";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
 import { weeklyFlock } from "./weekly-flock";
-import { exigirRecurso } from "./assinatura.server";
 import { calcularAutopilot, refMortalidadeAcumPct } from "./lote-autopilot";
 import { calcularFases, CORTES_PADRAO, diagnosticarDesempenho } from "./racao-desempenho";
 import { simularAbate } from "./planejamento-abate";
@@ -36,8 +35,6 @@ export async function getPoultryContext(
   const farm = await client.rpc("entrar_fazenda", { p_codigo: code.trim().toUpperCase() });
   if (farm.error) throw new Error("Não foi possível verificar o acesso à granja.");
   if (!farm.data?.length) throw new Error("Código da granja inválido.");
-  // Assistente (texto e voz) faz parte do plano Premium.
-  await exigirRecurso(client, "ia");
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(
     new Date(),
   );

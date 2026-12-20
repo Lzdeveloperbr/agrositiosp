@@ -43,18 +43,12 @@ const tabelas: Record<string, unknown> = {
   silo_pesagens: [],
   silo_config: [],
   tarefas: [],
-  assinaturas: {
-    plano: "premium",
-    status: "ativa",
-    origem: "google_play",
-    expira_em: "2099-01-01T00:00:00Z",
-    auto_renova: true,
-  },
 };
+let fazendas: { id: string; nome: string }[] = [{ id: "F", nome: "Granja Teste" }];
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
-    rpc: async () => ({ data: [{ id: "F", nome: "Granja Teste" }], error: null }),
+    rpc: async () => ({ data: fazendas, error: null }),
     from(table: string) {
       const resp = { data: tabelas[table], error: null };
       const b: Record<string, unknown> = {};
@@ -85,13 +79,12 @@ describe("contexto do assistente", () => {
     expect(a.abate?.dia_maior_iep).toBeGreaterThanOrEqual(28);
   });
 
-  it("blocks the assistant without a Premium subscription", async () => {
-    const original = tabelas.assinaturas;
-    tabelas.assinaturas = { ...(original as object), plano: "profissional" };
+  it("opens for every farm without a subscription, but only with a valid farm code", async () => {
     const { getPoultryContext } = await import("./poultry-context.server");
-    await expect(getPoultryContext("GRANJA")).rejects.toThrow(/plano Premium/);
-    tabelas.assinaturas = null;
-    await expect(getPoultryContext("GRANJA")).rejects.toThrow(/Assinatura inativa/);
-    tabelas.assinaturas = original;
+    const ctx = await getPoultryContext("GRANJA");
+    expect(ctx.granja).toBe("Granja Teste");
+    fazendas = [];
+    await expect(getPoultryContext("OUTRA")).rejects.toThrow(/Código da granja inválido/);
+    fazendas = [{ id: "F", nome: "Granja Teste" }];
   });
 });

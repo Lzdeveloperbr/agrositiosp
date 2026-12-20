@@ -25,7 +25,6 @@ import {
   MessagesSquare,
   PieChart,
   Target,
-  Crown,
   ShieldCheck,
 } from "lucide-react";
 
@@ -260,13 +259,6 @@ export const NAV_GROUPS: NavGroup[] = [
         tags: ["alerta"],
       },
       {
-        to: "/assinatura",
-        label: "Assinatura",
-        icon: Crown,
-        desc: "Planos, upgrade e gestão da assinatura",
-        tags: ["plano", "assinar", "pagamento", "premium"],
-      },
-      {
         to: "/privacidade",
         label: "Privacidade e dados",
         icon: ShieldCheck,
@@ -293,13 +285,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Conta e configurações",
     icon: ShieldCheck,
     items: [
-      {
-        to: "/assinatura",
-        label: "Assinatura e planos",
-        icon: Crown,
-        desc: "Plano atual, pagamentos, renovação e acesso da granja",
-        tags: ["conta", "pagamento", "mensalidade", "plano"],
-      },
       {
         to: "/backup",
         label: "Backup e dados",

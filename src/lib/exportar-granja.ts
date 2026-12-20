@@ -34,7 +34,6 @@ export const TABELAS_GRANJA = [
   "importacoes_ia",
   "onedrive_arquivos",
   "gdrive_arquivos",
-  "assinaturas",
   "animais",
   "pastos",
   "plantios",

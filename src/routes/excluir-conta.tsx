@@ -3,7 +3,6 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PaginaPublica } from "@/components/PaginaPublica";
 import { EMAIL_CONTATO, NOME_APP } from "@/lib/legal";
-import { linkGerenciarAssinatura } from "@/lib/play-billing";
 import { ExcluirGranjaCard } from "@/components/ExcluirGranjaCard";
 import { useFazenda } from "@/lib/cloud/fazenda";
 
@@ -68,46 +67,15 @@ function ExcluirConta() {
       <h2 className="pt-4 text-xl font-bold">O que é apagado</h2>
       <p>
         Todos os dados da granja: lotes, lançamentos diários, pesagens, medições, silo e entregas de
-        ração, estoque, tarefas, diário e fotos, chat da equipe, finanças e o registro da
-        assinatura. Pelo app, a exclusão é feita na hora; por e-mail, em até{" "}
-        <strong>15 dias</strong>. Não pode ser desfeita. Antes, se quiser, exporte seus dados em{" "}
-        <strong>Backup</strong> dentro do app.
+        ração, estoque, tarefas, diário e fotos, chat da equipe e finanças. Pelo app, a exclusão é
+        feita na hora; por e-mail, em até <strong>15 dias</strong>. Não pode ser desfeita. Antes, se
+        quiser, exporte seus dados em <strong>Backup</strong> dentro do app.
       </p>
 
       <h2 className="pt-4 text-xl font-bold">O que pode ser mantido</h2>
       <p>
-        Apenas o que a lei obrigar a guardar. Os registros de pagamento ficam com o Mercado Pago (ou
-        Google Play), conforme as regras deles; não temos acesso a dados de cartão.
-      </p>
-
-      <h2 className="pt-4 text-xl font-bold">E a cobrança?</h2>
-      <p>
-        Assinatura no cartão pelo <strong>Mercado Pago</strong>: ao excluir a granja pelo app, a
-        renovação é cancelada automaticamente. Se pedir por e-mail, cancelamos junto. Também dá para
-        cancelar em{" "}
-        <a
-          className="text-primary underline"
-          href="https://www.mercadopago.com.br/subscriptions"
-          target="_blank"
-          rel="noreferrer"
-        >
-          mercadopago.com.br/subscriptions
-        </a>
-        . Pix e boleto não renovam sozinhos.
-      </p>
-      <h2 className="pt-4 text-xl font-bold">Se o app veio do Google Play</h2>
-      <p>
-        Apagar a granja <strong>não cancela a cobrança do Google Play</strong>. Cancele lá para não
-        ser cobrado no próximo mês:{" "}
-        <a
-          className="text-primary underline"
-          href={linkGerenciarAssinatura()}
-          target="_blank"
-          rel="noreferrer"
-        >
-          gerenciar assinaturas
-        </a>
-        .
+        Apenas o que a lei obrigar a guardar. O {NOME_APP} é gratuito: não há cobrança para cancelar
+        nem dados de pagamento guardados.
       </p>
 
       <p className="text-sm text-muted-foreground">

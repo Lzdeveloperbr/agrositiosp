@@ -97,9 +97,7 @@ async function fazendaPorCodigo(codigo: string) {
 export const onedriveStatus = createServerFn({ method: "POST" })
   .inputValidator((d: { codigo: string }) => ({ codigo: String(d?.codigo ?? "") }))
   .handler(async ({ data }) => {
-    await (
-      await import("@/lib/assinatura.server")
-    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
 
     const { ok } = creds();
     if (!ok)
@@ -128,9 +126,7 @@ export const onedriveListar = createServerFn({ method: "POST" })
     pastaId: d?.pastaId ?? null,
   }))
   .handler(async ({ data }) => {
-    await (
-      await import("@/lib/assinatura.server")
-    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     if (!creds().ok) throw new Error("Conector do OneDrive não está ligado.");
     const path = await drivePath(
       data.pastaId ? `/items/${data.pastaId}/children?$top=200` : `/root/children?$top=200`,
@@ -342,9 +338,7 @@ export const onedriveSincronizar = createServerFn({ method: "POST" })
     limite: Math.min(Math.max(Number(d?.limite ?? 8), 1), 20),
   }))
   .handler(async ({ data }) => {
-    await (
-      await import("@/lib/assinatura.server")
-    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     if (!data.codigo) throw new Error("Fazenda não identificada");
     if (!creds().ok) throw new Error("Conector do OneDrive não está ligado.");
     const fazenda = await fazendaPorCodigo(data.codigo);
@@ -481,9 +475,7 @@ export const onedriveReprocessar = createServerFn({ method: "POST" })
     arquivoId: String(d.arquivoId),
   }))
   .handler(async ({ data }) => {
-    await (
-      await import("@/lib/assinatura.server")
-    ).exigirRecursoPorCodigo(data.codigo, "integracoes");
+    await (await import("@/lib/granja-acesso.server")).exigirGranjaPorCodigo(data.codigo);
     const fazenda = await fazendaPorCodigo(data.codigo);
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
     await admin

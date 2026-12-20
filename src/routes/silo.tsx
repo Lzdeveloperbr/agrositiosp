@@ -79,8 +79,6 @@ import {
   type PesagemSilo,
   type EntregaSilo,
 } from "@/lib/silo";
-import { useAssinatura } from "@/lib/cloud/assinatura";
-import { BloqueioPlano } from "@/components/BloqueioPlano";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({
@@ -124,7 +122,6 @@ type PesagemRow = {
 };
 
 function SiloPage() {
-  const { libera } = useAssinatura();
   const { client, fazendaId, operador, fazendaNome } = useFazenda();
   const [lotes] = useLotes();
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
@@ -587,34 +584,26 @@ function SiloPage() {
               </TabsList>
 
               <TabsContent value="fases" className="pt-4">
-                {!libera("racao_avancada") ? (
-                  <BloqueioPlano recurso="racao_avancada" compacto />
-                ) : (
-                  extra && (
-                    <FasesRacaoPanel
-                      fases={extra.fases}
-                      cortes={cortes}
-                      onCortes={salvarCortes}
-                      estoqueKg={calc.estoqueAtualKg}
-                    />
-                  )
+                {extra && (
+                  <FasesRacaoPanel
+                    fases={extra.fases}
+                    cortes={cortes}
+                    onCortes={salvarCortes}
+                    estoqueKg={calc.estoqueAtualKg}
+                  />
                 )}
               </TabsContent>
               <TabsContent value="conversao" className="pt-4">
-                {!libera("racao_avancada") ? (
-                  <BloqueioPlano recurso="racao_avancada" compacto />
-                ) : (
-                  extra && (
-                    <ConversaoPesoPanel
-                      diag={extra.diag}
-                      caEstimada={calc.fcrReal}
-                      caRef={calc.fcrRef}
-                      consumoMedido={calc.fatorReal !== null}
-                      difPesoPct={extra.resumo.diferencaPesoPct}
-                      precoRacaoKg={precoRacao}
-                      onPreco={salvarPreco}
-                    />
-                  )
+                {extra && (
+                  <ConversaoPesoPanel
+                    diag={extra.diag}
+                    caEstimada={calc.fcrReal}
+                    caRef={calc.fcrRef}
+                    consumoMedido={calc.fatorReal !== null}
+                    difPesoPct={extra.resumo.diferencaPesoPct}
+                    precoRacaoKg={precoRacao}
+                    onPreco={salvarPreco}
+                  />
                 )}
               </TabsContent>
 

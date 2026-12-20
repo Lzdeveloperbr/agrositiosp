@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  exigirRecursoPorCodigo: vi.fn(),
+  exigirGranjaPorCodigo: vi.fn(),
   exigirProvedorIa: vi.fn(),
   getPoultryContext: vi.fn(),
 }));
 
-vi.mock("@/lib/assinatura.server", () => ({
-  exigirRecursoPorCodigo: mocks.exigirRecursoPorCodigo,
+vi.mock("@/lib/granja-acesso.server", () => ({
+  exigirGranjaPorCodigo: mocks.exigirGranjaPorCodigo,
 }));
 vi.mock("@/lib/ia.server", () => ({
   exigirProvedorIa: mocks.exigirProvedorIa,
@@ -31,14 +31,15 @@ import { streamPoultry } from "@/lib/poultry-assistant.server";
 describe("assistente de IA da granja", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("exige plano antes de carregar dados ou chamar o provedor", async () => {
-    mocks.exigirRecursoPorCodigo.mockRejectedValue(new Error("Assinatura inativa."));
+  it("confere o código da granja antes de carregar dados ou chamar o provedor", async () => {
+    mocks.exigirGranjaPorCodigo.mockRejectedValue(new Error("Código da granja inválido."));
+    const signal = new AbortController().signal;
 
     await expect(
-      streamPoultry({ codigo: "CODIGO-DA-GRANJA", messages: [] }, new AbortController().signal),
-    ).rejects.toThrow("Assinatura inativa.");
+      streamPoultry({ codigo: "CODIGO-DA-GRANJA", messages: [] }, signal),
+    ).rejects.toThrow("Código da granja inválido.");
 
-    expect(mocks.exigirRecursoPorCodigo).toHaveBeenCalledWith("CODIGO-DA-GRANJA", "ia");
+    expect(mocks.exigirGranjaPorCodigo).toHaveBeenCalledWith("CODIGO-DA-GRANJA", signal);
     expect(mocks.getPoultryContext).not.toHaveBeenCalled();
     expect(mocks.exigirProvedorIa).not.toHaveBeenCalled();
   });

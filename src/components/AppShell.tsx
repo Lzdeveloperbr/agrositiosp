@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { LogOut, Menu, Search, Grid3X3, ChevronDown, X, Lock } from "lucide-react";
+import { LogOut, Menu, Search, Grid3X3, ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useFazenda } from "@/lib/cloud/fazenda";
@@ -10,10 +10,6 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChatNotifier } from "@/components/ChatNotifier";
 import { StatusConexao } from "@/components/StatusConexao";
 import { LancamentoRapido } from "@/components/LancamentoRapido";
-import { BloqueioPlano } from "@/components/BloqueioPlano";
-import { useAssinatura } from "@/lib/cloud/assinatura";
-import { recursoDaRota } from "@/lib/planos";
-import { AvisoVencimento } from "@/components/AvisoVencimento";
 import { NAV_GROUPS, MOBILE_BOTTOM, ALL_NAV_ITEMS, buscarModulos, type NavItem } from "@/lib/nav";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 
@@ -29,8 +25,6 @@ function NavLinkRow({
   compact?: boolean;
 }) {
   const Icon = item.icon;
-  const { libera } = useAssinatura();
-  const bloqueado = !libera(recursoDaRota(item.to));
   return (
     <Link
       to={item.to}
@@ -46,12 +40,6 @@ function NavLinkRow({
       {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-primary" />}
       <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
       <span className="truncate">{item.label}</span>
-      {bloqueado && (
-        <Lock
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground"
-          aria-label="Fora do seu plano"
-        />
-      )}
     </Link>
   );
 }
@@ -209,9 +197,6 @@ function CommandPalette({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { libera } = useAssinatura();
-  const recursoRota = recursoDaRota(pathname);
-  const liberado = libera(recursoRota);
   const { fazendaNome, codigo, operador, sair } = useFazenda();
   const [open, setOpen] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -366,8 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 min-w-0 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="page-enter px-3 py-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
-          <AvisoVencimento />
-          {liberado ? children : <BloqueioPlano recurso={recursoRota} />}
+          {children}
         </div>
 
         <nav

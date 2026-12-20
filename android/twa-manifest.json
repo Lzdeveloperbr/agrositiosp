@@ -28,7 +28,7 @@
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://agrositiosp.lovable.app/manifest.webmanifest",
   "fallbackType": "customtabs",
-  "features": { "playBilling": { "enabled": true } },
+  "features": {},
   "alphaDependencies": { "enabled": true },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,

@@ -6,7 +6,6 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import { calcularResumoLote } from "@/lib/granja";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
 import { diffDias } from "@/lib/data";
-import { exigirRecurso, SemPlanoError } from "@/lib/assinatura.server";
 import { calcularAutopilot } from "@/lib/lote-autopilot";
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import type { DailyEntry, Lote } from "@/lib/types";
@@ -370,13 +369,6 @@ export const Route = createFileRoute("/api/public/whatsapp")({
           if (farmError) throw farmError;
           if (!farm?.length)
             return json({ ok: false, message: "Código da fazenda inválido." }, 403);
-          // Bot do WhatsApp faz parte do plano Premium.
-          try {
-            await exigirRecurso(client, "whatsapp");
-          } catch (e) {
-            if (e instanceof SemPlanoError) return json({ ok: false, message: e.message }, 402);
-            throw e;
-          }
           const body = parsed.data;
           if (body.acao === "listar_lotes") {
             const { data, error } = await client

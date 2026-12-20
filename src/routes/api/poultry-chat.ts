@@ -36,11 +36,11 @@ export const Route = createFileRoute("/api/poultry-chat")({
           return await streamPoultry({ ...input, messages }, request.signal);
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
-          const { SemPlanoError } = await import("@/lib/assinatura.server");
-          if (error instanceof SemPlanoError)
+          const { AcessoGranjaError } = await import("@/lib/granja-acesso.server");
+          if (error instanceof AcessoGranjaError)
             return Response.json(
               { message: error.message },
-              { status: 402, headers: { "Cache-Control": "no-store" } },
+              { status: 403, headers: { "Cache-Control": "no-store" } },
             );
           const message =
             error instanceof Error && !(error instanceof z.ZodError)

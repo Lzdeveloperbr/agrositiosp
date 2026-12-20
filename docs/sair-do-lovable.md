@@ -8,7 +8,6 @@ O app passa a rodar em serviços com plano grátis, sem gastar crédito do Lovab
 | Hospedagem do app       | Cloudflare Workers | 100 mil acessos por dia        |
 | Inteligência artificial | Google Gemini      | cota grátis diária             |
 | Publicação automática   | GitHub Actions     | grátis                         |
-| Pagamentos              | Mercado Pago       | taxa só por venda              |
 
 Depois de configurado, **cada mudança no `main` do GitHub publica o app sozinha** e aplica
 as mudanças no banco (workflow `.github/workflows/deploy.yml`).
@@ -64,24 +63,14 @@ endereço em que está aberto.
 | ---------------- | -------------- |
 | `GEMINI_API_KEY` | a chave criada |
 
-## 4. Mercado Pago
-
-| Nome                          | Valor                                    |
-| ----------------------------- | ---------------------------------------- |
-| `MERCADO_PAGO_ACCESS_TOKEN`   | Access Token de produção (`APP_USR-...`) |
-| `MERCADO_PAGO_WEBHOOK_SECRET` | assinatura secreta do webhook            |
-
-No painel do Mercado Pago, em **Webhooks**, troque a URL de produção para
-`https://aviario-pro.SEU-SUBDOMINIO.workers.dev/api/public/mercado-pago`.
-
-## 5. Publicar
+## 4. Publicar
 
 1. Mescle o PR no `main` (ou, em **Actions → Publicar app → Run workflow**, rode na mão).
 2. Acompanhe em **Actions**. Quando ficar verde, o app está no ar em
    `https://aviario-pro.SEU-SUBDOMINIO.workers.dev`.
    Sem os secrets, o workflow só avisa o que falta e não publica nada.
 
-## 6. Trazer sua granja do app antigo
+## 5. Trazer sua granja do app antigo
 
 1. Abra o app novo, digite **seu nome** e o **código da granja** de sempre.
 2. Toque em **Trazer minha granja do app antigo**. Tudo vem com o mesmo código: lotes,
@@ -91,16 +80,7 @@ No painel do Mercado Pago, em **Webhooks**, troque a URL de produção para
 4. Se o app antigo sair do ar, use um arquivo de cópia (Backup → Baixar cópia) e o botão
    **Importar arquivo de cópia**.
 
-A assinatura não vem junto (ela só vale com pagamento confirmado). Para você não pagar,
-dê cortesia à sua granja no Supabase → **SQL Editor**:
-
-```sql
-insert into public.assinaturas (fazenda_id, plano, status, origem)
-select id, 'premium', 'ativa', 'cortesia' from public.fazendas
-where codigo_acesso in ('CODIGO_DA_SUA_GRANJA')
-on conflict (fazenda_id) do update
-set plano = excluded.plano, status = 'ativa', origem = 'cortesia', expira_em = null;
-```
+O app é gratuito: não há assinatura para trazer nem cortesia para liberar.
 
 ## Domínio próprio (opcional)
 
@@ -112,17 +92,16 @@ set plano = excluded.plano, status = 'ativa', origem = 'cortesia', expira_em = n
 4. Quando o Cloudflare mostrar o domínio como **Ativo**: **Workers & Pages → aviario-pro →
    Configurações → Domínios e rotas → Adicionar → Domínio personalizado** → `aviariopro.com.br`
    (repita para `www.aviariopro.com.br` se quiser).
-5. Mercado Pago → Webhooks → troque a URL para `https://SEU-DOMINIO/api/public/mercado-pago`.
-6. Opcional: GitHub → Settings → Secrets and variables → Actions → aba **Variables** →
+5. Opcional: GitHub → Settings → Secrets and variables → Actions → aba **Variables** →
    `VITE_SITE_URL` = `https://SEU-DOMINIO` e rode **Publicar app** de novo (usado nos dados
    para o Google). O sitemap e o robots.txt já usam o endereço em que o site foi aberto.
 
 A página de apresentação fica em `/conheca` (e na raiz para quem ainda não entrou numa granja):
 é esse o link para divulgar.
 
-## 7. Celular (APK) e bot
+## 6. Celular (APK) e bot
 
-- Gere o APK em **pwabuilder.com** com o endereço novo do app. Veja `docs/apk-mercado-pago.md`.
+- Gere o APK em **pwabuilder.com** com o endereço novo do app.
 - Bot do WhatsApp: troque o endereço da API para o novo e crie o secret `WHATSAPP_BOT_API_KEY`
   com a mesma chave usada no bot.
 - Opcional: `GOOGLE_MAPS_API_KEY` (busca de endereço de fornecedores).
