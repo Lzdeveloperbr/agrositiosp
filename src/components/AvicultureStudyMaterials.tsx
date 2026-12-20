@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { BookOpen, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NOME_APP } from "@/lib/legal";
 
 type Chapter = {
   title: string;
@@ -396,11 +397,7 @@ function makePdf(chapter: Chapter, index: number) {
   doc.setTextColor(100, 100, 100);
   for (let p = 1; p <= doc.getNumberOfPages(); p++) {
     doc.setPage(p);
-    doc.text(
-      "Agro Sítio SP • Material educativo • Página " + p + "/" + doc.getNumberOfPages(),
-      17,
-      288,
-    );
+    doc.text(`${NOME_APP} • Material educativo • Página ${p}/${doc.getNumberOfPages()}`, 17, 288);
   }
   doc.save("apostila-modulo-" + String(index + 1).padStart(2, "0") + ".pdf");
 }

@@ -22,7 +22,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { analisarAvesFoto } from "@/lib/ai.functions";
 import { compressFile } from "@/lib/cloud/uploadFoto";
 import jsPDF from "jspdf";
-import { SITIO } from "@/lib/pdf";
+import { identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { hojeISO } from "@/lib/data";
 import { useFazenda } from "@/lib/cloud/fazenda";
@@ -142,7 +142,7 @@ function AnaliseAvesPage() {
         peso_medio_real_g: ctx.pesoMedioRealG || null,
         observacoes_granjeiro: ctx.observacoes || null,
         data_avaliacao: hojeISO(),
-        propriedade: SITIO.nome,
+        propriedade: identidadeRelatorio().nome,
       });
       const r = await fn({
         data: { codigo: codigo ?? "", context, fotos: fotos.map((f) => f.dataUrl) },
@@ -166,12 +166,13 @@ function AnaliseAvesPage() {
     doc.setTextColor(255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(16);
-    doc.text(SITIO.nome, 14, 13);
+    const id = identidadeRelatorio();
+    doc.text(id.nome, 14, 13);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text("Laudo Veterinário IA — Análise de Aves por Foto", 14, 20);
     doc.setFontSize(8);
-    doc.text(`Resp.: ${SITIO.responsavel}`, 14, 27);
+    if (id.responsavel) doc.text(`Resp.: ${id.responsavel}`, 14, 27);
     doc.text(new Date().toLocaleString("pt-BR"), w - 14, 13, { align: "right" });
 
     doc.setTextColor(40);
@@ -241,7 +242,7 @@ function AnaliseAvesPage() {
       doc.setFontSize(8);
       doc.setTextColor(140);
       const h = doc.internal.pageSize.getHeight();
-      doc.text(`${SITIO.nome} · ${SITIO.local}`, 14, h - 8);
+      doc.text(linhaPropriedade(id), 14, h - 8);
       doc.text(`Laudo IA · Página ${i}/${pages}`, w - 14, h - 8, { align: "right" });
     }
     const filename = `laudo-aves-D${idade}-${hojeISO()}.pdf`;

@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { savePdf } from "@/lib/pdfHistory";
-import { SITIO } from "@/lib/pdf";
+import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { fmtData, hojeISO } from "@/lib/data";
 
 export const Route = createFileRoute("/checklist-granja")({
@@ -321,11 +321,12 @@ function ChecklistGranjaPage() {
     doc.rect(0, 0, w, 32, "F");
     doc.setTextColor(255);
     doc.setFont("helvetica", "bold").setFontSize(18);
-    doc.text(SITIO.nome, 14, 13);
+    const id = identidadeRelatorio();
+    doc.text(id.nome, 14, 13);
     doc.setFont("helvetica", "normal").setFontSize(10);
-    doc.text(SITIO.local, 14, 20);
+    if (id.local) doc.text(id.local, 14, 20);
     doc.setFontSize(8);
-    doc.text(`Resp.: ${SITIO.responsavel}`, 14, 27);
+    if (id.responsavel) doc.text(`Resp.: ${id.responsavel}`, 14, 27);
     doc.setFontSize(11).setFont("helvetica", "bold");
     doc.text("CHECKLIST DIÁRIO — GRANJA", w - 14, 13, { align: "right" });
     doc.setFontSize(9).setFont("helvetica", "normal");

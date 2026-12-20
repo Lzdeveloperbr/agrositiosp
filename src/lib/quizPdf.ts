@@ -1,58 +1,17 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { savePdf } from "./pdfHistory";
-import { SITIO } from "./pdf";
+import { cabecalhoPdf, rodapePdf } from "./pdf";
+import { NOME_APP } from "./legal";
+import { identidadeRelatorio } from "./relatorio-identidade";
 import { rotuloResposta, type QuizDia } from "./quizQuestions";
 import { fmtData } from "@/lib/data";
 
 const BRAND = { r: 88, g: 165, b: 90 };
 
-function header(doc: jsPDF, title: string, subtitle?: string) {
-  const w = doc.internal.pageSize.getWidth();
-  doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
-  doc.rect(0, 0, w, 32, "F");
-  doc.setTextColor(255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(SITIO.nome, 14, 13);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(SITIO.local, 14, 20);
-  doc.setFontSize(8);
-  doc.text(`Proprietário: ${SITIO.proprietario}`, 14, 26);
-  doc.text(`Responsável: ${SITIO.responsavel}`, 14, 30);
-  doc.setFontSize(9);
-  doc.text("AgroSítio · Relatório Diário com IA", w - 14, 13, { align: "right" });
-  doc.setFontSize(8);
-  doc.text(fmtData(new Date()), w - 14, 20, { align: "right" });
-
-  doc.setTextColor(40);
-  doc.setFontSize(16);
-  doc.setFont("helvetica", "bold");
-  doc.text(title, 14, 46);
-  if (subtitle) {
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(110);
-    doc.text(subtitle, 14, 53);
-  }
-  doc.setTextColor(40);
-}
-
-function footer(doc: jsPDF) {
-  const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(140);
-    const w = doc.internal.pageSize.getWidth();
-    const h = doc.internal.pageSize.getHeight();
-    doc.text(`${SITIO.nome} · ${SITIO.local}`, 14, h - 12);
-    doc.text(`Resp.: ${SITIO.responsavel}`, 14, h - 8);
-    doc.text(`Gerado em ${new Date().toLocaleString("pt-BR")}`, w / 2, h - 8, { align: "center" });
-    doc.text(`Página ${i} de ${pages}`, w - 14, h - 8, { align: "right" });
-  }
-}
+const header = (doc: jsPDF, title: string, subtitle?: string) =>
+  cabecalhoPdf(doc, title, subtitle, `${NOME_APP} · Relatório Diário com IA`);
+const footer = rodapePdf;
 
 function limparMarkdown(md: string): string {
   return md
@@ -221,8 +180,9 @@ export function gerarPdfQuizDiario(q: QuizDia) {
   doc.line(120, y, 190, y);
   doc.setFontSize(8);
   doc.setTextColor(110);
-  doc.text(SITIO.responsavel + " — Responsável", 20, y + 5);
-  doc.text(SITIO.proprietario + " — Proprietário", 120, y + 5);
+  const id = identidadeRelatorio();
+  doc.text(id.responsavel ? `${id.responsavel} — Responsável` : "Responsável", 20, y + 5);
+  doc.text(id.proprietario ? `${id.proprietario} — Proprietário` : "Proprietário", 120, y + 5);
 
   footer(doc);
   savePdf(doc, `relatorio-diario-${q.data}.pdf`, {

@@ -43,7 +43,7 @@ import { SeletorLote } from "@/components/SeletorLote";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { SITIO } from "@/lib/pdf";
+import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
 
@@ -620,7 +620,7 @@ function exportarRelatorio(entregas: Entrega[]) {
   doc.setTextColor(255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text(SITIO.nome, 14, 12);
+  doc.text(identidadeRelatorio().nome, 14, 12);
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.text("Relatório de Entregas de Ração", 14, 19);

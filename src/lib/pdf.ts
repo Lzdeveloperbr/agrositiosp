@@ -5,6 +5,8 @@ import { savePdf } from "./pdfHistory";
 import { fechamentoLote, type FechamentoLote, type FaseRacao } from "./fechamentoLote";
 import { CURVAS, LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
 import { fmtData, hojeISO } from "@/lib/data";
+import { NOME_APP } from "@/lib/legal";
+import { identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio-identidade";
 
 const BRAND = { r: 88, g: 165, b: 90 };
 const INK = { r: 30, g: 41, b: 59 }; // slate-800
@@ -15,32 +17,53 @@ const OK = { r: 22, g: 163, b: 74 };
 const WARN = { r: 217, g: 119, b: 6 };
 const BAD = { r: 220, g: 38, b: 38 };
 
-export const SITIO = {
-  nome: "Sítio Santo Antônio",
-  local: "Meridiano - SP",
-  proprietario: "Luiz Antônio Balbo Pereira",
-  responsavel: "Alan José Godoy",
-};
+/** Diminui a fonte até o texto caber na largura (nomes longos de granja). */
+function caberNaLargura(doc: jsPDF, texto: string, largura: number, inicial: number, minimo = 10) {
+  let tamanho = inicial;
+  doc.setFontSize(tamanho);
+  while (tamanho > minimo && doc.getTextWidth(texto) > largura) {
+    tamanho -= 1;
+    doc.setFontSize(tamanho);
+  }
+}
 
-function header(doc: jsPDF, title: string, subtitle?: string) {
+/**
+ * Faixa verde com os dados da granja aberta (ver relatorio-identidade) e o título do relatório.
+ * Linhas sem dado preenchido não são impressas.
+ */
+export function cabecalhoPdf(
+  doc: jsPDF,
+  title: string,
+  subtitle?: string,
+  marca = `${NOME_APP} · Frango de Corte`,
+) {
+  const id = identidadeRelatorio();
   const w = doc.internal.pageSize.getWidth();
   doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
   doc.rect(0, 0, w, 32, "F");
   doc.setTextColor(255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(SITIO.nome, 14, 13);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(SITIO.local, 14, 20);
-  doc.setFontSize(8);
-  doc.text(`Proprietário: ${SITIO.proprietario}`, 14, 26);
-  doc.text(`Responsável: ${SITIO.responsavel}`, 14, 30);
 
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text("Aviário Pro · Frango de Corte", w - 14, 13, { align: "right" });
+  const larguraMarca = doc.getTextWidth(marca);
+  doc.text(marca, w - 14, 13, { align: "right" });
   doc.setFontSize(8);
   doc.text(fmtData(new Date()), w - 14, 20, { align: "right" });
+
+  doc.setFont("helvetica", "bold");
+  caberNaLargura(doc, id.nome, w - 28 - larguraMarca - 8, 18);
+  doc.text(id.nome, 14, 13);
+  doc.setFont("helvetica", "normal");
+  if (id.local) {
+    doc.setFontSize(10);
+    doc.text(id.local, 14, 20);
+  }
+  doc.setFontSize(8);
+  const pessoas = [
+    id.proprietario && `Proprietário: ${id.proprietario}`,
+    id.responsavel && `Responsável: ${id.responsavel}`,
+  ].filter(Boolean) as string[];
+  pessoas.forEach((linha, i) => doc.text(linha, 14, 26 + i * 4));
 
   doc.setTextColor(40);
   doc.setFontSize(16);
@@ -55,7 +78,10 @@ function header(doc: jsPDF, title: string, subtitle?: string) {
   doc.setTextColor(40);
 }
 
-function footer(doc: jsPDF) {
+/** Rodapé de todas as páginas: granja, responsável, data de geração e paginação. */
+export function rodapePdf(doc: jsPDF) {
+  const id = identidadeRelatorio();
+  const propriedade = linhaPropriedade(id);
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
@@ -63,12 +89,15 @@ function footer(doc: jsPDF) {
     doc.setTextColor(140);
     const w = doc.internal.pageSize.getWidth();
     const h = doc.internal.pageSize.getHeight();
-    doc.text(`${SITIO.nome} · ${SITIO.local}`, 14, h - 12);
-    doc.text(`Resp.: ${SITIO.responsavel}`, 14, h - 8);
+    doc.text(propriedade, 14, h - 12);
+    if (id.responsavel) doc.text(`Resp.: ${id.responsavel}`, 14, h - 8);
     doc.text(`Gerado em ${new Date().toLocaleString("pt-BR")}`, w / 2, h - 8, { align: "center" });
     doc.text(`Página ${i} de ${pages}`, w - 14, h - 8, { align: "right" });
   }
 }
+
+const header = cabecalhoPdf;
+const footer = rodapePdf;
 
 // ===== Helpers do relatório do lote =====
 
@@ -1229,7 +1258,7 @@ export function gerarRelatorioEnergia(medidores: Medidor[]) {
 
 export function gerarRelatorioGeral(lotes: Lote[], medidores: Medidor[], animais: Animal[]) {
   const doc = new jsPDF();
-  header(doc, "Relatório Geral do Sítio", fmtData(new Date()));
+  header(doc, "Relatório Geral da Propriedade", fmtData(new Date()));
 
   const lotesAtivos = lotes.filter((l) => !l.encerrado);
   const totalAves = lotesAtivos.reduce(
@@ -1253,7 +1282,7 @@ export function gerarRelatorioGeral(lotes: Lote[], medidores: Medidor[], animais
 
   footer(doc);
   savePdf(doc, `relatorio-geral-${hojeISO()}.pdf`, {
-    titulo: "Relatório Geral do Sítio",
+    titulo: "Relatório Geral da Propriedade",
     modulo: "Geral",
   });
 }

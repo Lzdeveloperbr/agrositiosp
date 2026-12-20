@@ -137,7 +137,7 @@ export const onedriveListar = createServerFn({ method: "POST" })
 
 // ---------- IA ----------
 
-const SCHEMA_PROMPT = `Você é o motor de importação do AgroSítio, sistema de gestão de uma fazenda brasileira.
+const SCHEMA_PROMPT = `Você é o motor de importação do Aviário Pro, sistema de gestão de uma fazenda brasileira.
 Analise o conteúdo do arquivo e devolva SOMENTE um JSON válido (sem markdown) neste formato:
 
 {

@@ -11,7 +11,7 @@ const EMBED_URL = "https://www.youtube.com/embed/videoseries?list=" + PLAYLIST_I
 export const Route = createFileRoute("/curso-avicultura")({
   head: () => ({
     meta: [
-      { title: "Curso Avicultura na Prática — Academia Avícola | Agro Sítio SP" },
+      { title: "Curso Avicultura na Prática — Academia Avícola | Aviário Pro" },
       {
         name: "description",
         content: "Assista às videoaulas da playlist Curso Avicultura na Prática em sequência.",
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/curso-avicultura")({
 function CursoAviculturaPage() {
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-5xl space-y-4 p-1 sm:p-3">
+      <div className="mx-auto w-full max-w-5xl space-y-4 p-1 sm:p-3">
         <header className="space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <PlayCircle className="h-5 w-5 text-primary" />
@@ -66,7 +66,7 @@ function CursoAviculturaPage() {
             </Button>
           </div>
         </Card>
-      </main>
+      </div>
     </AppShell>
   );
 }

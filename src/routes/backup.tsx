@@ -9,21 +9,24 @@ import { Database, Download, Cloud, Users, Copy, RefreshCw } from "lucide-react"
 import { toast } from "sonner";
 import { baixarCopiaGranja } from "@/lib/exportar-granja";
 import { gerarCodigoAcessoSeguro } from "@/lib/codigo-fazenda";
+import { IdentidadeRelatorioCard } from "@/components/IdentidadeRelatorioCard";
 
 export const Route = createFileRoute("/backup")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Backup e Restauração — Aviário Pro" },
+      { title: "Dados e acesso da granja — Aviário Pro" },
       {
         name: "description",
-        content: "Exporte e restaure todos os dados da fazenda em um único arquivo seguro.",
+        content:
+          "Compartilhe o código de acesso, ajuste os dados dos relatórios e baixe uma cópia dos dados da granja.",
       },
-      { property: "og:title", content: "Backup e Restauração — Aviário Pro" },
+      { property: "og:title", content: "Dados e acesso da granja — Aviário Pro" },
       {
         property: "og:description",
-        content: "Exporte e restaure todos os dados da fazenda em um único arquivo seguro.",
+        content:
+          "Compartilhe o código de acesso, ajuste os dados dos relatórios e baixe uma cópia dos dados da granja.",
       },
     ],
   }),
@@ -103,10 +106,10 @@ function BackupPage() {
       <div className="space-y-6 max-w-2xl">
         <header>
           <h1 className="text-3xl md:text-4xl font-display font-bold flex items-center gap-2">
-            <Database className="h-8 w-8 text-primary" /> Backup & Compartilhar
+            <Database className="h-8 w-8 text-primary" /> Dados e acesso
           </h1>
           <p className="text-muted-foreground mt-1">
-            Seus dados ficam na nuvem e sincronizam entre todos.
+            Código da equipe, dados impressos nos relatórios e cópia de segurança.
           </p>
         </header>
 
@@ -115,14 +118,14 @@ function BackupPage() {
             <Cloud className="h-5 w-5 text-primary" /> Sincronização
           </h2>
           <p className="text-sm text-muted-foreground">
-            Tudo que você, seu pai ou seu irmão registrar aparece em tempo real para os outros. Não
-            precisa exportar nem importar nada entre celulares.
+            Tudo o que alguém da equipe registrar aparece em tempo real para os outros. Não precisa
+            exportar nem importar nada entre celulares.
           </p>
         </Card>
 
         <Card className="p-5">
           <h2 className="font-display font-semibold text-lg mb-3 flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" /> Convidar família
+            <Users className="h-5 w-5 text-primary" /> Convidar a equipe
           </h2>
           <p className="text-sm text-muted-foreground mb-3">
             Compartilhe este código. Quem tiver o código vê e edita os mesmos dados:
@@ -189,6 +192,8 @@ function BackupPage() {
             )}
           </div>
         </Card>
+
+        <IdentidadeRelatorioCard />
 
         <Card className="p-5">
           <h2 className="font-display font-semibold text-lg mb-2">Exportar tudo</h2>

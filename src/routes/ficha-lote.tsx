@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, FileDown, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 import { savePdf } from "@/lib/pdfHistory";
-import { SITIO } from "@/lib/pdf";
+import { cidadeDe, identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio-identidade";
 import { fmtData, isoLocal } from "@/lib/data";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { AppShell } from "@/components/AppShell";
@@ -99,10 +99,11 @@ const KEY = "fichas-lote-v1";
 
 function novaFicha(): Ficha {
   const hoje = new Date();
+  const id = identidadeRelatorio();
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    integrado: SITIO.proprietario,
-    endereco: `${SITIO.nome} - ${SITIO.local}`,
+    integrado: id.proprietario,
+    endereco: [id.nome, id.local].filter(Boolean).join(" - "),
     nAviario: "",
     nContrato: "",
     nCama: "",
@@ -126,7 +127,7 @@ function novaFicha(): Ficha {
       number,
       PesoIdade
     >,
-    cidade: SITIO.local.split(" - ")[0] ?? "",
+    cidade: cidadeDe(id.local),
     dia: String(hoje.getDate()),
     mes: hoje.toLocaleDateString("pt-BR", { month: "long" }),
     ano: String(hoje.getFullYear()),
@@ -892,7 +893,7 @@ function gerarPdfFicha(
   doc.text("FICHA DE ACOMPANHAMENTO DO LOTE DE FRANGO", W / 2, 10, { align: "center" });
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
-  doc.text(`${SITIO.nome} · ${SITIO.local}`, W / 2, 17, { align: "center" });
+  doc.text(linhaPropriedade(identidadeRelatorio()), W / 2, 17, { align: "center" });
 
   doc.setTextColor(40);
   let y = 28;
@@ -1108,7 +1109,7 @@ function gerarPdfFicha(
     doc.setTextColor(140);
     const h = doc.internal.pageSize.getHeight();
     doc.text(
-      `${SITIO.nome} · Ficha do lote AV ${f.nAviario || "?"} · Contrato ${f.nContrato || "?"}`,
+      `${identidadeRelatorio().nome} · Ficha do lote AV ${f.nAviario || "?"} · Contrato ${f.nContrato || "?"}`,
       14,
       h - 6,
     );

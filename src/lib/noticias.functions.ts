@@ -60,7 +60,7 @@ async function parseFeed(fonte: string, url: string, signal: AbortSignal): Promi
     const r = await fetch(url, {
       signal,
       headers: {
-        "user-agent": "Mozilla/5.0 (compatible; AgroSitioBot/1.0)",
+        "user-agent": "Mozilla/5.0 (compatible; AviarioProBot/1.0)",
         accept: "application/rss+xml, application/xml, text/xml, */*",
       },
     });
