@@ -1,7 +1,7 @@
 // Números no formato brasileiro para telas, gráficos e campos digitados.
 
-/** Número de eixo de gráfico no formato brasileiro: 12.000 e 1,35. */
-export function numeroEixo(v: unknown): string {
+/** Número no formato brasileiro, com até 2 casas: 12.000 e 1,35 (textos e eixos de gráfico). */
+export function numBR(v: unknown): string {
   const n = Number(v);
   if (!Number.isFinite(n)) return String(v ?? "");
   return n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });

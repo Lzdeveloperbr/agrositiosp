@@ -38,7 +38,10 @@ import {
 import { toast } from "sonner";
 import { savePdf } from "@/lib/pdfHistory";
 import { identidadeRelatorio } from "@/lib/relatorio-identidade";
-import { fmtData, hojeISO } from "@/lib/data";
+import { diffDias, fmtData, hojeISO } from "@/lib/data";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { useFazenda } from "@/lib/cloud/fazenda";
+import { SeletorLote } from "@/components/SeletorLote";
 
 export const Route = createFileRoute("/checklist-granja")({
   head: () => ({
@@ -192,6 +195,8 @@ const SECOES_BASE: Secao[] = [
 type Resposta = { v: boolean; obs?: string };
 type Estado = {
   data: string;
+  /** Lote do sistema usado para preencher número, galpão e idade (ausente em checklists antigos). */
+  loteId?: string;
   loteNumero: string;
   idadeDias: string;
   galpao: string;
@@ -229,16 +234,57 @@ function novoEstado(): Estado {
   };
 }
 
+/** Algo foi marcado ou anotado (um checklist sem nada pode passar para hoje sem perguntar). */
+function temConteudo(e: Estado): boolean {
+  const medidas = [
+    e.tempManha,
+    e.tempTarde,
+    e.umidade,
+    e.consumoAgua,
+    e.consumoRacao,
+    e.mortosDia,
+    e.refugos,
+    e.observacoesGerais,
+  ];
+  return medidas.some((v) => v.trim() !== "") || Object.keys(e.respostas).length > 0;
+}
+
 function ChecklistGranjaPage() {
+  const { lote } = useLoteEmFoco();
+  const { operador } = useFazenda();
   const [estado, setEstado] = useState<Estado>(() => {
     try {
       const raw = localStorage.getItem(LS_KEY);
-      if (raw) return { ...novoEstado(), ...JSON.parse(raw) };
+      if (raw) {
+        const salvo: Estado = { ...novoEstado(), ...JSON.parse(raw) };
+        // Checklist vazio de outro dia: já começa no dia de hoje.
+        return temConteudo(salvo) ? salvo : { ...salvo, data: hojeISO() };
+      }
     } catch {
       /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
     }
     return novoEstado();
   });
+
+  // Número, galpão e idade vêm do lote em foco; o que foi digitado à mão fica, a não ser que
+  // o lote em foco seja trocado. A idade acompanha a data do checklist.
+  useEffect(() => {
+    if (!lote) return;
+    setEstado((e) => {
+      const trocouLote = !!e.loteId && e.loteId !== lote.id;
+      const mesmoLote = !e.loteNumero || e.loteNumero === lote.numero;
+      const idade = String(Math.max(0, diffDias(lote.dataEntrada, e.data)));
+      const novo: Estado = {
+        ...e,
+        loteId: trocouLote || mesmoLote ? lote.id : e.loteId,
+        loteNumero: trocouLote || !e.loteNumero ? lote.numero : e.loteNumero,
+        galpao: trocouLote || !e.galpao ? (lote.galpao ?? "") : e.galpao,
+        idadeDias: trocouLote || mesmoLote || !e.idadeDias ? idade : e.idadeDias,
+        responsavel: e.responsavel || operador || "",
+      };
+      return JSON.stringify(novo) === JSON.stringify(e) ? e : novo;
+    });
+  }, [lote, estado.data, operador]);
 
   useEffect(() => {
     localStorage.setItem(LS_KEY, JSON.stringify(estado));
@@ -308,11 +354,14 @@ function ChecklistGranjaPage() {
     });
   };
 
+  // Os campos do lote voltam a ser preenchidos pelo efeito acima.
   const limpar = () => {
     if (!confirm("Limpar todo o checklist do dia?")) return;
     setEstado(novoEstado());
     toast.success("Checklist zerado");
   };
+  const comecarHoje = () => setEstado(novoEstado());
+  const deOutroDia = estado.data < hojeISO() && temConteudo(estado);
 
   const gerarPDF = () => {
     const doc = new jsPDF();
@@ -447,6 +496,20 @@ function ChecklistGranjaPage() {
             </Button>
           </div>
         </header>
+
+        <SeletorLote />
+
+        {deOutroDia && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+            <span>
+              Este checklist é de <strong>{fmtData(estado.data)}</strong>. Gere o PDF se ainda
+              precisar dele e comece o de hoje.
+            </span>
+            <Button size="sm" onClick={comecarHoje}>
+              Começar o de hoje
+            </Button>
+          </div>
+        )}
 
         {/* Cabeçalho do dia */}
         <Card>

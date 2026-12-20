@@ -29,7 +29,7 @@ import {
   Legend,
 } from "recharts";
 import { isoLocal, diffDias, hojeISO } from "@/lib/data";
-import { decBR, numeroEixo, reaisEixo } from "@/lib/numeros";
+import { decBR, numBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/indicadores")({
   head: () => ({
@@ -247,7 +247,7 @@ function IndicadoresPage() {
                     <YAxis
                       fontSize={11}
                       width={36}
-                      tickFormatter={numeroEixo}
+                      tickFormatter={numBR}
                       // Viabilidades ficam todas perto de 100%: o eixo começa perto do menor valor
                       // para a diferença entre lotes aparecer.
                       domain={[(min: number) => Math.max(0, Math.floor(min - 1)), 100]}

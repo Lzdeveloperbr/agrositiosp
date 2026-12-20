@@ -37,7 +37,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { refConsumoAcumG, refPesoG } from "@/lib/silo";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
-import { numeroEixo } from "@/lib/numeros";
+import { numBR } from "@/lib/numeros";
 
 const fmtN = (v: number, d: number) =>
   v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -417,7 +417,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                 <XAxis dataKey="dia" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numeroEixo} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numBR} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",
@@ -469,7 +469,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                 <XAxis dataKey="dia" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numeroEixo} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numBR} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",

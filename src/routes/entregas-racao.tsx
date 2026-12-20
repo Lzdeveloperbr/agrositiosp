@@ -46,7 +46,7 @@ import autoTable from "jspdf-autotable";
 import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
-import { numeroEixo } from "@/lib/numeros";
+import { numBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({
@@ -309,7 +309,7 @@ function EntregasRacaoPage() {
               <BarChart data={dataDiario}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis dataKey="data" fontSize={11} />
-                <YAxis fontSize={11} tickFormatter={numeroEixo} />
+                <YAxis fontSize={11} tickFormatter={numBR} />
                 <Tooltip formatter={(v) => fmtKg(Number(v))} />
                 <Bar
                   dataKey="kg"

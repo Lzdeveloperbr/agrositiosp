@@ -116,8 +116,9 @@ function EstoquePage() {
     toast.success("Item adicionado");
   };
 
-  const remover = (id: string) => {
-    if (confirm("Remover item?")) setItens((p) => p.filter((i) => i.id !== id));
+  const remover = (item: ItemEstoque) => {
+    if (confirm(`Remover "${item.nome}" do estoque?`))
+      setItens((p) => p.filter((i) => i.id !== item.id));
   };
 
   const movimentar = () => {
@@ -281,7 +282,12 @@ function EstoquePage() {
                         {CATS.find((c) => c.v === i.categoria)?.l}
                       </Badge>
                     </div>
-                    <Button size="icon" variant="ghost" onClick={() => remover(i.id)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Remover ${i.nome}`}
+                      onClick={() => remover(i)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -349,7 +355,12 @@ function EstoquePage() {
                           {lote ? `Lote ${lote.numero}` : "sem lote"}
                         </p>
                       </div>
-                      <Button size="icon" variant="ghost" onClick={() => remover(i.id)}>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Remover ${i.nome}`}
+                        onClick={() => remover(i)}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

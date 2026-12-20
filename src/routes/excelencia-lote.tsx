@@ -18,7 +18,7 @@ import {
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { calcularResumoLote } from "@/lib/granja";
-import { refCA, refPesoG } from "@/lib/silo";
+import { LINHAGEM_SILO_LABEL, refCA, refPesoG } from "@/lib/silo";
 import {
   LineChart,
   Line,
@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { diffDias } from "@/lib/data";
-import { decBR, numeroEixo } from "@/lib/numeros";
+import { decBR, numBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
@@ -74,6 +74,63 @@ function idadeDias(dataEntrada: string): number {
 function calcIEP(viabPct: number, pesoKg: number, idade: number, ca: number): number {
   if (idade <= 0 || ca <= 0) return 0;
   return Math.round((viabPct * pesoKg * 100) / (idade * ca));
+}
+
+type Diagnostico = { tom: "ruim" | "atencao" | "bom"; texto: string };
+
+/** Alertas do lote com os mesmos limites da granja (peso em % da referência da linhagem). */
+function diagnostico(p: {
+  idade: number;
+  idadePesagem: number;
+  ultPeso: number;
+  viab: number;
+  iep: number;
+  diffPct: number | null;
+  situacao: string;
+  diasSemPesar: number;
+}): Diagnostico[] {
+  const itens: Diagnostico[] = [];
+  const pct = p.diffPct === null ? "" : decBR(Math.abs(p.diffPct), 1);
+  if (p.situacao === "critico")
+    itens.push({
+      tom: "ruim",
+      texto: `Peso ${pct}% abaixo da referência no D${p.idadePesagem} — revisar consumo de ração, temperatura noturna e densidade.`,
+    });
+  else if (p.situacao === "atencao")
+    itens.push({
+      tom: "atencao",
+      texto: `Peso ${pct}% abaixo da referência no D${p.idadePesagem} — acompanhar na próxima pesagem.`,
+    });
+  else if (p.diffPct !== null && p.diffPct > 3)
+    itens.push({
+      tom: "bom",
+      texto: `Peso ${pct}% acima da referência no D${p.idadePesagem} — manter o manejo.`,
+    });
+  if (p.viab < 95)
+    itens.push({
+      tom: "ruim",
+      texto:
+        "Viabilidade abaixo de 95% — investigar causas de mortalidade (necropsia recomendada).",
+    });
+  // O IEP só é comparável perto do abate: em aves novas ele é naturalmente mais baixo.
+  if (p.idade >= 21 && p.iep > 0 && p.iep < 300)
+    itens.push({
+      tom: "ruim",
+      texto: "IEP abaixo de 300 — revisar conjunto: peso, CA, mortalidade e idade de abate.",
+    });
+  if (p.idade >= 7 && p.ultPeso === 0)
+    itens.push({ tom: "atencao", texto: "Nenhum peso registrado — fazer pesagem amostral hoje." });
+  else if (p.ultPeso > 0 && p.diasSemPesar > 3)
+    itens.push({
+      tom: "atencao",
+      texto: `Última pesagem há ${p.diasSemPesar} dias — pesar de novo para manter a previsão confiável.`,
+    });
+  if (!itens.length)
+    itens.push({
+      tom: "bom",
+      texto: `Nenhum alerta: peso, viabilidade e IEP dentro do esperado para o D${p.idade}.`,
+    });
+  return itens;
 }
 
 function classifIEP(iep: number): { label: string; cor: string } {
@@ -240,6 +297,10 @@ function ExcelenciaLote() {
       iep,
       chart,
       diff: ultPeso ? Math.round(ultPeso - meta) : 0,
+      diffPct: r.diferencaPesoPct,
+      situacao: r.situacao,
+      diasSemPesar: r.diasSemPesar,
+      sexo,
     };
   }, [lote, linhagem]);
 
@@ -272,17 +333,10 @@ function ExcelenciaLote() {
             </Select>
           </div>
           <div className="flex-1">
-            <Label>Linhagem</Label>
-            <Select value={linhagem} disabled>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ross_ap95">Ross AP95 (Ross 308 AP)</SelectItem>
-                <SelectItem value="ross308">Ross 308</SelectItem>
-                <SelectItem value="cobb500">Cobb 500</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>Linhagem e sexo</Label>
+            <p className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
+              {lote ? `${LINHAGEM_SILO_LABEL[linhagem]} · ${lote.sexo ?? "misto"}` : "—"}
+            </p>
           </div>
           {lote && performance && (
             <div className="text-xs text-muted-foreground sm:text-right">
@@ -348,15 +402,15 @@ function ExcelenciaLote() {
                       }
                     >
                       Ref. D{performance.idadePesagem}: {performance.meta.toLocaleString("pt-BR")} g
-                      ({performance.diff >= 0 ? "+" : ""}
-                      {performance.diff}g)
+                      {performance.diffPct !== null &&
+                        ` (${performance.diffPct >= 0 ? "+" : ""}${decBR(performance.diffPct, 1)}%)`}
                     </div>
                   </Card>
                   <Card className="p-3">
                     <div className="text-[10px] uppercase text-muted-foreground">GPD</div>
-                    <div className="text-2xl font-bold">{performance.gpd}g/dia</div>
+                    <div className="text-2xl font-bold">{performance.gpd} g/dia</div>
                     <div className="text-[10px] text-muted-foreground">
-                      Meta: {performance.gpdMeta}g/dia
+                      Referência: {performance.gpdMeta} g/dia
                     </div>
                   </Card>
                   <Card className="p-3">
@@ -372,21 +426,18 @@ function ExcelenciaLote() {
                 </div>
 
                 <Card className="p-4">
-                  <h3 className="font-semibold mb-3">Curva de peso — Real vs Meta</h3>
+                  <h3 className="font-semibold mb-3">Curva de peso (g) — pesado x referência</h3>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={performance.chart}>
                         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis
-                          dataKey="dia"
-                          label={{ value: "Dia", position: "insideBottom", offset: -5 }}
+                        <XAxis dataKey="dia" fontSize={11} tickFormatter={(d) => `D${d}`} />
+                        <YAxis fontSize={11} width={44} tickFormatter={numBR} />
+                        <Tooltip
+                          labelFormatter={(d) => `D${d}`}
+                          formatter={(v) => `${numBR(v)} g`}
                         />
-                        <YAxis
-                          label={{ value: "Peso (g)", angle: -90, position: "insideLeft" }}
-                          tickFormatter={numeroEixo}
-                        />
-                        <Tooltip />
-                        <Legend />
+                        <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Line
                           type="monotone"
                           dataKey="meta"
@@ -424,34 +475,20 @@ function ExcelenciaLote() {
                     <AlertTriangle className="h-4 w-4 text-amber-500" /> Diagnóstico automático
                   </h3>
                   <ul className="text-sm space-y-1">
-                    {performance.diff < -50 && (
-                      <li className="text-destructive">
-                        ⚠ Peso {Math.abs(performance.diff)}g abaixo da meta — revisar consumo de
-                        ração, temperatura noturna e densidade.
+                    {diagnostico(performance).map((d) => (
+                      <li
+                        key={d.texto}
+                        className={
+                          d.tom === "ruim"
+                            ? "text-destructive"
+                            : d.tom === "atencao"
+                              ? "text-amber-700"
+                              : "text-emerald-700"
+                        }
+                      >
+                        {d.tom === "bom" ? "✓" : "⚠"} {d.texto}
                       </li>
-                    )}
-                    {performance.diff > 50 && (
-                      <li className="text-emerald-600">
-                        ✓ Peso {performance.diff}g acima da meta — manter manejo.
-                      </li>
-                    )}
-                    {performance.viab < 95 && (
-                      <li className="text-destructive">
-                        ⚠ Viabilidade abaixo de 95% — investigar causas de mortalidade (necropsia
-                        recomendada).
-                      </li>
-                    )}
-                    {performance.iep < 300 && (
-                      <li className="text-destructive">
-                        ⚠ IEP abaixo de 300 — revisar conjunto: peso, CA, mortalidade e idade de
-                        abate.
-                      </li>
-                    )}
-                    {performance.idade >= 7 && performance.ultPeso === 0 && (
-                      <li className="text-amber-600">
-                        ⚠ Nenhum peso registrado — fazer pesagem amostral hoje.
-                      </li>
-                    )}
+                    ))}
                   </ul>
                 </Card>
               </>

@@ -96,7 +96,7 @@ export function statusTermico(
     return {
       faixa: "Conforto",
       cor: "text-emerald-600",
-      recomendacao: `Ideal para idade (${ideal}ºC). Manter manejo.`,
+      recomendacao: `Ideal para idade (${ideal} °C). Manter manejo.`,
     };
   if (diff > 1.5 && diff <= 4)
     return {

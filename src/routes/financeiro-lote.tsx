@@ -95,7 +95,7 @@ function FinanceiroLotePage() {
     }
   }, [p]);
   // Sem escolha na tela, vale o lote em foco.
-  const { lote: loteFoco } = useLoteEmFoco();
+  const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
   const set = (k: keyof Params) => (v: number) => setP((s) => ({ ...s, [k]: v }));
 
@@ -213,7 +213,13 @@ function FinanceiroLotePage() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <Label className="text-xs">Lote</Label>
-                  <Select value={lote?.id ?? ""} onValueChange={setLoteId}>
+                  <Select
+                    value={lote?.id ?? ""}
+                    onValueChange={(v) => {
+                      setLoteId(v);
+                      if (ativos.some((l) => l.id === v)) escolher(v);
+                    }}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>

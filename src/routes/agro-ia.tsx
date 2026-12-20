@@ -15,7 +15,9 @@ import { Mic, MicOff, PhoneOff, Trash2, Zap, Volume2 } from "lucide-react";
 
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
+import { vozDisponivel } from "@/lib/voz.functions";
 import {
   Conversation,
   ConversationContent,
@@ -40,16 +42,16 @@ import logo from "@/assets/logo-aviario-pro.webp";
 export const Route = createFileRoute("/agro-ia")({
   head: () => ({
     meta: [
-      { title: "Assistente por voz e texto — Aviário Pro" },
+      { title: "Assistente IA — Aviário Pro" },
       {
         name: "description",
         content:
           "Converse com o assistente avícola sobre peso, ração, mortalidade e manejo da sua granja.",
       },
-      { property: "og:title", content: "Assistente por voz e texto — Aviário Pro" },
+      { property: "og:title", content: "Assistente IA — Aviário Pro" },
       {
         property: "og:description",
-        content: "Orientação avícola com dados reais dos lotes e conversa por voz.",
+        content: "Orientação avícola com dados reais dos lotes da sua granja.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -75,6 +77,9 @@ function AgroIAPage() {
   const { codigo, fazendaId, fazendaNome } = useFazenda();
   const [lotes] = useLotes();
   const [selected, setSelected] = useState("ativo");
+  // "Lote ativo" é o lote em foco das outras telas (com dois galpões, o que o usuário escolheu).
+  const { lote: loteFoco } = useLoteEmFoco();
+  const numeroLote = selected === "ativo" ? loteFoco?.numero : selected;
 
   const [input, setInput] = useState("");
 
@@ -84,15 +89,30 @@ function AgroIAPage() {
   const [seconds, setSeconds] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Voz só aparece quando o servidor tem o serviço de voz; o chat por texto vale sempre.
+  const [vozOk, setVozOk] = useState(false);
+  useEffect(() => {
+    let ativo = true;
+    vozDisponivel()
+      .then((ok) => {
+        if (ativo) setVozOk(ok);
+      })
+      .catch(() => {
+        /* sem resposta do servidor: segue só com texto */
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   const storageKey = `aviario:ia:${fazendaId ?? "sem-acesso"}`;
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: "/api/poultry-chat",
-        body: { codigo, ...(selected !== "ativo" ? { numeroLote: selected } : {}) },
+        body: { codigo, ...(numeroLote ? { numeroLote } : {}) },
       }),
-    [codigo, selected],
+    [codigo, numeroLote],
   );
   const { messages, setMessages, sendMessage, status, stop } = useChat({
     id: storageKey,
@@ -173,7 +193,7 @@ function AgroIAPage() {
   }
   const voice = useLiveVoice({
     codigo: codigo ?? undefined,
-    numeroLote: selected === "ativo" ? undefined : selected,
+    numeroLote,
     onEvent,
   });
   const canStart = voice.status === "idle" || voice.status === "closed";
@@ -202,95 +222,97 @@ function AgroIAPage() {
             </Link>
           </Button>
         </header>
-        <section className="border-y border-primary/30 py-5" aria-label="Conversa por voz">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl flex items-center gap-2">
-                <Mic className="size-5 text-primary" /> Conversar por voz
-              </h2>
-              <p role="status" className="mt-1 text-sm text-muted-foreground">
-                {labels[voice.status]}
-                {pending ? " · Consultando o lote…" : ""}
+        {vozOk && (
+          <section className="border-y border-primary/30 py-5" aria-label="Conversa por voz">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl flex items-center gap-2">
+                  <Mic className="size-5 text-primary" /> Conversar por voz
+                </h2>
+                <p role="status" className="mt-1 text-sm text-muted-foreground">
+                  {labels[voice.status]}
+                  {pending ? " · Consultando o lote…" : ""}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {canStart ? (
+                  <Button
+                    disabled={!codigo || loading}
+                    onClick={() => {
+                      setCaptions([]);
+                      setSeconds(null);
+                      voice.start();
+                    }}
+                  >
+                    <Mic /> Iniciar conversa
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      disabled={voice.status !== "connected"}
+                      aria-label={voice.muted ? "Ativar microfone" : "Silenciar microfone"}
+                      title={voice.muted ? "Ativar microfone" : "Silenciar microfone"}
+                      onClick={() => voice.setMuted(!voice.muted)}
+                    >
+                      {voice.muted ? <MicOff /> : <Mic />}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      disabled={voice.status === "stopping"}
+                      onClick={voice.stop}
+                    >
+                      <PhoneOff /> Encerrar
+                    </Button>
+                  </>
+                )}
+                {voice.playbackBlocked && (
+                  <Button onClick={voice.resumePlayback}>
+                    <Volume2 /> Ouvir voz
+                  </Button>
+                )}
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              O microfone é usado para ouvir sua fala. A conversa utiliza créditos de IA, com
+              cobrança mínima de 15 segundos.
+            </p>
+            <audio
+              ref={voice.audioRef}
+              controls
+              className="mt-3 h-9 w-full max-w-sm"
+              aria-label="Áudio do assistente"
+            />
+            {seconds !== null && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Uso de voz informado: {Math.ceil(seconds)} s
+                {voice.finalized === false ? " · Total final não confirmado" : ""}
               </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {canStart ? (
-                <Button
-                  disabled={!codigo || loading}
-                  onClick={() => {
-                    setCaptions([]);
-                    setSeconds(null);
-                    voice.start();
-                  }}
-                >
-                  <Mic /> Iniciar conversa
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    variant="outline"
-                    disabled={voice.status !== "connected"}
-                    aria-label={voice.muted ? "Ativar microfone" : "Silenciar microfone"}
-                    title={voice.muted ? "Ativar microfone" : "Silenciar microfone"}
-                    onClick={() => voice.setMuted(!voice.muted)}
-                  >
-                    {voice.muted ? <MicOff /> : <Mic />}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    disabled={voice.status === "stopping"}
-                    onClick={voice.stop}
-                  >
-                    <PhoneOff /> Encerrar
-                  </Button>
-                </>
-              )}
-              {voice.playbackBlocked && (
-                <Button onClick={voice.resumePlayback}>
-                  <Volume2 /> Ouvir voz
-                </Button>
-              )}
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            O microfone é usado para ouvir sua fala. A conversa utiliza créditos de IA, com cobrança
-            mínima de 15 segundos.
-          </p>
-          <audio
-            ref={voice.audioRef}
-            controls
-            className="mt-3 h-9 w-full max-w-sm"
-            aria-label="Áudio do assistente"
-          />
-          {seconds !== null && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Uso de voz informado: {Math.ceil(seconds)} s
-              {voice.finalized === false ? " · Total final não confirmado" : ""}
-            </p>
-          )}
-          {voice.error && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {voice.error}
-            </p>
-          )}
-          {captions.length > 0 && (
-            <Conversation className="mt-4 h-52">
-              <ConversationContent className="gap-3 p-0">
-                {captions.map((c, i) => (
-                  <Message key={i} from={c.role}>
-                    <MessageContent>
-                      <span className="text-xs text-muted-foreground">
-                        {c.role === "user" ? "Você" : "Assistente"}
-                      </span>
-                      <MessageResponse>{c.text}</MessageResponse>
-                    </MessageContent>
-                  </Message>
-                ))}
-              </ConversationContent>
-              <ConversationScrollButton aria-label="Última fala" />
-            </Conversation>
-          )}
-        </section>
+            )}
+            {voice.error && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {voice.error}
+              </p>
+            )}
+            {captions.length > 0 && (
+              <Conversation className="mt-4 h-52">
+                <ConversationContent className="gap-3 p-0">
+                  {captions.map((c, i) => (
+                    <Message key={i} from={c.role}>
+                      <MessageContent>
+                        <span className="text-xs text-muted-foreground">
+                          {c.role === "user" ? "Você" : "Assistente"}
+                        </span>
+                        <MessageResponse>{c.text}</MessageResponse>
+                      </MessageContent>
+                    </Message>
+                  ))}
+                </ConversationContent>
+                <ConversationScrollButton aria-label="Última fala" />
+              </Conversation>
+            )}
+          </section>
+        )}
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <Select value={selected} onValueChange={setSelected} disabled={loading || !canStart}>
@@ -298,7 +320,9 @@ function AgroIAPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ativo">Lote ativo</SelectItem>
+                <SelectItem value="ativo">
+                  {loteFoco ? `Lote em foco (${loteFoco.numero})` : "Lote ativo"}
+                </SelectItem>
                 {lotes.map((l) => (
                   <SelectItem key={l.id} value={l.numero}>
                     Lote {l.numero}

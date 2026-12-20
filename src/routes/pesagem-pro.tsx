@@ -50,12 +50,15 @@ const fmt = (v: number, d = 0) =>
 const chaveRascunho = (loteId: string, data: string) => `pesagem-rascunho:${loteId}:${data}`;
 
 function PesagemPro() {
-  const { lote: loteFoco, lotes, estado: estadoLotes } = useLoteEmFoco();
+  const { lote: loteFoco, lotes, ativos, escolher, estado: estadoLotes } = useLoteEmFoco();
   const { client, operador } = useFazenda();
   const [loteId, setLoteId] = useState("");
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
   const [data, setData] = useState(hojeISO());
   const [sexo, setSexo] = useState<Amostra["sexo"]>("misto");
+  // Lote só de machos ou só de fêmeas: a amostra já começa com o sexo do lote.
+  const sexoLote = lote?.sexo === "macho" || lote?.sexo === "femea" ? lote.sexo : "misto";
+  useEffect(() => setSexo(sexoLote), [lote?.id, sexoLote]);
   const [peso, setPeso] = useState("");
   const [amostras, setAmostras] = useState<Amostra[]>([]);
   const [salvando, setSalvando] = useState(false);
@@ -162,7 +165,14 @@ function PesagemPro() {
               Pesagem de frangos
             </h1>
           </div>
-          <Select value={lote?.id ?? ""} onValueChange={(v) => setLoteId(v)}>
+          <Select
+            value={lote?.id ?? ""}
+            onValueChange={(v) => {
+              setLoteId(v);
+              // Lote ativo escolhido aqui passa a ser o lote em foco das outras telas.
+              if (ativos.some((l) => l.id === v)) escolher(v);
+            }}
+          >
             <SelectTrigger className="w-full sm:w-60">
               <SelectValue placeholder="Selecionar lote" />
             </SelectTrigger>

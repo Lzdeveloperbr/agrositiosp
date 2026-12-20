@@ -21,7 +21,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bell, BellRing, Plus, Trash2, Calendar } from "lucide-react";
+import { Bell, BellRing, Plus, Trash2, Calendar, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import {
@@ -264,12 +264,13 @@ function LembretesPage() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label={`Editar ${l.titulo}`}
                     onClick={() => {
                       setEdit(l);
                       setOpen(true);
                     }}
                   >
-                    ✏️
+                    <Pencil className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
@@ -286,6 +287,7 @@ function LembretesPage() {
                 className="flex items-center gap-3 p-2.5 rounded-lg border border-border/60"
               >
                 <Switch
+                  aria-label={`${l.titulo} ativo`}
                   checked={l.ativo}
                   onCheckedChange={(v) =>
                     setItems((prev) => prev.map((p) => (p.id === l.id ? { ...p, ativo: v } : p)))
@@ -303,19 +305,22 @@ function LembretesPage() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Editar ${l.titulo}`}
                   onClick={() => {
                     setEdit(l);
                     setOpen(true);
                   }}
                 >
-                  ✏️
+                  <Pencil className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Excluir ${l.titulo}`}
                   onClick={() => {
+                    if (!window.confirm(`Excluir o lembrete "${l.titulo}"?`)) return;
                     setItems((prev) => prev.filter((p) => p.id !== l.id));
-                    toast.success("Removido");
+                    toast.success("Lembrete excluído");
                   }}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />

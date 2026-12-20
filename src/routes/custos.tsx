@@ -62,7 +62,7 @@ function CustosPage() {
   const [fin] = useFinanceiro();
   const [estoque] = useEstoque();
   // Sem escolha na tela, vale o lote em foco (os lotes chegam depois da primeira renderização).
-  const { lote: loteFoco } = useLoteEmFoco();
+  const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
   const [loteId, setLoteId] = useState<string>("");
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
 
@@ -169,7 +169,13 @@ function CustosPage() {
           </div>
           <div className="min-w-[220px]">
             <Label className="text-xs">Lote</Label>
-            <Select value={lote?.id ?? ""} onValueChange={setLoteId}>
+            <Select
+              value={lote?.id ?? ""}
+              onValueChange={(v) => {
+                setLoteId(v);
+                if (ativos.some((l) => l.id === v)) escolher(v);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>

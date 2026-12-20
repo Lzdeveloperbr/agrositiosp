@@ -31,7 +31,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { decBR, numeroEixo } from "@/lib/numeros";
+import { decBR, numBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/comparativo-lotes")({
   head: () => ({
@@ -196,11 +196,7 @@ function Comparativo() {
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                   <XAxis dataKey="lote" fontSize={11} stroke="var(--muted-foreground)" />
-                  <YAxis
-                    fontSize={11}
-                    stroke="var(--muted-foreground)"
-                    tickFormatter={numeroEixo}
-                  />
+                  <YAxis fontSize={11} stroke="var(--muted-foreground)" tickFormatter={numBR} />
                   <Tooltip
                     contentStyle={{
                       background: "var(--popover)",

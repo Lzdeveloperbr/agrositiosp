@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
+import { numBR } from "@/lib/numeros";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -307,14 +308,14 @@ function AmbienciaPage() {
             <Gauge className="h-4 w-4 text-primary" /> Pressão estática ideal (negativa)
           </h3>
           <div className="grid grid-cols-3 gap-3">
-            <Stat label="Mínima" value={`${pressao.min} Pa`} hint="Inlets pouco abertos" />
+            <Stat label="Mínima" value={`${numBR(pressao.min)} Pa`} hint="Inlets pouco abertos" />
             <Stat
               label="Recomendada"
-              value={`${pressao.recomendada} Pa`}
+              value={`${numBR(pressao.recomendada)} Pa`}
               hint={`Largura ${cfg.larguraM} m`}
               highlight
             />
-            <Stat label="Máxima" value={`${pressao.max} Pa`} hint="Inlets bem fechados" />
+            <Stat label="Máxima" value={`${numBR(pressao.max)} Pa`} hint="Inlets bem fechados" />
           </div>
           <p className="text-xs text-muted-foreground mt-3">
             Ajuste a abertura dos <strong>inlets</strong> até o manômetro marcar a pressão
@@ -390,7 +391,7 @@ function AmbienciaPage() {
           </h3>
           <div className="grid grid-cols-3 gap-3 mb-3">
             <div>
-              <Label className="text-xs">Temperatura (ºC)</Label>
+              <Label className="text-xs">Temperatura (°C)</Label>
               <Input
                 type="number"
                 step="0.1"
@@ -452,7 +453,7 @@ function AmbienciaPage() {
               </div>
               <div className="text-3xl font-bold">
                 {et.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}{" "}
-                ºC
+                °C
               </div>
               <div className={`text-sm font-medium ${status.cor}`}>{status.faixa}</div>
               <div className="text-xs text-muted-foreground mt-1">{status.recomendacao}</div>

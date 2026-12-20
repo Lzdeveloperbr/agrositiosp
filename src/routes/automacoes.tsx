@@ -27,7 +27,7 @@ import {
   Cpu,
   RefreshCw,
   Droplets,
-  Mic,
+  Sparkles,
 } from "lucide-react";
 import { hojeISO, isoLocal, diffDias } from "@/lib/data";
 import { metaPeso, sensacaoTermica, statusTermico, LINHAGEM_LABEL } from "@/lib/linhagens";
@@ -45,7 +45,7 @@ import { toast } from "sonner";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import { lastWeighing, waterFeedRatio, missingDailyEntry } from "@/lib/automation-checks";
 import { refPesoG } from "@/lib/silo";
-import { decBR } from "@/lib/numeros";
+import { decBR, numBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/automacoes")({
   head: () => ({
@@ -182,7 +182,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: pct > limite * 1.6 ? "critico" : "alerta",
-                mensagem: `Lote ${loteAtivo.numero}: ${decBR(pct, 2)}% acumulado (${m} aves) — limite de triagem para D${idade}: ${decBR(limite, 2)}%.`,
+                mensagem: `Lote ${loteAtivo.numero}: ${decBR(pct, 2)}% acumulado (${numBR(m)} aves) — limite de triagem para D${idade}: ${decBR(limite, 2)}%.`,
                 acao: { to: "/granja", label: "Ver lote" },
               },
             ];
@@ -193,7 +193,7 @@ function AutomacoesPage() {
       {
         id: "peso-meta",
         grupo: "Granja",
-        titulo: "Peso abaixo da meta da linhagem",
+        titulo: "Peso x meta da linhagem",
         icon: Scale,
         descricao:
           "Confere a última pesagem contra a curva oficial da linhagem para a idade do lote.",
@@ -212,19 +212,21 @@ function AutomacoesPage() {
           const idade = Math.max(0, diffDias(loteAtivo.dataEntrada, ult.date));
           const meta = refPesoG(idade, operation.linhagem, operation.sexo);
           const desvio = ((ult.pesoMedioG - meta) / meta) * 100;
-          if (desvio < -4)
+          const ref = `${numBR(Math.round(meta))} g da referência ${LINHAGEM_LABEL[operation.linhagem]} ${operation.sexo}`;
+          // Mesmos limites da tela de lotes: atenção abaixo de -3%, crítico abaixo de -7%.
+          if (desvio < -3)
             return [
               {
-                severidade: desvio < -8 ? "critico" : "alerta",
-                mensagem: `D${idade}: ${ult.pesoMedioG} g vs. meta ${meta} g ${LINHAGEM_LABEL[cfg.linhagem]} (${decBR(desvio, 1)}%).`,
+                severidade: desvio < -7 ? "critico" : "alerta",
+                mensagem: `D${idade}: ${numBR(ult.pesoMedioG)} g contra ${ref} (${decBR(desvio, 1)}%).`,
                 acao: { to: "/excelencia-lote", label: "Analisar" },
               },
             ];
-          if (desvio > 4)
+          if (desvio > 3)
             return [
               {
                 severidade: "info",
-                mensagem: `D${idade}: ${ult.pesoMedioG} g, ${decBR(desvio, 1)}% acima da meta. Ótimo desempenho.`,
+                mensagem: `D${idade}: ${numBR(ult.pesoMedioG)} g, ${decBR(desvio, 1)}% acima da referência. Ótimo desempenho.`,
               },
             ];
           return [];
@@ -290,7 +292,7 @@ function AutomacoesPage() {
           return [
             {
               severidade: critico ? "critico" : "alerta",
-              mensagem: `${st.faixa}: triagem sem velocidade de ar medida: ${et}ºC em D${idade}. ${st.recomendacao}`,
+              mensagem: `${st.faixa}: triagem sem velocidade de ar medida: ${decBR(et, 1)} °C em D${idade}. ${st.recomendacao}`,
               acao: { to: "/ambiencia", label: "Ambiência" },
             },
           ];
@@ -338,7 +340,7 @@ function AutomacoesPage() {
             .filter((i) => i.minimo !== undefined && i.quantidade <= (i.minimo ?? 0))
             .map((i) => ({
               severidade: "alerta" as Sev,
-              mensagem: `${i.nome}: ${i.quantidade} ${i.unidade} (mín ${i.minimo}).`,
+              mensagem: `${i.nome}: ${numBR(i.quantidade)} ${i.unidade} (mínimo ${numBR(i.minimo)}).`,
               acao: { to: "/estoque", label: "Estoque" },
             })),
       },
@@ -532,7 +534,7 @@ function AutomacoesPage() {
           </div>
           <Button asChild variant="outline" size="sm">
             <Link to="/agro-ia">
-              <Mic className="h-4 w-4" /> Consultar por voz
+              <Sparkles className="h-4 w-4" /> Assistente IA
             </Link>
           </Button>
           <Button variant="outline" size="sm" onClick={() => setTick((n) => n + 1)}>
@@ -610,7 +612,7 @@ function AutomacoesPage() {
                 />
                 <Mini
                   label="Clima"
-                  value={ctx.tempC !== undefined ? `${ctx.tempC}ºC` : "—"}
+                  value={ctx.tempC !== undefined ? `${numBR(ctx.tempC)} °C` : "—"}
                   sub={ctx.umidade !== undefined ? `${ctx.umidade}% UR` : "sem GPS"}
                 />
                 <Mini

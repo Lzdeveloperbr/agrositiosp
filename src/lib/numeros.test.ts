@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerDecimal, numeroEixo, pctBR, reaisEixo } from "./numeros";
+import { lerDecimal, numBR, pctBR, reaisEixo } from "./numeros";
 
 describe("números no formato brasileiro", () => {
   it("reads typed decimals with comma or dot", () => {
@@ -15,8 +15,8 @@ describe("números no formato brasileiro", () => {
   it("formats chart axes and percentages", () => {
     // Intl separa "R$" e "mil" com espaço não separável.
     const esp = (s: string) => s.replace(/\s/g, " ");
-    expect(numeroEixo(1.35)).toBe("1,35");
-    expect(numeroEixo(12000)).toBe("12.000");
+    expect(numBR(1.35)).toBe("1,35");
+    expect(numBR(12000)).toBe("12.000");
     expect(esp(reaisEixo(12000))).toBe("R$ 12 mil");
     expect(esp(reaisEixo(1530000))).toBe("R$ 1,5 mi");
     expect(pctBR(0.784, 2)).toBe("0,78%");
