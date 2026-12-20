@@ -1,7 +1,9 @@
 import type { Tables } from "@/integrations/supabase/types";
 // Camada de sync: useLocalStorage virou useCloud — mesma assinatura [items, setItems],
 // mas guarda no Supabase com realtime e mapeia camelCase <-> snake_case.
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import type {
   Lote,
@@ -345,134 +347,238 @@ const compraMap: Mapper<Compra, Tables<"compras">> = {
   }),
 };
 
-// ====== hook genérico ======
-function useCloud<T extends { id: string }, R>(table: string, mapper: Mapper<T, R>) {
-  const { client, fazendaId, codigo, operador } = useFazenda();
-  const [items, setLocal] = useState<T[]>([]);
-  const prevRef = useRef<T[]>([]);
+// ====== loja compartilhada por tabela ======
+// Todos os componentes que leem a mesma tabela da mesma granja usam uma única leitura e um único
+// canal realtime (antes cada componente baixava a tabela inteira: a central lia lotes 18 vezes ao
+// abrir). Sem ouvintes, a loja dura mais 60 s para a troca de tela ser instantânea; é relida ao
+// voltar a ter ouvintes, ao reabrir o app depois de um tempo e quando a conexão volta.
+type Loja = {
+  items: unknown[];
+  ouvintes: Set<() => void>;
+  lendo: boolean;
+  lidoEm: number;
+  alteradoEm: number;
+  reler: () => void;
+  fechar: () => void;
+  timer?: ReturnType<typeof setTimeout>;
+};
 
-  useEffect(() => {
-    prevRef.current = items;
-  }, [items]);
+const LOJA_VAZIA: never[] = [];
+const lojas = new Map<string, Loja>();
+const SOBREVIDA_MS = 60_000;
+const RELER_APOS_MS = 15_000;
 
-  // Carregar + realtime
-  useEffect(() => {
-    if (!fazendaId || !codigo) {
-      setLocal([]);
-      return;
-    }
-    let cancel = false;
+function avisar(loja: Loja) {
+  loja.ouvintes.forEach((f) => f());
+}
+
+function abrirLoja<T extends { id: string }, R>(
+  chave: string,
+  client: SupabaseClient,
+  fazendaId: string,
+  table: string,
+  mapper: Mapper<T, R>,
+): Loja {
+  const existente = lojas.get(chave);
+  if (existente) return existente;
+  const loja: Loja = {
+    items: LOJA_VAZIA,
+    ouvintes: new Set(),
+    lendo: false,
+    lidoEm: 0,
+    alteradoEm: 0,
+    reler: () => {},
+    fechar: () => {},
+  };
+  const ler = () => {
+    if (loja.lendo) return;
+    loja.lendo = true;
+    const inicio = Date.now();
     client
       .from(table)
       .select("*")
       .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (cancel) return;
-        if (error) {
+      .then(
+        ({ data, error }) => {
+          loja.lendo = false;
+          if (lojas.get(chave) !== loja) return;
+          if (error) {
+            console.error(`[${table}]`, error);
+            return;
+          }
+          // Uma gravação feita durante a leitura pode não estar no resultado: lê de novo.
+          if (loja.alteradoEm >= inicio) {
+            setTimeout(ler, 1500);
+            return;
+          }
+          loja.items = (data || []).map((r) => mapper.fromRow(r as R));
+          loja.lidoEm = Date.now();
+          avisar(loja);
+        },
+        (error: unknown) => {
+          loja.lendo = false;
           console.error(`[${table}]`, error);
+        },
+      );
+  };
+  const trocar = (next: T[]) => {
+    loja.items = next;
+    avisar(loja);
+  };
+  const ch = client
+    .channel(`rt:${table}:${fazendaId}:${Math.random().toString(36).slice(2, 8)}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table, filter: `fazenda_id=eq.${fazendaId}` },
+      (payload) => {
+        const prev = loja.items as T[];
+        if (payload.eventType === "DELETE") {
+          const id = (payload.old as { id?: string }).id;
+          if (prev.some((p) => p.id === id)) trocar(prev.filter((p) => p.id !== id));
           return;
         }
-        setLocal((data || []).map(mapper.fromRow));
-      });
+        if (payload.eventType !== "INSERT" && payload.eventType !== "UPDATE") return;
+        const it = mapper.fromRow(payload.new as unknown as R);
+        if (!prev.some((p) => p.id === it.id)) trocar([it, ...prev]);
+        else if (payload.eventType === "UPDATE") trocar(prev.map((p) => (p.id === it.id ? it : p)));
+      },
+    )
+    .subscribe();
 
-    const ch = client
-      .channel(`rt:${table}:${fazendaId}:${Math.random().toString(36).slice(2, 8)}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table, filter: `fazenda_id=eq.${fazendaId}` },
-        (payload) => {
-          setLocal((prev) => {
-            if (payload.eventType === "INSERT") {
-              const it = mapper.fromRow(payload.new as unknown as R);
-              if (prev.some((p) => p.id === it.id)) return prev;
-              return [it, ...prev];
-            }
-            if (payload.eventType === "UPDATE") {
-              const it = mapper.fromRow(payload.new as unknown as R);
-              return prev.map((p) => (p.id === it.id ? it : p));
-            }
-            if (payload.eventType === "DELETE") {
-              return prev.filter((p) => p.id !== (payload.old as { id?: string }).id);
-            }
-            return prev;
-          });
-        },
-      )
-      .subscribe();
+  // Linhas gravadas fora deste hook (ex.: fila de lançamentos) entram sem nova sincronização.
+  const onRow = (e: Event) => {
+    const d = (e as CustomEvent<{ table: string; row: unknown }>).detail;
+    if (d?.table !== table || !d.row) return;
+    const it = mapper.fromRow(d.row as R);
+    const prev = loja.items as T[];
+    trocar(
+      prev.some((p) => p.id === it.id) ? prev.map((p) => (p.id === it.id ? it : p)) : [it, ...prev],
+    );
+  };
+  window.addEventListener("cloud-row", onRow);
 
-    // Linhas gravadas fora deste hook (ex.: fila de lançamentos) entram sem nova sincronização.
-    const onRow = (e: Event) => {
-      const d = (e as CustomEvent<{ table: string; row: unknown }>).detail;
-      if (d?.table !== table || !d.row) return;
-      const it = mapper.fromRow(d.row as R);
-      setLocal((prev) =>
-        prev.some((p) => p.id === it.id)
-          ? prev.map((p) => (p.id === it.id ? it : p))
-          : [it, ...prev],
-      );
-    };
-    window.addEventListener("cloud-row", onRow);
+  loja.reler = ler;
+  loja.fechar = () => {
+    void client.removeChannel(ch);
+    window.removeEventListener("cloud-row", onRow);
+  };
+  lojas.set(chave, loja);
+  ler();
+  return loja;
+}
 
-    return () => {
-      cancel = true;
-      client.removeChannel(ch);
-      window.removeEventListener("cloud-row", onRow);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fazendaId, codigo, table]);
+function agendarFechamento(chave: string, loja: Loja) {
+  clearTimeout(loja.timer);
+  loja.timer = setTimeout(() => {
+    if (loja.ouvintes.size || lojas.get(chave) !== loja) return;
+    loja.fechar();
+    lojas.delete(chave);
+  }, SOBREVIDA_MS);
+}
 
-  // setter compatível com [items, setItems]: faz diff e sincroniza
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  const relerAbertas = () =>
+    lojas.forEach((l) => {
+      if (l.ouvintes.size) l.reler();
+    });
+  let ocultoDesde = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      ocultoDesde = Date.now();
+      return;
+    }
+    if (ocultoDesde && Date.now() - ocultoDesde > 30_000) relerAbertas();
+  });
+  window.addEventListener("online", relerAbertas);
+}
+
+// ====== hook genérico ======
+function useCloud<T extends { id: string }, R>(table: string, mapper: Mapper<T, R>) {
+  const { client, fazendaId, codigo, operador } = useFazenda();
+  const chave = fazendaId && codigo ? `${fazendaId}|${codigo}|${table}` : null;
+
+  const assinar = useCallback(
+    (ouvinte: () => void) => {
+      if (!chave || !fazendaId) return () => {};
+      const loja = abrirLoja(chave, client, fazendaId, table, mapper);
+      clearTimeout(loja.timer);
+      if (!loja.ouvintes.size && loja.lidoEm && Date.now() - loja.lidoEm > RELER_APOS_MS) {
+        loja.reler();
+      }
+      loja.ouvintes.add(ouvinte);
+      return () => {
+        loja.ouvintes.delete(ouvinte);
+        if (!loja.ouvintes.size) agendarFechamento(chave, loja);
+      };
+    },
+    [chave, client, fazendaId, table, mapper],
+  );
+  const items = useSyncExternalStore(
+    assinar,
+    () => ((chave ? lojas.get(chave)?.items : undefined) ?? LOJA_VAZIA) as T[],
+    () => LOJA_VAZIA as T[],
+  );
+
+  // setter compatível com [items, setItems]: aplica na hora, faz diff e sincroniza uma vez.
   const setItems = useCallback(
     (v: T[] | ((prev: T[]) => T[])) => {
-      // O React pode executar o updater mais de uma vez (StrictMode / re-render concorrente):
-      // a sincronização com a nuvem deve acontecer uma única vez por chamada.
-      let sincronizado = false;
-      setLocal((prev) => {
-        const next = typeof v === "function" ? (v as (prev: T[]) => T[])(prev) : v;
-        if (sincronizado) return next;
-        sincronizado = true;
-        // diff
-        const prevMap = new Map<string, T>(prev.map((p) => [p.id, p]));
-        const nextMap = new Map<string, T>((next as T[]).map((p) => [p.id, p]));
+      if (!chave || !fazendaId) return;
+      const loja = abrirLoja(chave, client, fazendaId, table, mapper);
+      if (!loja.ouvintes.size) agendarFechamento(chave, loja);
+      const prev = loja.items as T[];
+      const next = typeof v === "function" ? (v as (prev: T[]) => T[])(prev) : v;
+      if (next === prev) return;
+      loja.items = next;
+      loja.alteradoEm = Date.now();
+      avisar(loja);
 
-        // adicionados / atualizados
-        nextMap.forEach((item, id) => {
-          if (!prevMap.has(id)) {
-            const row = { ...mapper.toRow(item), fazenda_id: fazendaId, autor: operador || null };
-            client
-              .from(table)
-              .insert(row)
-              .then(({ error }) => {
-                if (error) console.error(`[${table}] insert`, error);
-              });
-          } else if (JSON.stringify(prevMap.get(id)) !== JSON.stringify(item)) {
-            const row = mapper.toRow(item);
-            delete row.id;
-            client
-              .from(table)
-              .update(row)
-              .eq("id", id)
-              .then(({ error }) => {
-                if (error) console.error(`[${table}] update`, error);
-              });
-          }
+      const falhou = (acao: string, error: unknown) => {
+        console.error(`[${table}] ${acao}`, error);
+        toast.error("Não foi possível salvar na nuvem. Confira a conexão e tente de novo.", {
+          id: `falha-salvar-${table}`,
         });
-        // removidos
-        prevMap.forEach((_v, id) => {
-          if (!nextMap.has(id)) {
-            client
-              .from(table)
-              .delete()
-              .eq("id", id)
-              .then(({ error }) => {
-                if (error) console.error(`[${table}] delete`, error);
-              });
-          }
-        });
-        return next;
+        // Volta a mostrar o que está salvo de fato.
+        loja.reler();
+      };
+      const prevMap = new Map<string, T>(prev.map((p) => [p.id, p]));
+      const nextMap = new Map<string, T>(next.map((p) => [p.id, p]));
+
+      // adicionados / atualizados
+      nextMap.forEach((item, id) => {
+        if (!prevMap.has(id)) {
+          const row = { ...mapper.toRow(item), fazenda_id: fazendaId, autor: operador || null };
+          client
+            .from(table)
+            .insert(row)
+            .then(({ error }) => {
+              if (error) falhou("insert", error);
+            });
+        } else if (JSON.stringify(prevMap.get(id)) !== JSON.stringify(item)) {
+          const row = mapper.toRow(item);
+          delete row.id;
+          client
+            .from(table)
+            .update(row)
+            .eq("id", id)
+            .then(({ error }) => {
+              if (error) falhou("update", error);
+            });
+        }
+      });
+      // removidos
+      prevMap.forEach((_v, id) => {
+        if (!nextMap.has(id)) {
+          client
+            .from(table)
+            .delete()
+            .eq("id", id)
+            .then(({ error }) => {
+              if (error) falhou("delete", error);
+            });
+        }
       });
     },
-    [client, fazendaId, table, operador, mapper],
+    [chave, client, fazendaId, table, operador, mapper],
   );
 
   return [items, setItems] as const;

@@ -65,7 +65,8 @@ import {
 } from "@/lib/racao-desempenho";
 import { calcularResumoLote } from "@/lib/granja";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import { fmtData, fmtDataHora, isoLocal } from "@/lib/data";
 import {
   calcularSilo,
@@ -123,7 +124,7 @@ type PesagemRow = {
 
 function SiloPage() {
   const { client, fazendaId, operador, fazendaNome } = useFazenda();
-  const [lotes] = useLotes();
+  const { lote: loteEmFoco, lotes } = useLoteEmFoco();
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
   const [pesagens, setPesagens] = useState<PesagemRow[]>([]);
   const [cfg, setCfg] = useState<SiloCfg>(CFG_PADRAO);
@@ -147,13 +148,15 @@ function SiloPage() {
     };
   }, []);
 
-  const loteAtivo = useMemo(() => {
-    const ativos = lotes.filter((l) => !l.encerrado);
-    const lista = ativos.length ? ativos : lotes;
-    return (
-      [...lista].sort((a, b) => (b.dataEntrada || "").localeCompare(a.dataEntrada || ""))[0] || null
-    );
-  }, [lotes]);
+  // Lote em foco; sem lote ativo, mostra o último lote para consulta.
+  const loteAtivo = useMemo(
+    () =>
+      loteEmFoco ??
+      ([...lotes].sort((a, b) => (b.dataEntrada || "").localeCompare(a.dataEntrada || ""))[0] ||
+        null),
+    [loteEmFoco, lotes],
+  );
+  const loteAtivoId = loteAtivo?.id ?? null;
 
   // preferências locais (linhagem/sexo)
   useEffect(() => {
@@ -180,29 +183,47 @@ function SiloPage() {
 
   // carregar entregas + pesagens + config
   useEffect(() => {
-    if (!fazendaId) {
+    if (!fazendaId || !loteAtivoId) {
+      setEntregas([]);
+      setPesagens([]);
+      setCfgId(null);
+      setCfg(CFG_PADRAO);
       setLoading(false);
       return;
     }
     let cancel = false;
+    setLoading(true);
     (async () => {
+      // Só as linhas do lote mostrado (antes vinha o histórico inteiro da granja a cada troca).
       const [ent, pes, conf] = await Promise.all([
         client
           .from("entregas_racao")
           .select("id,data,quantidade_kg,lote_id")
+          .eq("lote_id", loteAtivoId)
           .order("data", { ascending: true }),
-        client.from("silo_pesagens").select("*").order("medido_em", { ascending: true }),
-        client.from("silo_config").select("*").order("updated_at", { ascending: false }),
+        client
+          .from("silo_pesagens")
+          .select("*")
+          .eq("lote_id", loteAtivoId)
+          .order("medido_em", { ascending: true }),
+        client
+          .from("silo_config")
+          .select("*")
+          .eq("lote_id", loteAtivoId)
+          .order("updated_at", { ascending: false })
+          .limit(1),
       ]);
       if (cancel) return;
-      const rows = ent.data || [];
-      const doLote = loteAtivo ? rows.filter((r) => r.lote_id === loteAtivo.id) : [];
+      if (ent.error || pes.error || conf.error) {
+        toast.error("Não foi possível carregar o silo. Confira a conexão e tente de novo.");
+        setLoading(false);
+        return;
+      }
       setEntregas(
-        doLote.map((r) => ({ id: r.id, data: r.data, kg: Number(r.quantidade_kg) || 0 })),
+        (ent.data || []).map((r) => ({ id: r.id, data: r.data, kg: Number(r.quantidade_kg) || 0 })),
       );
-      setPesagens((pes.data || []).filter((p) => loteAtivo && p.lote_id === loteAtivo.id));
-      const configs = conf.data || [];
-      const c = loteAtivo ? configs.find((item) => item.lote_id === loteAtivo.id) : undefined;
+      setPesagens(pes.data || []);
+      const c = conf.data?.[0];
       if (c) {
         setCfgId(c.id);
         setCfg({
@@ -226,7 +247,7 @@ function SiloPage() {
     return () => {
       cancel = true;
     };
-  }, [client, fazendaId, loteAtivo]);
+  }, [client, fazendaId, loteAtivoId]);
 
   const calc = useMemo(() => {
     if (!loteAtivo) return null;
@@ -435,6 +456,8 @@ function SiloPage() {
             <PesagemDialog onSave={addPesagem} estimado={calc?.estoqueAtualKg ?? 0} />
           </div>
         </div>
+
+        <SeletorLote />
 
         {loading ? (
           <Card className="p-6 text-sm text-muted-foreground">Carregando dados do silo…</Card>

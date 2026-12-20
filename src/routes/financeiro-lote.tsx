@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLotes, useFinanceiro } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { fechamentoLote } from "@/lib/fechamentoLote";
 import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { baixarCSV } from "@/lib/exportar";
@@ -99,11 +100,9 @@ function FinanceiroLotePage() {
       /* ignore */
     }
   }, [p]);
-  useEffect(() => {
-    if (!loteId && lotes.length) setLoteId(lotes.find((l) => !l.encerrado)?.id ?? lotes[0]!.id);
-  }, [lotes, loteId]);
-
-  const lote = lotes.find((l) => l.id === loteId);
+  // Sem escolha na tela, vale o lote em foco.
+  const { lote: loteFoco } = useLoteEmFoco();
+  const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
   const set = (k: keyof Params) => (v: string) =>
     setP((s) => ({
       ...s,
@@ -214,7 +213,7 @@ function FinanceiroLotePage() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <Label className="text-xs">Lote</Label>
-                  <Select value={loteId} onValueChange={setLoteId}>
+                  <Select value={lote?.id ?? ""} onValueChange={setLoteId}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>

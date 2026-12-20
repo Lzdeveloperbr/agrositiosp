@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Scale, Plus, Trash2, Save, Undo2, Target } from "lucide-react";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { estatisticaAmostra } from "@/lib/uniformidade";
 import { histograma, salvarPesagemNuvem, tamanhoAmostra } from "@/lib/pesagem";
@@ -49,10 +49,10 @@ const fmt = (v: number, d = 0) =>
 const chaveRascunho = (loteId: string, data: string) => `pesagem-rascunho:${loteId}:${data}`;
 
 function PesagemPro() {
-  const [lotes] = useLotes();
+  const { lote: loteFoco, lotes } = useLoteEmFoco();
   const { client, operador } = useFazenda();
   const [loteId, setLoteId] = useState("");
-  const lote = lotes.find((l) => l.id === loteId) ?? lotes.find((l) => !l.encerrado) ?? lotes[0];
+  const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
   const [data, setData] = useState(hojeISO());
   const [sexo, setSexo] = useState<Amostra["sexo"]>("misto");
   const [peso, setPeso] = useState("");

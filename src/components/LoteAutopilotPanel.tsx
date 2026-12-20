@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GalpaoDigital3D } from "@/components/GalpaoDigital3D";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { calcularResumoLote } from "@/lib/granja";
 import { hojeISO } from "@/lib/data";
 import { calcularAutopilot, type Acao, type Prioridade } from "@/lib/lote-autopilot";
@@ -100,8 +100,7 @@ function useCountUp(target: number | null, ms = 1200) {
 }
 
 export function LoteAutopilotPanel() {
-  const [lotes] = useLotes();
-  const ativo = useMemo(() => lotes.find((l) => !l.encerrado) ?? null, [lotes]);
+  const { lote: ativo, lotes } = useLoteEmFoco();
   const [tick, setTick] = useState(0);
   const [atualizado, setAtualizado] = useState<Date | null>(null);
   // Monitoramento só enquanto a página está aberta.

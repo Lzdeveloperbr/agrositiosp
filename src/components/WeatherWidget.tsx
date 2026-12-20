@@ -28,26 +28,47 @@ export function WeatherWidget({ compact }: { compact?: boolean }) {
   const [busca, setBusca] = useState("");
   const [results, setResults] = useState<Awaited<ReturnType<typeof geocode>>>([]);
 
+  const [erro, setErro] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
+
+  // Sem sinal no galpão é comum: a falha vira um aviso no próprio cartão, sem toast na central.
+  const lat = coords?.lat;
+  const lon = coords?.lon;
   useEffect(() => {
-    if (!coords) return;
-    setLoading(true);
-    fetchWeather(coords.lat, coords.lon)
-      .then(setData)
-      .catch(() => toast.error("Falha ao buscar clima"))
-      .finally(() => setLoading(false));
-    const t = setInterval(
-      () =>
-        fetchWeather(coords.lat, coords.lon)
-          .then(setData)
-          .catch(() => {}),
-      15 * 60_000,
-    );
-    return () => clearInterval(t);
-  }, [coords?.lat, coords?.lon]);
+    if (lat == null || lon == null) return;
+    let cancel = false;
+    const atualizar = (primeira: boolean) => {
+      if (primeira) setLoading(true);
+      fetchWeather(lat, lon)
+        .then((w) => {
+          if (cancel) return;
+          setData(w);
+          setErro(false);
+        })
+        .catch(() => {
+          if (!cancel && primeira) setErro(true);
+        })
+        .finally(() => {
+          if (!cancel && primeira) setLoading(false);
+        });
+    };
+    atualizar(true);
+    const t = setInterval(() => atualizar(false), 15 * 60_000);
+    return () => {
+      cancel = true;
+      clearInterval(t);
+    };
+  }, [lat, lon, tentativa]);
 
   async function buscar() {
     if (!busca.trim()) return;
-    setResults(await geocode(busca));
+    try {
+      const r = await geocode(busca);
+      setResults(r);
+      if (!r.length) toast.info("Nenhuma cidade encontrada com esse nome.");
+    } catch {
+      toast.error("Não foi possível buscar a cidade agora. Confira a conexão.");
+    }
   }
   async function escolher(r: (typeof results)[number]) {
     await setCoords({
@@ -68,7 +89,7 @@ export function WeatherWidget({ compact }: { compact?: boolean }) {
         setSetupOpen(false);
         toast.success("GPS salvo");
       },
-      () => toast.error("Permissão negada"),
+      () => toast.error("Permissão de localização negada."),
     );
   }
 
@@ -113,6 +134,31 @@ export function WeatherWidget({ compact }: { compact?: boolean }) {
             ))}
           </div>
         )}
+      </Card>
+    );
+  }
+
+  if (erro && !data && !loading) {
+    return (
+      <Card
+        className="p-5 flex flex-col items-center justify-center gap-3 min-h-[180px] text-center"
+        style={{ background: "var(--gradient-surface)" }}
+      >
+        <Cloud className="h-6 w-6 text-muted-foreground" />
+        <div>
+          <p className="text-sm font-semibold">Previsão do tempo indisponível agora</p>
+          <p className="text-xs text-muted-foreground">
+            Sem conexão com o serviço de clima. O resto do app segue funcionando.
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setTentativa((n) => n + 1)}>
+            Tentar de novo
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSetupOpen(true)}>
+            <MapPin className="h-4 w-4 mr-1" /> Trocar local
+          </Button>
+        </div>
       </Card>
     );
   }

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useFazenda } from "@/lib/cloud/fazenda";
-import { notificar, notifSupportada, pedirPermissao } from "@/lib/notifications";
+import { notificar, notifSupportada } from "@/lib/notifications";
 
 const SEEN_KEY = "agro:chat-last-seen";
 
@@ -17,12 +17,13 @@ export function ChatNotifier() {
 
   useEffect(() => {
     if (!fazendaId || !notifSupportada()) return;
-    if (Notification.permission === "default") void pedirPermissao();
 
     let cancel = false;
     let ultimo = localStorage.getItem(SEEN_KEY) || "";
 
     const checar = async () => {
+      // Sem permissão não há como avisar: nem consulta (a permissão é pedida no cartão da central).
+      if (Notification.permission !== "granted") return;
       const { data, error } = await client
         .from("mensagens")
         .select("id, autor, texto, created_at")

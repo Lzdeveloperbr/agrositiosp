@@ -7,7 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useFazenda } from "@/lib/cloud/fazenda";
-import { useLotes, useEstoque, useFinanceiro } from "@/lib/state";
+import { useEstoque, useFinanceiro } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import {
   Zap,
   Bell,
@@ -78,7 +80,7 @@ type Regra = {
 };
 
 function AutomacoesPage() {
-  const [lotes] = useLotes();
+  const { lote: loteEmFoco, lotes } = useLoteEmFoco();
   const [estoque] = useEstoque();
   const [fin] = useFinanceiro();
   const { fazendaId, coords } = useFazenda();
@@ -141,10 +143,8 @@ function AutomacoesPage() {
   const em30 = isoLocal(new Date(Date.now() + 30 * 86400000));
 
   const cfg = useMemo(() => lerGalpaoCfg(), [tick]);
-  const loteAtivo =
-    [...lotes]
-      .filter((l) => !l.encerrado && l.dataEntrada <= hoje)
-      .sort((a, b) => b.dataEntrada.localeCompare(a.dataEntrada))[0] ?? null;
+  // Regras só para lote já alojado (um lote programado ainda não tem aves no galpão).
+  const loteAtivo = loteEmFoco && loteEmFoco.dataEntrada <= hoje ? loteEmFoco : null;
   const operation = usePoultryOperation(loteAtivo, tick);
   const ctx: AviContexto | null = useMemo(() => {
     if (!loteAtivo) return null;
@@ -537,6 +537,8 @@ function AutomacoesPage() {
             <RefreshCw className="h-4 w-4 mr-1" /> Recalcular
           </Button>
         </header>
+
+        <SeletorLote />
 
         {operation.error && (
           <p role="alert" className="text-sm text-destructive">

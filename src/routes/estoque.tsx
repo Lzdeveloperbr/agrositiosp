@@ -22,7 +22,9 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useEstoque, useLotes } from "@/lib/state";
+import { useEstoque } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import { uid } from "@/lib/storage";
 import {
   Boxes,
@@ -69,18 +71,13 @@ const CATS = [
 
 function EstoquePage() {
   const [itens, setItens] = useEstoque();
-  const [lotes] = useLotes();
+  // Lote em foco (escolhido quando há mais de um galpão alojado) — a ração é sempre por lote.
+  const { lote: loteAtivo, lotes } = useLoteEmFoco();
   const [open, setOpen] = useState(false);
   const [movItem, setMovItem] = useState<string | null>(null);
   const [movTipo, setMovTipo] = useState<"entrada" | "saida">("entrada");
   const [movQtd, setMovQtd] = useState(0);
   const [movNota, setMovNota] = useState("");
-
-  // Lote ativo (mais recente não encerrado) — a ração é sempre por lote
-  const loteAtivo = useMemo(() => {
-    const ativos = lotes.filter((l) => !l.encerrado);
-    return [...ativos].sort((a, b) => b.dataEntrada.localeCompare(a.dataEntrada))[0] || null;
-  }, [lotes]);
 
   // Itens visíveis: ração apenas do lote ativo; demais categorias sempre
   const visiveis = useMemo(
@@ -230,6 +227,8 @@ function EstoquePage() {
           </Dialog>
         </header>
 
+        <SeletorLote />
+
         <Card className="p-3 flex flex-wrap items-center gap-2 text-sm">
           <Bird className="h-4 w-4 text-primary" />
           {loteAtivo ? (
@@ -332,7 +331,7 @@ function EstoquePage() {
         {racaoOutrosLotes.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-              <Archive className="h-3.5 w-3.5" /> Ração de lotes anteriores (histórico)
+              <Archive className="h-3.5 w-3.5" /> Ração de outros lotes
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {racaoOutrosLotes.map((i) => {

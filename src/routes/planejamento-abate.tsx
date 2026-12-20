@@ -36,7 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { calcularResumoLote } from "@/lib/granja";
 import {
   dimensionar,
@@ -160,10 +160,8 @@ const hora = (d: Date) =>
   });
 
 function PlanejamentoAbate() {
-  const [lotes] = useLotes();
-  const ativos = useMemo(() => lotes.filter((l) => !l.encerrado), [lotes]);
-  const [loteId, setLoteId] = useState<string | null>(null);
-  const lote = ativos.find((l) => l.id === loteId) ?? ativos[0] ?? null;
+  // Lote em foco, compartilhado com as outras telas.
+  const { lote, ativos, escolher: setLoteId } = useLoteEmFoco();
   const [cfg, set] = useConfig(lote);
   const [hoje, setHoje] = useState<Date | null>(null);
   useEffect(() => setHoje(new Date()), []);

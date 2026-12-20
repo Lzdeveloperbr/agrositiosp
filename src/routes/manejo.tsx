@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import {
   Thermometer,
   Droplets,
@@ -46,8 +46,10 @@ import {
   refCA,
   refConsumoDiaG,
   refPesoG,
+  LINHAGEM_SILO_LABEL,
   type EntregaSilo,
   type Linhagem,
+  type Sexo,
   type SiloCfg,
 } from "@/lib/silo";
 import { calcularResumoLote } from "@/lib/granja";
@@ -920,15 +922,16 @@ function protocoloDoDia(d: number): DiaProtocolo {
 
 function ManejoPage() {
   const { client, fazendaId } = useFazenda();
-  const [lotes] = useLotes();
-  const ativos = lotes.filter((l) => !l.encerrado);
-  const [loteId, setLoteId] = useState<string>(ativos[0]?.id ?? "");
-  const linhagem: Linhagem = "ross_ap95";
+  // Lote em foco, compartilhado com as outras telas; curvas pela linhagem e sexo do lote.
+  const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
+  const lote = loteFoco ?? undefined;
+  const loteId = lote?.id ?? "";
+  const linhagem: Linhagem = lote?.linhagem ?? "ross_ap95";
+  const sexo: Sexo = lote?.sexo ?? "misto";
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
   const [cfgSilo, setCfgSilo] = useState<SiloCfg>(CFG_PADRAO);
   const [agora, setAgora] = useState(() => new Date());
   const [carregandoSilo, setCarregandoSilo] = useState(false);
-  const lote = ativos.find((l) => l.id === loteId);
 
   // idade D0 = 0. Protocolo interno usa dia 1..42, então protoIdx = idadeReal.
   const idadeReal = useMemo(() => (lote ? idadeDias(lote.dataEntrada) : 0), [lote]);
@@ -936,11 +939,6 @@ function ManejoPage() {
   const diaDisplay = Math.max(0, Math.min(60, diaSel));
   const dia = protocoloDoDia(diaDisplay);
   const agua = aguaParaIdade(diaDisplay);
-
-  useEffect(() => {
-    if (!ativos.length) return;
-    if (!loteId || !ativos.some((item) => item.id === loteId)) setLoteId(ativos[0].id);
-  }, [ativos, loteId]);
 
   useEffect(() => {
     if (lote) setDiaSel(Math.min(60, idadeDias(lote.dataEntrada)));
@@ -1081,16 +1079,17 @@ function ManejoPage() {
               <BookOpen className="h-7 w-7 text-primary" /> Manejo do Frango
             </h1>
             <p className="text-muted-foreground mt-1">
-              Ross AP95 · D0 = alojamento · manejo, desempenho e fechamento do lote
+              {LINHAGEM_SILO_LABEL[linhagem]} · D0 = alojamento · manejo, desempenho e fechamento do
+              lote
             </p>
           </div>
           {ativos.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">Ross AP95</Badge>
+              <Badge variant="secondary">{LINHAGEM_SILO_LABEL[linhagem]}</Badge>
               <Select
                 value={loteId}
                 onValueChange={(v) => {
-                  setLoteId(v);
+                  escolher(v);
                   const l = ativos.find((x) => x.id === v);
                   if (l) setDiaSel(Math.min(60, idadeDias(l.dataEntrada)));
                 }}
@@ -1458,7 +1457,7 @@ function ManejoPage() {
             icon={<Utensils className="h-5 w-5" />}
             label="Ração"
             value={dia.racao}
-            hint={`${refConsumoDiaG(diaDisplay, linhagem, "misto").toFixed(0)}g/ave/dia · peso ${refPesoG(diaDisplay, linhagem, "misto").toFixed(0)}g`}
+            hint={`${refConsumoDiaG(diaDisplay, linhagem, sexo).toFixed(0)}g/ave/dia · peso ${refPesoG(diaDisplay, linhagem, sexo).toFixed(0)}g`}
           />
         </div>
 
@@ -1696,10 +1695,10 @@ function ManejoPage() {
                         <td className="py-2 font-bold">{s.sem}ª</td>
                         <td className="py-2">{s.dias}</td>
                         <td className="py-2 text-right tabular-nums">
-                          {refPesoG(s.fim, linhagem, "misto").toFixed(0)}g
+                          {refPesoG(s.fim, linhagem, sexo).toFixed(0)}g
                         </td>
                         <td className="py-2 text-right tabular-nums">
-                          {refCA(s.fim, linhagem, "misto").toFixed(2)}
+                          {refCA(s.fim, linhagem, sexo).toFixed(2)}
                         </td>
                         <td className="py-2 text-right">{s.temp}</td>
                         <td className="py-2 pl-3">{s.racao}</td>

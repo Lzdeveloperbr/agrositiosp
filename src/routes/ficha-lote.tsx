@@ -20,11 +20,11 @@ import { toast } from "sonner";
 import { savePdf } from "@/lib/pdfHistory";
 import { SITIO } from "@/lib/pdf";
 import { fmtData, isoLocal } from "@/lib/data";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { AppShell } from "@/components/AppShell";
 import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { calcularResumoLote } from "@/lib/granja";
-import { refPesoG } from "@/lib/silo";
+import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { ROSS_AP95_PHOTO_TARGETS, ROSS_AP95_SOURCE } from "@/lib/ross-ap95";
 
 export const Route = createFileRoute("/ficha-lote")({
@@ -157,17 +157,23 @@ function num(v: string): number {
 }
 
 function FichaLotePage() {
-  const [lotes] = useLotes();
+  const { lote: loteFoco, lotes } = useLoteEmFoco();
   const [selected, setSelected] = useState("");
   const [manual, setManual] = useState(false);
-  const lote = lotes.find((l) => l.id === selected) ?? lotes.find((l) => !l.encerrado) ?? lotes[0];
-  const resumo = lote ? calcularResumoLote(lote, "ross_ap95", lote.sexo ?? "misto") : null;
+  const lote = lotes.find((l) => l.id === selected) ?? loteFoco ?? lotes[0];
+  // Curvas pela linhagem e sexo cadastrados no lote.
+  const linhagem = lote?.linhagem ?? "ross_ap95";
+  const sexo = lote?.sexo ?? "misto";
+  const ehRossAp95 = linhagem === "ross_ap95";
+  const resumo = lote ? calcularResumoLote(lote) : null;
   return (
     <AppShell>
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl">Ficha do lote · Ross AP95</h1>
+            <h1 className="font-display text-3xl">
+              Ficha do lote · {LINHAGEM_SILO_LABEL[linhagem]}
+            </h1>
             <p className="text-sm text-muted-foreground">
               Alojamento, desempenho e fechamento semanal
             </p>
@@ -203,26 +209,32 @@ function FichaLotePage() {
             </div>
             <WeeklyFlockReport lote={lote} />
             <section className="space-y-3">
-              <h2 className="font-display text-2xl">Peso por idade · Ross AP95</h2>
+              <h2 className="font-display text-2xl">
+                Peso por idade · {LINHAGEM_SILO_LABEL[linhagem]}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                Misto · referência Aviagen 2022 e metas da ficha enviadas separadamente. Pesagem
-                real não é substituída por projeção.
+                {ehRossAp95
+                  ? "Referência Aviagen 2022 e metas da ficha da integradora mostradas separadamente."
+                  : "Referência da linhagem cadastrada no lote."}{" "}
+                Pesagem real não é substituída por projeção.
               </p>
-              <a
-                href={ROSS_AP95_SOURCE}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-primary underline"
-              >
-                Fonte da referência
-              </a>
+              {ehRossAp95 && (
+                <a
+                  href={ROSS_AP95_SOURCE}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm text-primary underline"
+                >
+                  Fonte da referência
+                </a>
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-sm">
                   <thead>
                     <tr>
                       {[
                         "Idade",
-                        "Aviagen misto",
+                        `Referência (${sexo})`,
                         "Meta da ficha",
                         "Projeção do lote",
                         "Pesagem real",
@@ -237,9 +249,13 @@ function FichaLotePage() {
                     {IDADES.map((d) => (
                       <tr key={d} className="border-t border-border">
                         <td className="p-3">D{d}</td>
-                        <td className="p-3 text-right">{refPesoG(d, "ross_ap95", "misto")} g</td>
                         <td className="p-3 text-right">
-                          {ROSS_AP95_PHOTO_TARGETS[d] ? `${ROSS_AP95_PHOTO_TARGETS[d]} g` : "—"}
+                          {refPesoG(d, linhagem, sexo).toFixed(0)} g
+                        </td>
+                        <td className="p-3 text-right">
+                          {ehRossAp95 && ROSS_AP95_PHOTO_TARGETS[d]
+                            ? `${ROSS_AP95_PHOTO_TARGETS[d]} g`
+                            : "—"}
                         </td>
                         <td className="p-3 text-right">{resumo?.projetarPesoG(d).toFixed(0)} g</td>
                         <td className="p-3 text-right">

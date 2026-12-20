@@ -1,6 +1,5 @@
 import type { ElementType } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +29,7 @@ import {
   Area,
   AreaChart,
 } from "recharts";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { CURVAS, LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { diffDias, parseData, addDias } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
@@ -124,8 +123,7 @@ interface Props {
 }
 
 export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
-  const [lotes] = useLotes();
-  const ativo = useMemo(() => lotes.find((l) => !l.encerrado), [lotes]);
+  const { lote: ativo } = useLoteEmFoco();
 
   if (!ativo) {
     return (

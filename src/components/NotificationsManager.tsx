@@ -53,7 +53,7 @@ export function NotificationsManager() {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-sm">
-          {perm === "denied" ? "Notificações bloqueadas" : "Ativar alertas do sítio"}
+          {perm === "denied" ? "Notificações bloqueadas" : "Ativar alertas da granja"}
         </p>
         <p className="text-xs text-muted-foreground">
           {perm === "denied"

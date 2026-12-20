@@ -3,7 +3,9 @@ import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useLotes, useTarefas } from "@/lib/state";
+import { useTarefas } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import {
   ArrowRight,
   ClipboardCheck,
@@ -90,7 +92,7 @@ const ACOES = [
 ] as const;
 
 function Central() {
-  const [lotes] = useLotes();
+  const { lote: ativo } = useLoteEmFoco();
   const [tarefas] = useTarefas();
   const { fazendaId, fazendaNome, operador } = useFazenda();
   const [today, setToday] = useState<Date | null>(null);
@@ -101,7 +103,6 @@ function Central() {
     if (fazendaId) verificarENotificar(fazendaId);
   }, [fazendaId]);
 
-  const ativo = lotes.find((l) => !l.encerrado);
   const resumo = ativo && today ? calcularResumoLote(ativo, undefined, undefined, today) : null;
   const pendentes = tarefas.filter((t) => !t.concluida);
   const nome = operador?.split(" ")[0] || "granjeiro";
@@ -148,6 +149,8 @@ function Central() {
             )}
           </div>
         </header>
+
+        <SeletorLote />
 
         <section
           aria-label="Ações rápidas"

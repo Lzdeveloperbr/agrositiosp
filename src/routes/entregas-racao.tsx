@@ -38,7 +38,8 @@ import {
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar } from "recharts";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { compressFile, uploadFotoBlob } from "@/lib/cloud/uploadFoto";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -96,13 +97,8 @@ function EntregasRacaoPage() {
   const [todas, setTodas] = useState<Entrega[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
-  const [lotes] = useLotes();
-
-  // Lote ativo (mais recente não encerrado) — todo o controle de ração é por lote
-  const loteAtivo = useMemo(() => {
-    const ativos = lotes.filter((l) => !l.encerrado);
-    return [...ativos].sort((a, b) => b.dataEntrada.localeCompare(a.dataEntrada))[0] || null;
-  }, [lotes]);
+  // Lote em foco (escolhido quando há mais de um galpão alojado) — a ração é sempre por lote.
+  const { lote: loteAtivo } = useLoteEmFoco();
 
   // Entregas do lote ativo (inclui registros antigos sem lote feitos após o alojamento)
   const entregas = useMemo(() => {
@@ -239,9 +235,11 @@ function EntregasRacaoPage() {
             <Button variant="outline" onClick={() => exportarRelatorio(entregas)}>
               <Download className="h-4 w-4 mr-2" /> PDF
             </Button>
-            <EntregaForm onSave={addEntrega} />
+            <EntregaForm onSave={addEntrega} lote={loteAtivo} />
           </div>
         </div>
+
+        <SeletorLote />
 
         <Card className="p-3 flex flex-wrap items-center gap-2 text-sm">
           <Drumstick className="h-4 w-4 text-primary" />
@@ -257,7 +255,7 @@ function EntregasRacaoPage() {
               </span>
               {entregasOutrosLotes.length > 0 && (
                 <Badge variant="secondary" className="text-[10px]">
-                  {entregasOutrosLotes.length} entrega(s) de lotes anteriores ocultas
+                  {entregasOutrosLotes.length} entrega(s) de outros lotes ocultas
                 </Badge>
               )}
             </>
@@ -410,7 +408,13 @@ function EntregasRacaoPage() {
   );
 }
 
-function EntregaForm({ onSave }: { onSave: (e: Omit<Entrega, "id">) => Promise<void> | void }) {
+function EntregaForm({
+  onSave,
+  lote,
+}: {
+  onSave: (e: Omit<Entrega, "id">) => Promise<void> | void;
+  lote: { numero: string; galpao?: string } | null;
+}) {
   const { fazendaId, codigo } = useFazenda();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState<Omit<Entrega, "id">>({ data: todayISO(), quantidade_kg: 0 });
@@ -455,6 +459,12 @@ function EntregaForm({ onSave }: { onSave: (e: Omit<Entrega, "id">) => Promise<v
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova entrega de ração</DialogTitle>
+          {lote && (
+            <p className="text-xs text-muted-foreground">
+              Entra no silo do Lote {lote.numero}
+              {lote.galpao ? ` · ${lote.galpao}` : ""}.
+            </p>
+          )}
         </DialogHeader>
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
@@ -644,8 +654,7 @@ function exportarRelatorio(entregas: Entrega[]) {
 // ===== Estoque estimado de ração baseado em idade/consumo =====
 /** Resumo do silo pelo motor compartilhado (o mesmo do Silo ao vivo, da Central e do assistente). */
 function EstoqueEstimado({ totalEntregueKg }: { totalEntregueKg: number }) {
-  const [lotes] = useLotes();
-  const lote = useMemo(() => lotes.find((l) => !l.encerrado) ?? null, [lotes]);
+  const { lote } = useLoteEmFoco();
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => {

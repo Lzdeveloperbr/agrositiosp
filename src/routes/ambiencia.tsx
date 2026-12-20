@@ -31,7 +31,8 @@ import {
   LINHAGEM_LABEL,
   type Linhagem,
 } from "@/lib/linhagens";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { fetchWeather } from "@/lib/weather";
 import { calcularResumoLote } from "@/lib/granja";
@@ -81,7 +82,7 @@ const DEFAULT_CFG: Cfg = {
 };
 
 function AmbienciaPage() {
-  const [lotes] = useLotes();
+  const { lote: ativo } = useLoteEmFoco();
   const { fazendaId, coords, client } = useFazenda();
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CFG);
   const [temp, setTemp] = useState<number>(28);
@@ -111,7 +112,6 @@ function AmbienciaPage() {
   }, [cfg, fazendaId]);
 
   // Lote ativo: idade pelo calendário (D0 = alojamento), vivas descontando mortes e eliminados.
-  const ativo = lotes.find((l) => !l.encerrado);
   const resumo = ativo ? calcularResumoLote(ativo) : null;
   const idadeDias = resumo ? Math.max(1, resumo.idade) : 21;
   const numeroAves = resumo ? resumo.vivas : 20000;
@@ -219,6 +219,8 @@ function AmbienciaPage() {
             <Thermometer className="h-4 w-4 mr-2" /> {climaLoading ? "Lendo…" : "Usar clima atual"}
           </Button>
         </header>
+
+        <SeletorLote />
 
         {/* Configuração do galpão */}
         <Card className="p-4">

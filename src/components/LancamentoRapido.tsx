@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Droplets, Loader2, Minus, Plus, Save, Thermometer, Wheat } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { addDias, diffDias, hojeISO } from "@/lib/data";
 import {
@@ -53,12 +53,12 @@ const vazio = (data: string): FormLancamento => ({
 
 /** Painel de lançamento do dia: baixas, peso e medições do galpão em um só lugar. */
 export function LancamentoRapido() {
-  const [lotes] = useLotes();
+  // Abre no lote em foco; dentro do painel dá para trocar de lote sem mudar o foco das telas.
+  const { lote: loteFoco, ativos } = useLoteEmFoco();
   const { client, fazendaId, operador } = useFazenda();
-  const ativos = useMemo(() => lotes.filter((l) => !l.encerrado), [lotes]);
   const [open, setOpen] = useState(false);
   const [loteId, setLoteId] = useState<string | null>(null);
-  const lote = ativos.find((l) => l.id === loteId) ?? ativos[0] ?? null;
+  const lote = ativos.find((l) => l.id === loteId) ?? loteFoco ?? null;
   const hoje = hojeISO();
   const [form, setForm] = useState<FormLancamento>(() => vazio(hoje));
   const [existente, setExistente] = useState<Record<string, unknown> | null>(null);
@@ -68,7 +68,7 @@ export function LancamentoRapido() {
   useEffect(() => {
     const abrir = (e: Event) => {
       const id = (e as CustomEvent<string | null>).detail;
-      if (id) setLoteId(id);
+      setLoteId(id || null);
       setForm(vazio(hojeISO()));
       setOpen(true);
     };

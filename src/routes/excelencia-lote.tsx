@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { calcularResumoLote } from "@/lib/granja";
 import { refCA, refPesoG } from "@/lib/silo";
@@ -157,10 +157,10 @@ const PRE_ABATE = [
 ];
 
 function ExcelenciaLote() {
-  const [lotes] = useLotes();
-  const ativos = lotes.filter((l) => !l.encerrado);
-  const [loteId, setLoteId] = useState<string>(ativos[0]?.id ?? "");
-  const lote = lotes.find((l) => l.id === loteId);
+  // Lote em foco, compartilhado com as outras telas (já vem escolhido ao abrir).
+  const { lote: loteFoco, ativos, escolher: setLoteId } = useLoteEmFoco();
+  const lote = loteFoco ?? undefined;
+  const loteId = lote?.id ?? "";
 
   const linhagem: Linhagem = resolveLinhagem(lote?.linhagem);
 

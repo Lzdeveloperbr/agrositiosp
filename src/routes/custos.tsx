@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useLotes, useFinanceiro, useEstoque } from "@/lib/state";
 import { TrendingUp, TrendingDown, Bird, Wallet, Percent, Scale, ArrowRight } from "lucide-react";
 import {
@@ -57,10 +58,10 @@ function CustosPage() {
   const [lotes] = useLotes();
   const [fin] = useFinanceiro();
   const [estoque] = useEstoque();
-  const [loteId, setLoteId] = useState<string>(
-    () => lotes.find((l) => !l.encerrado)?.id ?? lotes[0]?.id ?? "",
-  );
-  const lote = lotes.find((l) => l.id === loteId);
+  // Sem escolha na tela, vale o lote em foco (os lotes chegam depois da primeira renderização).
+  const { lote: loteFoco } = useLoteEmFoco();
+  const [loteId, setLoteId] = useState<string>("");
+  const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
 
   const analise = useMemo(() => {
     if (!lote) return null;
@@ -162,7 +163,7 @@ function CustosPage() {
           </div>
           <div className="min-w-[220px]">
             <Label className="text-xs">Lote</Label>
-            <Select value={loteId} onValueChange={setLoteId}>
+            <Select value={lote?.id ?? ""} onValueChange={setLoteId}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
