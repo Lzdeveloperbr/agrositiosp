@@ -18,6 +18,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import { uid } from "@/lib/storage";
 import {
   Bird,
@@ -36,7 +38,6 @@ import {
   Stethoscope,
   Activity,
   Target,
-  Droplets,
   Wheat,
   Zap,
   Boxes,
@@ -117,36 +118,42 @@ function GranjaPage() {
   };
 
   const ativos = lotes.filter((l) => !l.encerrado);
-  const lotePrincipal = ativos[0] ?? null;
+  // Mesmo lote em foco das outras telas (um por galpão quando há vários).
+  const { lote: loteEmFoco } = useLoteEmFoco();
+  const lotePrincipal = loteEmFoco ?? ativos[0] ?? null;
   const resumoPrincipal = useMemo(
     () => (lotePrincipal ? calcularResumoLote(lotePrincipal) : null),
     [lotePrincipal],
   );
   const kpis = useMemo(() => {
+    // Só lotes já alojados: lote programado ainda não tem aves no galpão.
+    const hoje = hojeISO();
+    const alojados = ativos.filter((l) => (l.dataEntrada || "") <= hoje);
     let totalAves = 0,
       vivas = 0,
       baixas = 0,
-      somaPesoPonderado = 0,
+      somaDesvio = 0,
       avesComPeso = 0,
       diasSoma = 0;
-    for (const l of ativos) {
+    for (const l of alojados) {
       const resumo = calcularResumoLote(l);
       totalAves += l.quantidadeInicial;
       baixas += resumo.baixas;
       vivas += resumo.vivas;
-      if (resumo.ultimaPesagem) {
-        somaPesoPonderado += resumo.ultimaPesagem.pesoG * resumo.vivas;
+      // Lotes de idades diferentes: compara cada um com a referência da própria linhagem.
+      if (resumo.diferencaPesoPct !== null) {
+        somaDesvio += resumo.diferencaPesoPct * resumo.vivas;
         avesComPeso += resumo.vivas;
       }
       diasSoma += resumo.idade;
     }
     return {
-      ativos: ativos.length,
+      ativos: alojados.length,
       vivas,
       totalAves,
       mortalidade: totalAves ? (baixas / totalAves) * 100 : 0,
-      pesoMedio: avesComPeso ? somaPesoPonderado / avesComPeso : 0,
-      idadeMedia: ativos.length ? diasSoma / ativos.length : 0,
+      desvioPeso: avesComPeso ? somaDesvio / avesComPeso : null,
+      idadeMedia: alojados.length ? diasSoma / alojados.length : 0,
     };
   }, [ativos]);
 
@@ -279,6 +286,8 @@ function GranjaPage() {
           </Dialog>
         </header>
 
+        <SeletorLote />
+
         {lotePrincipal && resumoPrincipal && operacaoHoje && (
           <section
             aria-labelledby="operacao-hoje"
@@ -403,7 +412,7 @@ function GranjaPage() {
           </section>
         )}
 
-        {ativos.length > 0 && (
+        {kpis.ativos > 0 && (
           <Card
             className="p-5"
             style={{ background: "var(--gradient-surface)", boxShadow: "var(--shadow-card)" }}
@@ -443,12 +452,25 @@ function GranjaPage() {
               />
               <KpiTile
                 icon={Scale}
-                label="Peso médio"
-                value={kpis.pesoMedio ? `${kpis.pesoMedio.toFixed(0)} g` : "—"}
-                sub="última pesagem"
+                label="Peso vs referência"
+                value={
+                  kpis.desvioPeso === null
+                    ? "—"
+                    : `${kpis.desvioPeso > 0 ? "+" : ""}${kpis.desvioPeso.toFixed(1)}%`
+                }
+                sub={kpis.desvioPeso === null ? "sem pesagem" : "última pesagem de cada lote"}
+                tone={
+                  kpis.desvioPeso === null
+                    ? undefined
+                    : kpis.desvioPeso < -7
+                      ? "bad"
+                      : kpis.desvioPeso < -3
+                        ? "warn"
+                        : "ok"
+                }
               />
               <KpiTile
-                icon={Droplets}
+                icon={Clock3}
                 label="Idade média"
                 value={`${kpis.idadeMedia.toFixed(0)} d`}
                 sub="dias de vida"

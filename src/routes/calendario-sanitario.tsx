@@ -384,7 +384,7 @@ function Kpi({
     tone === "destructive"
       ? "text-destructive"
       : tone === "accent"
-        ? "text-accent"
+        ? "text-chart-2"
         : tone === "muted"
           ? "text-muted-foreground"
           : "text-primary";

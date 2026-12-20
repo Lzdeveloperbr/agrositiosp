@@ -559,7 +559,7 @@ function AutomacoesPage() {
           </Card>
           <Card className="p-4 border-accent/40">
             <div className="text-xs text-muted-foreground">Alertas agora</div>
-            <div className="text-2xl font-bold text-accent">{ativos.length}</div>
+            <div className="text-2xl font-bold text-chart-2">{ativos.length}</div>
           </Card>
           <Card className="p-4 border-destructive/40">
             <div className="text-xs text-muted-foreground">Críticos</div>
@@ -655,7 +655,7 @@ function AutomacoesPage() {
         {ativos.length > 0 && (
           <Card className="p-4">
             <h3 className="font-semibold flex items-center gap-2 mb-3">
-              <Bell className="h-4 w-4 text-accent" /> Alertas ativos
+              <Bell className="h-4 w-4 text-warning" /> Alertas ativos
             </h3>
             <div className="space-y-2">
               {ativos.map((a, i) => (
@@ -664,7 +664,7 @@ function AutomacoesPage() {
                   className={`flex items-center gap-3 p-2.5 rounded-md border ${a.severidade === "critico" ? "border-destructive/50 bg-destructive/5" : a.severidade === "alerta" ? "border-accent/50 bg-accent/5" : "border-border/60"}`}
                 >
                   <a.regra.icon
-                    className={`h-4 w-4 shrink-0 ${a.severidade === "critico" ? "text-destructive" : a.severidade === "alerta" ? "text-accent" : "text-primary"}`}
+                    className={`h-4 w-4 shrink-0 ${a.severidade === "critico" ? "text-destructive" : a.severidade === "alerta" ? "text-warning" : "text-primary"}`}
                   />
                   <div className="flex-1 text-sm min-w-0">
                     <span className="font-medium">{a.regra.titulo}:</span> {a.mensagem}

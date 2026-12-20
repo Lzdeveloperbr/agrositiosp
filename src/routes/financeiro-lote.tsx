@@ -30,6 +30,7 @@ import {
   CartesianGrid,
   Cell,
 } from "recharts";
+import { reaisEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/financeiro-lote")({
   head: () => ({
@@ -309,11 +310,11 @@ function FinanceiroLotePage() {
                         <BarChart data={chart}>
                           <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                           <XAxis dataKey="name" fontSize={11} />
-                          <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                          <YAxis fontSize={11} width={68} tickFormatter={reaisEixo} />
                           <Tooltip formatter={(v) => brl(Number(v))} />
                           <Bar dataKey="valor" radius={[6, 6, 0, 0]}>
                             {chart.map((_, i) => (
-                              <Cell key={i} fill={i === 1 ? "var(--primary)" : "var(--accent)"} />
+                              <Cell key={i} fill={i === 1 ? "var(--primary)" : "var(--chart-2)"} />
                             ))}
                           </Bar>
                         </BarChart>

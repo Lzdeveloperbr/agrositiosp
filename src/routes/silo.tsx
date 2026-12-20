@@ -81,6 +81,7 @@ import {
   type PesagemSilo,
   type EntregaSilo,
 } from "@/lib/silo";
+import { numeroEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({
@@ -650,7 +651,7 @@ function SiloPage() {
                           fontSize={10}
                           interval={Math.ceil(calc.projecao.length / 8)}
                         />
-                        <YAxis fontSize={10} />
+                        <YAxis fontSize={10} tickFormatter={numeroEixo} />
                         <Tooltip formatter={(v) => kg(Number(v))} />
                         <ReferenceLine
                           y={cfg.estoqueMinimoKg}
@@ -766,7 +767,7 @@ function SiloPage() {
                       <LineChart data={serieConsumo(calc, linhagem, sexo)}>
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="label" fontSize={10} />
-                        <YAxis fontSize={10} />
+                        <YAxis fontSize={10} tickFormatter={numeroEixo} />
                         <Tooltip formatter={(v) => kg(Number(v))} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Line
@@ -854,7 +855,7 @@ function SiloPage() {
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="idade" fontSize={10} />
-                        <YAxis fontSize={10} />
+                        <YAxis fontSize={10} tickFormatter={numeroEixo} />
                         <Tooltip formatter={(v) => `${num(Number(v), 0)} g`} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Line
@@ -902,7 +903,7 @@ function SiloPage() {
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="k" fontSize={11} />
-                        <YAxis fontSize={11} />
+                        <YAxis fontSize={11} tickFormatter={numeroEixo} />
                         <Tooltip formatter={(v) => `${num(Number(v), 0)} g/dia`} />
                         <Bar dataKey="v" fill="var(--primary)" radius={[6, 6, 0, 0]} />
                       </BarChart>

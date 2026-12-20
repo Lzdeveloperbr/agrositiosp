@@ -37,6 +37,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { refConsumoAcumG, refPesoG } from "@/lib/silo";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { numeroEixo } from "@/lib/utils";
 
 const fmtN = (v: number, d: number) =>
   v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -416,7 +417,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                 <XAxis dataKey="dia" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numeroEixo} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",
@@ -453,7 +454,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
         <div className="rounded-xl border border-border/60 p-4 bg-card/40">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-sm flex items-center gap-2">
-              <Activity className="h-4 w-4 text-accent" /> Mortalidade acumulada
+              <Activity className="h-4 w-4 text-destructive" /> Mortalidade acumulada
             </h3>
             <span className="text-xs text-muted-foreground">aves</span>
           </div>
@@ -462,13 +463,13 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="mortGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--destructive)" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="var(--destructive)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                 <XAxis dataKey="dia" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickFormatter={numeroEixo} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",
@@ -480,7 +481,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
                 <Area
                   type="monotone"
                   dataKey="mortAcum"
-                  stroke="var(--accent)"
+                  stroke="var(--destructive)"
                   strokeWidth={2}
                   fill="url(#mortGrad)"
                   name="Baixas acumuladas"
@@ -517,7 +518,7 @@ function KPI({
       : tone === "warning"
         ? "text-warning"
         : tone === "accent"
-          ? "text-accent"
+          ? "text-chart-2"
           : tone === "muted"
             ? "text-muted-foreground"
             : "text-primary";

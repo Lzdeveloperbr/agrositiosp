@@ -1612,7 +1612,7 @@ export function gerarComparativoLotesPDF(dados: FechamentoLote[]) {
         "Mort.",
         "Viab.",
         "Peso",
-        "CA",
+        "CA ref.",
         "Receita",
         "Custo",
         "Lucro",

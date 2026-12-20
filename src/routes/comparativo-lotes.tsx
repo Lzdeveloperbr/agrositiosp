@@ -31,6 +31,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
+import { numeroEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/comparativo-lotes")({
   head: () => ({
@@ -82,6 +83,16 @@ function Comparativo() {
 
   const fmtBRL = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  // Cartões pequenos no celular: valores grandes em forma curta (R$ 1,53 mi).
+  const fmtBRLCurto = (v: number) =>
+    Math.abs(v) >= 100_000
+      ? v.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+          notation: "compact",
+          maximumFractionDigits: 2,
+        })
+      : fmtBRL(v);
 
   // KPIs agregados
   const totReceita = filtrados.reduce((s, d) => s + d.receitaEstimada, 0);
@@ -90,15 +101,10 @@ function Comparativo() {
   const mediaMort = filtrados.length
     ? filtrados.reduce((s, d) => s + d.mortPct, 0) / filtrados.length
     : 0;
-  const mediaCA = filtrados.length
-    ? filtrados.reduce((s, d) => s + d.caEstimado, 0) / filtrados.length
-    : 0;
 
   const chartData = sorted.slice(0, 12).map((d) => ({
     lote: d.numero,
     Mortalidade: Number(d.mortPct.toFixed(2)),
-    CA: Number(d.caEstimado.toFixed(2)),
-    Viabilidade: Number(d.viabilidade.toFixed(2)),
   }));
 
   return (
@@ -139,7 +145,6 @@ function Comparativo() {
               <option value="lucro">↓ Lucro</option>
               <option value="mort">↑ Menor mortalidade</option>
               <option value="peso">↓ Maior peso</option>
-              <option value="ca">↑ Melhor CA</option>
               <option value="viab">↓ Maior viabilidade</option>
               <option value="data">↓ Mais recente</option>
             </select>
@@ -162,36 +167,40 @@ function Comparativo() {
               <Kpi
                 icon={TrendingUp}
                 label="Receita total"
-                value={fmtBRL(totReceita)}
+                value={fmtBRLCurto(totReceita)}
                 tone="primary"
               />
               <Kpi
                 icon={TrendingDown}
                 label="Custo total"
-                value={fmtBRL(totCusto)}
+                value={fmtBRLCurto(totCusto)}
                 tone="destructive"
               />
               <Kpi
                 icon={Trophy}
                 label={totLucro >= 0 ? "Lucro acumulado" : "Prejuízo acumulado"}
-                value={fmtBRL(totLucro)}
+                value={fmtBRLCurto(totLucro)}
                 tone={totLucro >= 0 ? "accent" : "destructive"}
               />
               <Kpi
                 icon={Target}
-                label="Médias"
-                value={`${mediaMort.toFixed(2)}% · CA ${mediaCA.toFixed(2)}`}
+                label="Mortalidade média"
+                value={`${mediaMort.toFixed(2)}%`}
                 tone="muted"
               />
             </div>
 
             <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
-              <h2 className="font-display font-semibold text-lg mb-3">Desempenho por lote</h2>
+              <h2 className="font-display font-semibold text-lg mb-3">Mortalidade por lote (%)</h2>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
                   <XAxis dataKey="lote" fontSize={11} stroke="var(--muted-foreground)" />
-                  <YAxis fontSize={11} stroke="var(--muted-foreground)" />
+                  <YAxis
+                    fontSize={11}
+                    stroke="var(--muted-foreground)"
+                    tickFormatter={numeroEixo}
+                  />
                   <Tooltip
                     contentStyle={{
                       background: "var(--popover)",
@@ -202,15 +211,13 @@ function Comparativo() {
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="Mortalidade" fill="var(--destructive)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="CA" fill="var(--accent)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Viabilidade" fill="var(--primary)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
 
             <Card className="p-0 overflow-hidden" style={{ background: "var(--gradient-surface)" }}>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm whitespace-nowrap">
                   <thead className="text-xs text-muted-foreground uppercase tracking-wider bg-muted/30">
                     <tr>
                       <th className="text-left py-3 px-4">#</th>
@@ -225,7 +232,7 @@ function Comparativo() {
                         <Scale className="h-3 w-3 inline" /> Peso
                       </th>
                       <th className="text-right py-3">
-                        <Target className="h-3 w-3 inline" /> CA
+                        <Target className="h-3 w-3 inline" /> CA ref.
                       </th>
                       <th className="text-right py-3">
                         <Wheat className="h-3 w-3 inline" /> Ração
@@ -318,18 +325,22 @@ function Kpi({
     tone === "destructive"
       ? "text-destructive"
       : tone === "accent"
-        ? "text-accent"
+        ? "text-chart-2"
         : tone === "muted"
           ? "text-muted-foreground"
           : "text-primary";
   return (
     <Card className="p-4 flex items-center gap-3" style={{ background: "var(--gradient-surface)" }}>
-      <div className={`h-9 w-9 rounded-lg bg-muted/60 flex items-center justify-center ${color}`}>
+      <div
+        className={`hidden h-9 w-9 shrink-0 rounded-lg bg-muted/60 items-center justify-center sm:flex ${color}`}
+      >
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className={`font-display font-bold text-lg truncate ${color}`}>{value}</p>
+        <p className={`font-display font-bold text-lg leading-tight break-words ${color}`}>
+          {value}
+        </p>
       </div>
     </Card>
   );

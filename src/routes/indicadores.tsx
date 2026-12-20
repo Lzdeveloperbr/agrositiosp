@@ -29,6 +29,7 @@ import {
   Legend,
 } from "recharts";
 import { isoLocal, diffDias, hojeISO } from "@/lib/data";
+import { numeroEixo, reaisEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/indicadores")({
   head: () => ({
@@ -63,6 +64,7 @@ type LoteKPI = {
   pesoKg: number | null;
   gpd: number | null;
   iep: number | null;
+  encerrado: boolean;
 };
 
 function IndicadoresPage() {
@@ -101,13 +103,23 @@ function IndicadoresPage() {
         pesoKg,
         gpd,
         iep,
+        encerrado: !!l.encerrado,
       };
     });
   }, [lotes]);
 
-  const ranking = useMemo(() => [...kpis].sort((a, b) => b.viab - a.viab), [kpis]);
-  const melhor = ranking[0];
-  const mediaViab = kpis.length ? kpis.reduce((s, k) => s + k.viab, 0) / kpis.length : null;
+  // Lote em andamento ainda vai perder aves: o ranking e as médias usam os encerrados
+  // (ciclo completo) e os em andamento aparecem depois, marcados.
+  const ranking = useMemo(
+    () => [...kpis].sort((a, b) => Number(b.encerrado) - Number(a.encerrado) || b.viab - a.viab),
+    [kpis],
+  );
+  const encerradosKpi = kpis.filter((k) => k.encerrado);
+  const baseKpi = encerradosKpi.length ? encerradosKpi : kpis;
+  const melhor = [...baseKpi].sort((a, b) => b.viab - a.viab)[0];
+  const mediaViab = baseKpi.length
+    ? baseKpi.reduce((s, k) => s + k.viab, 0) / baseKpi.length
+    : null;
   const gpdValidos = kpis
     .map((k) => k.gpd)
     .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
@@ -182,14 +194,18 @@ function IndicadoresPage() {
           <StatCard
             label="Maior viabilidade"
             value={melhor ? `${n2(melhor.viab)}%` : "—"}
-            hint={melhor ? `Lote ${melhor.numero}` : "sem dados"}
+            hint={
+              melhor
+                ? `Lote ${melhor.numero}${encerradosKpi.length ? " · encerrado" : " · em andamento"}`
+                : "sem dados"
+            }
             icon={Trophy}
             tone="accent"
           />
           <StatCard
             label="Lotes registrados"
             value={String(kpis.length)}
-            hint={`${kpis.length} lote(s)`}
+            hint={`${encerradosKpi.length} encerrado(s) · ${kpis.length - encerradosKpi.length} em andamento`}
             icon={BarChart3}
             tone="primary"
           />
@@ -228,7 +244,15 @@ function IndicadoresPage() {
                   >
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="nome" fontSize={11} />
-                    <YAxis fontSize={11} />
+                    <YAxis
+                      fontSize={11}
+                      width={36}
+                      tickFormatter={numeroEixo}
+                      // Viabilidades ficam todas perto de 100%: o eixo começa perto do menor valor
+                      // para a diferença entre lotes aparecer.
+                      domain={[(min: number) => Math.max(0, Math.floor(min - 1)), 100]}
+                      allowDataOverflow
+                    />
                     <Tooltip />
                     <Legend />
                     <Bar dataKey="Viabilidade" fill="var(--primary)" radius={[6, 6, 0, 0]} />
@@ -256,15 +280,26 @@ function IndicadoresPage() {
                 <TableBody>
                   {ranking.map((r, i) => (
                     <TableRow key={r.id}>
-                      <TableCell>{i + 1}º</TableCell>
-                      <TableCell className="font-medium">{r.numero}</TableCell>
+                      <TableCell>
+                        {r.encerrado || !encerradosKpi.length ? `${i + 1}º` : "—"}
+                      </TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">
+                        {r.numero}
+                        {!r.encerrado && (
+                          <Badge variant="secondary" className="ml-1.5 text-[10px]">
+                            em andamento
+                          </Badge>
+                        )}
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{r.dias}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {r.alojadas.toLocaleString("pt-BR")}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{n2(r.mortPct)}%</TableCell>
                       <TableCell className="text-right tabular-nums">{n2(r.viab)}%</TableCell>
-                      <TableCell className="text-right tabular-nums">{n2(r.pesoKg)} kg</TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-nowrap">
+                        {n2(r.pesoKg)} kg
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{n2(r.gpd)} g</TableCell>
                       <TableCell className="text-right">
                         <Badge variant="outline">Sem CA real</Badge>
@@ -295,7 +330,7 @@ function IndicadoresPage() {
                   <LineChart data={serieFin}>
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="mes" fontSize={11} />
-                    <YAxis fontSize={11} />
+                    <YAxis fontSize={11} width={72} tickFormatter={reaisEixo} />
                     <Tooltip formatter={(v) => fmtBRL(Number(v))} />
                     <Legend />
                     <Line
@@ -315,7 +350,7 @@ function IndicadoresPage() {
                     <Line
                       type="monotone"
                       dataKey="lucro"
-                      stroke="var(--accent)"
+                      stroke="var(--chart-2)"
                       strokeWidth={2}
                       dot={false}
                     />

@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { diffDias } from "@/lib/data";
+import { numeroEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
@@ -380,7 +381,10 @@ function ExcelenciaLote() {
                           dataKey="dia"
                           label={{ value: "Dia", position: "insideBottom", offset: -5 }}
                         />
-                        <YAxis label={{ value: "Peso (g)", angle: -90, position: "insideLeft" }} />
+                        <YAxis
+                          label={{ value: "Peso (g)", angle: -90, position: "insideLeft" }}
+                          tickFormatter={numeroEixo}
+                        />
                         <Tooltip />
                         <Legend />
                         <Line

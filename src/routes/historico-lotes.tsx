@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLotes } from "@/lib/state";
 import { fechamentoLote } from "@/lib/fechamentoLote";
-import { History, Trophy, TrendingUp, TrendingDown, Bird, ArrowRight, Award } from "lucide-react";
+import { History, Trophy, TrendingUp, Scale, Bird, ArrowRight, Award } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -20,6 +20,7 @@ import {
   Legend,
 } from "recharts";
 import { fmtData } from "@/lib/data";
+import { numeroEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/historico-lotes")({
   head: () => ({
@@ -54,6 +55,8 @@ function HistoricoLotes() {
 
   const fmt = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const fmtCentavos = (v: number) =>
+    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 });
 
   if (dados.length === 0) {
     return (
@@ -78,21 +81,29 @@ function HistoricoLotes() {
     );
   }
 
-  // Benchmark = média histórica
+  // Benchmark = média dos lotes encerrados (ciclo completo). Um lote em andamento ainda
+  // não fechou mortalidade nem peso, então só entra na média se nenhum lote foi encerrado.
+  // A CA do fechamento é a de referência da linhagem (não medida), por isso não vira recorde.
   const n = dados.length;
+  const fechados = dados.filter((d) => d.lote.encerrado);
+  const base = fechados.length ? fechados : dados;
+  const nb = base.length;
+  const comPeso = base.filter((d) => d.f.pesoMedioG !== null);
   const media = {
-    mort: dados.reduce((s, d) => s + d.f.mortPct, 0) / n,
-    viab: dados.reduce((s, d) => s + d.f.viabilidade, 0) / n,
-    ca: dados.reduce((s, d) => s + d.f.caEstimado, 0) / n,
-    peso: dados.reduce((s, d) => s + (d.f.pesoMedioG ?? 0), 0) / n,
-    lucroAve: dados.reduce((s, d) => s + d.f.lucroPorAve, 0) / n,
-    receita: dados.reduce((s, d) => s + d.f.receitaEstimada, 0) / n,
+    mort: base.reduce((s, d) => s + d.f.mortPct, 0) / nb,
+    viab: base.reduce((s, d) => s + d.f.viabilidade, 0) / nb,
+    pesoRef: comPeso.length
+      ? comPeso.reduce((s, d) => s + d.f.pesoVsMetaPct, 0) / comPeso.length
+      : null,
+    lucroAve: base.reduce((s, d) => s + d.f.lucroPorAve, 0) / nb,
+    lucro: base.reduce((s, d) => s + d.f.lucroLiquido, 0) / nb,
   };
 
   // Melhores (recordes)
-  const melhorLucro = [...dados].sort((a, b) => b.f.lucroLiquido - a.f.lucroLiquido)[0];
-  const melhorMort = [...dados].sort((a, b) => a.f.mortPct - b.f.mortPct)[0];
-  const melhorCA = [...dados].sort((a, b) => a.f.caEstimado - b.f.caEstimado)[0];
+  const melhorLucro = [...base].sort((a, b) => b.f.lucroLiquido - a.f.lucroLiquido)[0];
+  const melhorMort = [...base].sort((a, b) => a.f.mortPct - b.f.mortPct)[0];
+  const melhorPeso = [...comPeso].sort((a, b) => b.f.pesoVsMetaPct - a.f.pesoVsMetaPct)[0];
+  const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
 
   const chartData = dados.map((d, i) => {
     // média móvel últimos 3
@@ -102,10 +113,29 @@ function HistoricoLotes() {
       lote: d.lote.numero,
       Mortalidade: Number(d.f.mortPct.toFixed(2)),
       Media3: Number(m3.toFixed(2)),
-      CA: Number(d.f.caEstimado.toFixed(2)),
-      Lucro: Math.round(d.f.lucroLiquido / 100) / 10, // em milhares
     };
   });
+
+  // Peso: diferença em pontos percentuais contra a média de "peso vs referência".
+  function badgePeso(valor: number | null) {
+    if (valor === null || media.pesoRef === null) return null;
+    const diff = valor - media.pesoRef;
+    if (Math.abs(diff) < 1)
+      return (
+        <Badge variant="outline" className="text-[10px]">
+          na média
+        </Badge>
+      );
+    return diff > 0 ? (
+      <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">
+        +{diff.toFixed(1)} p.p. melhor
+      </Badge>
+    ) : (
+      <Badge variant="destructive" className="text-[10px]">
+        {diff.toFixed(1)} p.p. pior
+      </Badge>
+    );
+  }
 
   function badgeBenchmark(valor: number, benchmark: number, menorMelhor = false) {
     const diff = menorMelhor ? benchmark - valor : valor - benchmark;
@@ -119,12 +149,12 @@ function HistoricoLotes() {
     if (pct > 0)
       return (
         <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">
-          +{pct.toFixed(1)}% acima
+          +{pct.toFixed(1)}% melhor
         </Badge>
       );
     return (
       <Badge variant="destructive" className="text-[10px]">
-        {pct.toFixed(1)}% abaixo
+        {Math.abs(pct).toFixed(1)}% pior
       </Badge>
     );
   }
@@ -137,7 +167,10 @@ function HistoricoLotes() {
             <History className="h-7 w-7 text-primary" /> Histórico & Benchmark
           </h1>
           <p className="text-muted-foreground mt-1">
-            {n} lote(s) na sua granja. Cada um comparado contra a média histórica.
+            {n} lote(s) na sua granja.{" "}
+            {fechados.length
+              ? `Benchmark: média dos ${fechados.length} lote(s) encerrados.`
+              : "Nenhum lote encerrado ainda: a média usa os lotes em andamento."}
           </p>
         </header>
 
@@ -157,14 +190,20 @@ function HistoricoLotes() {
             <p className="font-display font-bold text-2xl text-primary">{media.viab.toFixed(2)}%</p>
           </Card>
           <Card className="p-4" style={{ background: "var(--gradient-surface)" }}>
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">CA médio</p>
-            <p className="font-display font-bold text-2xl text-accent">{media.ca.toFixed(2)}</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Peso vs referência
+            </p>
+            <p className="font-display font-bold text-2xl text-chart-2">
+              {media.pesoRef === null ? "—" : pct(media.pesoRef)}
+            </p>
           </Card>
           <Card className="p-4" style={{ background: "var(--gradient-surface)" }}>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Lucro/ave médio
             </p>
-            <p className="font-display font-bold text-2xl text-primary">{fmt(media.lucroAve)}</p>
+            <p className="font-display font-bold text-2xl text-primary">
+              {fmtCentavos(media.lucroAve)}
+            </p>
           </Card>
         </div>
 
@@ -183,24 +222,26 @@ function HistoricoLotes() {
             valor={`${melhorMort.f.mortPct.toFixed(2)}%`}
             id={melhorMort.lote.id}
           />
-          <Recorde
-            icon={TrendingDown}
-            label="🎯 Melhor CA"
-            lote={melhorCA.lote.numero}
-            valor={melhorCA.f.caEstimado.toFixed(2)}
-            id={melhorCA.lote.id}
-          />
+          {melhorPeso && (
+            <Recorde
+              icon={Scale}
+              label="🎯 Melhor peso vs referência"
+              lote={melhorPeso.lote.numero}
+              valor={pct(melhorPeso.f.pesoVsMetaPct)}
+              id={melhorPeso.lote.id}
+            />
+          )}
         </div>
 
         <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
           <h2 className="font-display font-semibold text-lg mb-3">
-            Evolução com média móvel (3 lotes)
+            Mortalidade por lote (%) e média móvel de 3 lotes
           </h2>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
               <XAxis dataKey="lote" fontSize={11} stroke="var(--muted-foreground)" />
-              <YAxis fontSize={11} stroke="var(--muted-foreground)" />
+              <YAxis fontSize={11} stroke="var(--muted-foreground)" tickFormatter={numeroEixo} />
               <Tooltip
                 contentStyle={{
                   background: "var(--popover)",
@@ -225,7 +266,6 @@ function HistoricoLotes() {
                 strokeDasharray="5 5"
                 name="Média 3"
               />
-              <Line type="monotone" dataKey="CA" stroke="var(--accent)" strokeWidth={2} dot />
             </LineChart>
           </ResponsiveContainer>
         </Card>
@@ -244,7 +284,7 @@ function HistoricoLotes() {
                   <th className="text-left py-3 px-4">Lote</th>
                   <th className="text-left py-3">Entrada</th>
                   <th className="text-right py-3">Mort. vs média</th>
-                  <th className="text-right py-3 pr-2">CA vs média</th>
+                  <th className="text-right py-3 pr-2">Peso vs ref.</th>
                   <th className="text-right py-3 pr-2">Lucro vs média</th>
                   <th></th>
                 </tr>
@@ -254,11 +294,9 @@ function HistoricoLotes() {
                   <tr key={d.lote.id} className="border-t border-border/40 hover:bg-muted/20">
                     <td className="py-3 px-4 font-semibold">
                       {d.lote.numero}{" "}
-                      {d.lote.encerrado && (
-                        <Badge variant="secondary" className="ml-1 text-[10px]">
-                          encerrado
-                        </Badge>
-                      )}
+                      <Badge variant="secondary" className="ml-1 text-[10px]">
+                        {d.lote.encerrado ? "encerrado" : "em andamento"}
+                      </Badge>
                     </td>
                     <td className="py-3 text-muted-foreground text-xs">
                       {fmtData(d.lote.dataEntrada)}
@@ -268,8 +306,12 @@ function HistoricoLotes() {
                       <div className="mt-0.5">{badgeBenchmark(d.f.mortPct, media.mort, true)}</div>
                     </td>
                     <td className="py-3 text-right pr-2">
-                      <div className="tabular-nums">{d.f.caEstimado.toFixed(2)}</div>
-                      <div className="mt-0.5">{badgeBenchmark(d.f.caEstimado, media.ca, true)}</div>
+                      <div className="tabular-nums">
+                        {d.f.pesoMedioG === null ? "—" : pct(d.f.pesoVsMetaPct)}
+                      </div>
+                      <div className="mt-0.5">
+                        {badgePeso(d.f.pesoMedioG === null ? null : d.f.pesoVsMetaPct)}
+                      </div>
                     </td>
                     <td className="py-3 text-right pr-2">
                       <div
@@ -277,12 +319,7 @@ function HistoricoLotes() {
                       >
                         {fmt(d.f.lucroLiquido)}
                       </div>
-                      <div className="mt-0.5">
-                        {badgeBenchmark(
-                          d.f.lucroLiquido,
-                          dados.reduce((s, x) => s + x.f.lucroLiquido, 0) / n,
-                        )}
-                      </div>
+                      <div className="mt-0.5">{badgeBenchmark(d.f.lucroLiquido, media.lucro)}</div>
                     </td>
                     <td className="py-3 pr-3">
                       <Button asChild size="icon" variant="ghost" className="h-7 w-7">

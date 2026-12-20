@@ -29,6 +29,7 @@ import {
 } from "recharts";
 import { hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
+import { reaisEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/custos")({
   head: () => ({
@@ -283,11 +284,7 @@ function CustosPage() {
                   <ResponsiveContainer width="100%" height={240}>
                     <BarChart data={analise.catData} layout="vertical" margin={{ left: 20 }}>
                       <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                      <XAxis
-                        type="number"
-                        tickFormatter={(v) => `R$${(v / 1000).toFixed(1)}k`}
-                        fontSize={11}
-                      />
+                      <XAxis type="number" tickFormatter={reaisEixo} fontSize={11} />
                       <YAxis dataKey="name" type="category" fontSize={12} width={110} />
                       <Tooltip
                         formatter={(v: number) => fmt(v)}
@@ -299,7 +296,7 @@ function CustosPage() {
                       />
                       <Bar dataKey="valor" radius={[0, 6, 6, 0]}>
                         {analise.catData.map((_, i) => (
-                          <Cell key={i} fill={i === 0 ? "var(--primary)" : "var(--accent)"} />
+                          <Cell key={i} fill={i === 0 ? "var(--primary)" : "var(--chart-2)"} />
                         ))}
                       </Bar>
                     </BarChart>
@@ -368,7 +365,7 @@ function Kpi({
       : tone === "primary"
         ? "text-primary"
         : tone === "accent"
-          ? "text-accent"
+          ? "text-chart-2"
           : "text-muted-foreground";
   return (
     <Card className="p-4">

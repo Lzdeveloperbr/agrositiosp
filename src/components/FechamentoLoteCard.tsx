@@ -191,7 +191,7 @@ function Linha({
     tom === "destructive"
       ? "text-destructive"
       : tom === "accent"
-        ? "text-accent"
+        ? "text-chart-2"
         : tom === "primary"
           ? "text-primary"
           : "text-foreground";

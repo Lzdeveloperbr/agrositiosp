@@ -37,6 +37,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { reaisEixo } from "@/lib/utils";
 
 export const Route = createFileRoute("/painel-analitico")({
   head: () => ({
@@ -401,7 +402,7 @@ function PainelAnalitico() {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={financeiroMensal}
-                  margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
                   <defs>
                     <linearGradient id="receitaFill" x1="0" y1="0" x2="0" y2="1">
@@ -415,11 +416,7 @@ function PainelAnalitico() {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.65} />
                   <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                  <YAxis
-                    tick={{ fontSize: 10 }}
-                    tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v))}
-                    width={42}
-                  />
+                  <YAxis tick={{ fontSize: 10 }} tickFormatter={reaisEixo} width={60} />
                   <Tooltip formatter={(v) => [brl(Number(v)), ""]} />
                   <Legend />
                   <Area
