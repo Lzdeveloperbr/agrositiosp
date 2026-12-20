@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,7 +81,7 @@ type Regra = {
 };
 
 function AutomacoesPage() {
-  const { lote: loteEmFoco, lotes } = useLoteEmFoco();
+  const { lote: loteEmFoco, lotes, estado: estadoLotes } = useLoteEmFoco();
   const [estoque] = useEstoque();
   const [fin] = useFinanceiro();
   const { fazendaId, coords } = useFazenda();
@@ -630,6 +631,8 @@ function AutomacoesPage() {
                 </Button>
               </div>
             </>
+          ) : estadoLotes !== "pronto" ? (
+            <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" className="p-4" />
           ) : (
             <div className="text-sm text-muted-foreground">
               Nenhum lote ativo. Cadastre um lote na{" "}

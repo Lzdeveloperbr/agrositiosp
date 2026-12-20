@@ -352,15 +352,21 @@ const compraMap: Mapper<Compra, Tables<"compras">> = {
 // canal realtime (antes cada componente baixava a tabela inteira: a central lia lotes 18 vezes ao
 // abrir). Sem ouvintes, a loja dura mais 60 s para a troca de tela ser instantânea; é relida ao
 // voltar a ter ouvintes, ao reabrir o app depois de um tempo e quando a conexão volta.
+/** "carregando" até a primeira leitura; "erro" só se ela falhou e ainda não há dados. */
+export type EstadoCarga = "carregando" | "pronto" | "erro";
+
 type Loja = {
   items: unknown[];
   ouvintes: Set<() => void>;
   lendo: boolean;
   lidoEm: number;
   alteradoEm: number;
+  estado: EstadoCarga;
+  falhas: number;
   reler: () => void;
   fechar: () => void;
   timer?: ReturnType<typeof setTimeout>;
+  novaTentativa?: ReturnType<typeof setTimeout>;
 };
 
 const LOJA_VAZIA: never[] = [];
@@ -387,39 +393,56 @@ function abrirLoja<T extends { id: string }, R>(
     lendo: false,
     lidoEm: 0,
     alteradoEm: 0,
+    estado: "carregando",
+    falhas: 0,
     reler: () => {},
     fechar: () => {},
+  };
+  // Conexão fraca no campo: tenta de novo sozinho (3 s, 6 s, 12 s… até 30 s) enquanto há tela aberta.
+  const falhou = (error: unknown) => {
+    loja.lendo = false;
+    if (lojas.get(chave) !== loja) return;
+    console.error(`[${table}]`, error);
+    loja.falhas += 1;
+    if (!loja.lidoEm && loja.estado !== "erro") {
+      loja.estado = "erro";
+      avisar(loja);
+    }
+    clearTimeout(loja.novaTentativa);
+    loja.novaTentativa = setTimeout(
+      () => {
+        if (loja.ouvintes.size && lojas.get(chave) === loja) ler();
+      },
+      Math.min(30_000, 3_000 * 2 ** (loja.falhas - 1)),
+    );
   };
   const ler = () => {
     if (loja.lendo) return;
     loja.lendo = true;
+    clearTimeout(loja.novaTentativa);
     const inicio = Date.now();
     client
       .from(table)
       .select("*")
       .order("created_at", { ascending: false })
-      .then(
-        ({ data, error }) => {
-          loja.lendo = false;
-          if (lojas.get(chave) !== loja) return;
-          if (error) {
-            console.error(`[${table}]`, error);
-            return;
-          }
-          // Uma gravação feita durante a leitura pode não estar no resultado: lê de novo.
-          if (loja.alteradoEm >= inicio) {
-            setTimeout(ler, 1500);
-            return;
-          }
-          loja.items = (data || []).map((r) => mapper.fromRow(r as R));
-          loja.lidoEm = Date.now();
-          avisar(loja);
-        },
-        (error: unknown) => {
-          loja.lendo = false;
-          console.error(`[${table}]`, error);
-        },
-      );
+      .then(({ data, error }) => {
+        if (error) {
+          falhou(error);
+          return;
+        }
+        loja.lendo = false;
+        if (lojas.get(chave) !== loja) return;
+        // Uma gravação feita durante a leitura pode não estar no resultado: lê de novo.
+        if (loja.alteradoEm >= inicio) {
+          setTimeout(ler, 1500);
+          return;
+        }
+        loja.items = (data || []).map((r) => mapper.fromRow(r as R));
+        loja.lidoEm = Date.now();
+        loja.estado = "pronto";
+        loja.falhas = 0;
+        avisar(loja);
+      }, falhou);
   };
   const trocar = (next: T[]) => {
     loja.items = next;
@@ -459,6 +482,7 @@ function abrirLoja<T extends { id: string }, R>(
 
   loja.reler = ler;
   loja.fechar = () => {
+    clearTimeout(loja.novaTentativa);
     void client.removeChannel(ch);
     window.removeEventListener("cloud-row", onRow);
   };
@@ -517,6 +541,11 @@ function useCloud<T extends { id: string }, R>(table: string, mapper: Mapper<T, 
     assinar,
     () => ((chave ? lojas.get(chave)?.items : undefined) ?? LOJA_VAZIA) as T[],
     () => LOJA_VAZIA as T[],
+  );
+  const estado = useSyncExternalStore<EstadoCarga>(
+    assinar,
+    () => (chave ? lojas.get(chave)?.estado : undefined) ?? "carregando",
+    () => "carregando",
   );
 
   // setter compatível com [items, setItems]: aplica na hora, faz diff e sincroniza uma vez.
@@ -581,7 +610,7 @@ function useCloud<T extends { id: string }, R>(table: string, mapper: Mapper<T, 
     [chave, client, fazendaId, table, operador, mapper],
   );
 
-  return [items, setItems] as const;
+  return [items, setItems, estado] as const;
 }
 
 // ====== hooks usados pelo app ======

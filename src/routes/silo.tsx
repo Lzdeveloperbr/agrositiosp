@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -124,7 +125,7 @@ type PesagemRow = {
 
 function SiloPage() {
   const { client, fazendaId, operador, fazendaNome } = useFazenda();
-  const { lote: loteEmFoco, lotes } = useLoteEmFoco();
+  const { lote: loteEmFoco, lotes, estado: estadoLotes } = useLoteEmFoco();
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
   const [pesagens, setPesagens] = useState<PesagemRow[]>([]);
   const [cfg, setCfg] = useState<SiloCfg>(CFG_PADRAO);
@@ -459,7 +460,9 @@ function SiloPage() {
 
         <SeletorLote />
 
-        {loading ? (
+        {!loteAtivo && estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando dados do silo…" />
+        ) : loading ? (
           <Card className="p-6 text-sm text-muted-foreground">Carregando dados do silo…</Card>
         ) : !loteAtivo || !calc ? (
           <Card className="p-6 text-sm text-muted-foreground">

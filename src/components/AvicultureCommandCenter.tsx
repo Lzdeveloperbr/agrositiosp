@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLotes } from "@/lib/state";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { calcularResumoLote } from "@/lib/granja";
 import { hojeISO } from "@/lib/data";
 import {
@@ -22,8 +23,9 @@ const fmt = (value: number, digits = 1) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
 export function AvicultureCommandCenter() {
-  const [lotes] = useLotes();
+  const [lotes, , estadoLotes] = useLotes();
   const hoje = hojeISO();
+  const carregando = lotes.length === 0 && estadoLotes !== "pronto";
 
   const rows = useMemo(
     () =>
@@ -62,12 +64,16 @@ export function AvicultureCommandCenter() {
             conferência.
           </p>
         </div>
-        <Badge variant="outline" className="gap-1">
-          <Activity className="h-3 w-3" /> {rows.length} lote(s) ativo(s)
-        </Badge>
+        {!carregando && (
+          <Badge variant="outline" className="gap-1">
+            <Activity className="h-3 w-3" /> {rows.length} lote(s) ativo(s)
+          </Badge>
+        )}
       </div>
 
-      {rows.length === 0 ? (
+      {carregando ? (
+        <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+      ) : rows.length === 0 ? (
         <Card className="p-5 md:p-6">
           <div className="flex items-start gap-3">
             <Bird className="mt-1 h-6 w-6 text-primary" />

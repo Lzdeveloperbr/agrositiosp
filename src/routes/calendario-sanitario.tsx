@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { SeletorLote } from "@/components/SeletorLote";
 import {
   gerarCalendario,
   type ItemCalendario,
@@ -59,10 +62,8 @@ export const Route = createFileRoute("/calendario-sanitario")({
 });
 
 function CalendarioSanitario() {
-  const [lotes, setLotes] = useLotes();
-  const ativos = lotes.filter((l) => !l.encerrado);
-  const [loteId, setLoteId] = useState<string>(ativos[0]?.id ?? "");
-  const lote = lotes.find((l) => l.id === loteId) ?? ativos[0];
+  const [, setLotes] = useLotes();
+  const { lote, estado: estadoLotes } = useLoteEmFoco();
   const [aplicar, setAplicar] = useState<ItemCalendario | null>(null);
   const [form, setForm] = useState<AplicacaoSanitaria>({
     codigo: "",
@@ -77,15 +78,19 @@ function CalendarioSanitario() {
           <h1 className="text-3xl md:text-4xl font-display font-bold flex items-center gap-2">
             <Syringe className="h-7 w-7 text-primary" /> Calendário Sanitário
           </h1>
-          <Card className="p-8 text-center border-dashed">
-            <Bird className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-            <p className="text-muted-foreground">
-              Nenhum lote ativo. Cadastre um lote para liberar o protocolo.
-            </p>
-            <Button asChild className="mt-3">
-              <Link to="/granja">Cadastrar lote</Link>
-            </Button>
-          </Card>
+          {estadoLotes !== "pronto" ? (
+            <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+          ) : (
+            <Card className="p-8 text-center border-dashed">
+              <Bird className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+              <p className="text-muted-foreground">
+                Nenhum lote ativo. Cadastre um lote para liberar o protocolo.
+              </p>
+              <Button asChild className="mt-3">
+                <Link to="/granja">Cadastrar lote</Link>
+              </Button>
+            </Card>
+          )}
         </div>
       </AppShell>
     );
@@ -145,20 +150,9 @@ function CalendarioSanitario() {
             </h1>
             <p className="text-muted-foreground mt-1">Protocolo automático por idade do lote.</p>
           </div>
-          {ativos.length > 1 && (
-            <select
-              value={loteId}
-              onChange={(e) => setLoteId(e.target.value)}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-            >
-              {ativos.map((l) => (
-                <option key={l.id} value={l.id}>
-                  Lote {l.numero}
-                </option>
-              ))}
-            </select>
-          )}
         </header>
+
+        <SeletorLote />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Kpi

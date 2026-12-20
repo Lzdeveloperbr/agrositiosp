@@ -98,7 +98,7 @@ function EntregasRacaoPage() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   // Lote em foco (escolhido quando há mais de um galpão alojado) — a ração é sempre por lote.
-  const { lote: loteAtivo } = useLoteEmFoco();
+  const { lote: loteAtivo, estado: estadoLotes } = useLoteEmFoco();
 
   // Entregas do lote ativo (inclui registros antigos sem lote feitos após o alojamento)
   const entregas = useMemo(() => {
@@ -261,7 +261,11 @@ function EntregasRacaoPage() {
             </>
           ) : (
             <span className="text-xs text-muted-foreground">
-              Nenhum lote ativo — cadastre um lote na Granja para registrar entregas.
+              {estadoLotes === "pronto"
+                ? "Nenhum lote ativo — cadastre um lote na Granja para registrar entregas."
+                : estadoLotes === "erro"
+                  ? "Sem conexão com a nuvem agora. Tentando de novo sozinho…"
+                  : "Carregando lotes…"}
             </span>
           )}
         </Card>

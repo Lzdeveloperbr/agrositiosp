@@ -53,7 +53,7 @@ function assinar(ouvinte: () => void) {
 
 export function useLoteEmFoco() {
   const { fazendaId } = useFazenda();
-  const [lotes] = useLotes();
+  const [lotes, , estado] = useLotes();
   const escolhido = useSyncExternalStore(
     assinar,
     () => lerEscolha(fazendaId),
@@ -74,5 +74,5 @@ export function useLoteEmFoco() {
     },
     [fazendaId],
   );
-  return { lote, ativos, escolher, lotes };
+  return { lote, ativos, escolher, lotes, estado };
 }

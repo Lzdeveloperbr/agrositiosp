@@ -24,6 +24,7 @@ import {
   Truck,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -161,7 +162,7 @@ const hora = (d: Date) =>
 
 function PlanejamentoAbate() {
   // Lote em foco, compartilhado com as outras telas.
-  const { lote, ativos, escolher: setLoteId } = useLoteEmFoco();
+  const { lote, ativos, escolher: setLoteId, estado: estadoLotes } = useLoteEmFoco();
   const [cfg, set] = useConfig(lote);
   const [hoje, setHoje] = useState<Date | null>(null);
   useEffect(() => setHoje(new Date()), []);
@@ -252,7 +253,9 @@ function PlanejamentoAbate() {
           )}
         </header>
 
-        {!lote ? (
+        {!lote && estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+        ) : !lote ? (
           <Card className="p-6 text-sm text-muted-foreground">
             Nenhum lote ativo.{" "}
             <Link to="/granja" className="font-semibold text-primary">

@@ -66,7 +66,7 @@ type LoteKPI = {
 };
 
 function IndicadoresPage() {
-  const [lotes] = useLotes();
+  const [lotes, , estadoLotes] = useLotes();
   const [financ] = useFinanceiro();
   const [meses, setMeses] = useState(12);
 
@@ -274,7 +274,11 @@ function IndicadoresPage() {
                   {ranking.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
-                        Nenhum lote cadastrado ainda.
+                        {estadoLotes === "pronto"
+                          ? "Nenhum lote cadastrado ainda."
+                          : estadoLotes === "erro"
+                            ? "Sem conexão com a nuvem agora. Tentando de novo sozinho…"
+                            : "Carregando lotes…"}
                       </TableCell>
                     </TableRow>
                   )}

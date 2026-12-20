@@ -72,7 +72,7 @@ const CATS = [
 function EstoquePage() {
   const [itens, setItens] = useEstoque();
   // Lote em foco (escolhido quando há mais de um galpão alojado) — a ração é sempre por lote.
-  const { lote: loteAtivo, lotes } = useLoteEmFoco();
+  const { lote: loteAtivo, lotes, estado: estadoLotes } = useLoteEmFoco();
   const [open, setOpen] = useState(false);
   const [movItem, setMovItem] = useState<string | null>(null);
   const [movTipo, setMovTipo] = useState<"entrada" | "saida">("entrada");
@@ -244,7 +244,11 @@ function EstoquePage() {
             </>
           ) : (
             <span className="text-xs text-muted-foreground">
-              Nenhum lote ativo — cadastre um lote na Granja para controlar a ração.
+              {estadoLotes === "pronto"
+                ? "Nenhum lote ativo — cadastre um lote na Granja para controlar a ração."
+                : estadoLotes === "erro"
+                  ? "Sem conexão com a nuvem agora. Tentando de novo sozinho…"
+                  : "Carregando lotes…"}
             </span>
           )}
         </Card>

@@ -22,6 +22,7 @@ import { cidadeDe, identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio
 import { fmtData, isoLocal } from "@/lib/data";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
@@ -158,7 +159,7 @@ function num(v: string): number {
 }
 
 function FichaLotePage() {
-  const { lote: loteFoco, lotes } = useLoteEmFoco();
+  const { lote: loteFoco, lotes, estado: estadoLotes } = useLoteEmFoco();
   const [selected, setSelected] = useState("");
   const [manual, setManual] = useState(false);
   const lote = lotes.find((l) => l.id === selected) ?? loteFoco ?? lotes[0];
@@ -269,6 +270,8 @@ function FichaLotePage() {
               </div>
             </section>
           </>
+        ) : estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
         ) : (
           <p className="text-muted-foreground">Nenhum lote cadastrado.</p>
         )}

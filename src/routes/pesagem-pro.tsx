@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,7 +50,7 @@ const fmt = (v: number, d = 0) =>
 const chaveRascunho = (loteId: string, data: string) => `pesagem-rascunho:${loteId}:${data}`;
 
 function PesagemPro() {
-  const { lote: loteFoco, lotes } = useLoteEmFoco();
+  const { lote: loteFoco, lotes, estado: estadoLotes } = useLoteEmFoco();
   const { client, operador } = useFazenda();
   const [loteId, setLoteId] = useState("");
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
@@ -175,7 +176,9 @@ function PesagemPro() {
             </SelectContent>
           </Select>
         </header>
-        {!lote ? (
+        {!lote && estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+        ) : !lote ? (
           <p className="text-muted-foreground py-12">Nenhum lote cadastrado.</p>
         ) : (
           <>

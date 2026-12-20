@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/historico-lotes")({
 });
 
 function HistoricoLotes() {
-  const [lotes] = useLotes();
+  const [lotes, , estadoLotes] = useLotes();
 
   const dados = useMemo(() => {
     const calc = lotes.map((l) => ({ lote: l, f: fechamentoLote(l) }));
@@ -61,13 +62,17 @@ function HistoricoLotes() {
           <h1 className="text-3xl md:text-4xl font-display font-bold flex items-center gap-2">
             <History className="h-7 w-7 text-primary" /> Histórico & Benchmark
           </h1>
-          <Card className="p-8 text-center border-dashed">
-            <Bird className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-            <p className="text-muted-foreground">Nenhum lote registrado ainda.</p>
-            <Button asChild className="mt-3">
-              <Link to="/granja">Cadastrar lote</Link>
-            </Button>
-          </Card>
+          {estadoLotes !== "pronto" ? (
+            <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+          ) : (
+            <Card className="p-8 text-center border-dashed">
+              <Bird className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+              <p className="text-muted-foreground">Nenhum lote registrado ainda.</p>
+              <Button asChild className="mt-3">
+                <Link to="/granja">Cadastrar lote</Link>
+              </Button>
+            </Card>
+          )}
         </div>
       </AppShell>
     );

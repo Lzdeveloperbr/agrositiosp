@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,12 +59,20 @@ export const Route = createFileRoute("/granja/$id")({
 function LoteDetalhe() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
-  const [lotes, setLotes] = useLotes();
+  const [lotes, setLotes, estadoLotes] = useLotes();
   const [estoque] = useEstoque();
   const lote = lotes.find((l) => l.id === id);
   const estoqueRacaoKg = estoque
     .filter((i) => i.categoria === "racao" && i.loteId === id)
     .reduce((s, i) => s + (i.quantidade || 0), 0);
+
+  if (!lote && estadoLotes !== "pronto") {
+    return (
+      <AppShell>
+        <CarregandoDados estado={estadoLotes} texto="Carregando lote…" />
+      </AppShell>
+    );
+  }
 
   if (!lote) {
     return (

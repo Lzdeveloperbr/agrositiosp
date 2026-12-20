@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -923,7 +924,7 @@ function protocoloDoDia(d: number): DiaProtocolo {
 function ManejoPage() {
   const { client, fazendaId } = useFazenda();
   // Lote em foco, compartilhado com as outras telas; curvas pela linhagem e sexo do lote.
-  const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
+  const { lote: loteFoco, ativos, escolher, estado: estadoLotes } = useLoteEmFoco();
   const lote = loteFoco ?? undefined;
   const loteId = lote?.id ?? "";
   const linhagem: Linhagem = lote?.linhagem ?? "ross_ap95";
@@ -1109,7 +1110,11 @@ function ManejoPage() {
           )}
         </header>
 
-        {ativos.length === 0 && (
+        {ativos.length === 0 && estadoLotes !== "pronto" && (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+        )}
+
+        {ativos.length === 0 && estadoLotes === "pronto" && (
           <Card className="p-5 border-dashed">
             <div className="flex flex-wrap items-center gap-4">
               <div className="h-10 w-10 rounded-md bg-primary/10 grid place-items-center">

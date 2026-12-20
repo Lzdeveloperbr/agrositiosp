@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/comparativo-lotes")({
 type Ord = "lucro" | "mort" | "peso" | "ca" | "viab" | "data";
 
 function Comparativo() {
-  const [lotes] = useLotes();
+  const [lotes, , estadoLotes] = useLotes();
   const [ord, setOrd] = useState<Ord>("lucro");
   const [filtro, setFiltro] = useState<"todos" | "ativos" | "encerrados">("todos");
 
@@ -145,7 +146,9 @@ function Comparativo() {
           </div>
         </div>
 
-        {filtrados.length === 0 ? (
+        {lotes.length === 0 && estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+        ) : filtrados.length === 0 ? (
           <Card className="p-8 text-center border-dashed">
             <Bird className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
             <p className="text-muted-foreground">Nenhum lote para comparar ainda.</p>

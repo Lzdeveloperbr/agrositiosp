@@ -30,6 +30,7 @@ import {
   AreaChart,
 } from "recharts";
 import { useLoteEmFoco } from "@/lib/lote-foco";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { CURVAS, LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { diffDias, parseData, addDias } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
@@ -123,7 +124,11 @@ interface Props {
 }
 
 export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
-  const { lote: ativo } = useLoteEmFoco();
+  const { lote: ativo, estado } = useLoteEmFoco();
+
+  if (!ativo && estado !== "pronto") {
+    return <CarregandoDados estado={estado} texto="Carregando o lote da granja…" />;
+  }
 
   if (!ativo) {
     return (

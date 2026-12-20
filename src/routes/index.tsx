@@ -90,7 +90,7 @@ const ACOES = [
 ] as const;
 
 function Central() {
-  const { lote: ativo } = useLoteEmFoco();
+  const { lote: ativo, estado: estadoLotes } = useLoteEmFoco();
   const [tarefas] = useTarefas();
   const { fazendaId, fazendaNome, operador } = useFazenda();
   const [today, setToday] = useState<Date | null>(null);
@@ -124,7 +124,11 @@ function Central() {
             </h1>
             <p className="mt-2 text-sm text-muted-foreground truncate">
               {nome} · {fazendaNome ?? "Aviário"}
-              {ativo ? ` · Lote ${ativo.numero} em D${resumo?.idade ?? 0}` : " · nenhum lote ativo"}
+              {ativo
+                ? ` · Lote ${ativo.numero} em D${resumo?.idade ?? 0}`
+                : estadoLotes === "pronto"
+                  ? " · nenhum lote ativo"
+                  : ""}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 [&>*:last-child]:max-sm:flex-1">
@@ -132,8 +136,8 @@ function Central() {
             <Button asChild variant="outline">
               <Link to="/painel-analitico">Análises</Link>
             </Button>
-            {ativo ? (
-              <Button onClick={() => abrirLancamentoRapido()}>
+            {ativo || estadoLotes !== "pronto" ? (
+              <Button onClick={() => abrirLancamentoRapido()} disabled={!ativo}>
                 <Plus className="h-4 w-4" />
                 Lançar dados de hoje
               </Button>

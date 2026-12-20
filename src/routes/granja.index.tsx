@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/granja/")({
 });
 
 function GranjaPage() {
-  const [lotes, setLotes] = useLotes();
+  const [lotes, setLotes, estadoLotes] = useLotes();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     numero: "",
@@ -481,7 +482,9 @@ function GranjaPage() {
           </div>
         </div>
 
-        {lotes.length === 0 ? (
+        {lotes.length === 0 && estadoLotes !== "pronto" ? (
+          <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+        ) : lotes.length === 0 ? (
           <Card className="p-12 text-center border-dashed">
             <Bird className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
             <p className="text-lg font-medium">Nenhum lote cadastrado</p>
