@@ -240,7 +240,7 @@ function PainelAnalitico() {
           />
         </div>
 
-        <section className="grid gap-4 xl:grid-cols-5">
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
           <Card className="overflow-hidden p-4 sm:p-5 xl:col-span-3">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -387,7 +387,7 @@ function PainelAnalitico() {
           </Card>
         </section>
 
-        <section className="grid gap-4 xl:grid-cols-5">
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
           <Card className="p-4 sm:p-5 xl:col-span-3">
             <div className="mb-1 flex items-center gap-2">
               <CircleDollarSign className="h-4 w-4 text-primary" />
@@ -525,7 +525,7 @@ function PainelAnalitico() {
             </Link>
           </div>
           {resumo.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {resumo.map(({ lote, dados }) => (
                 <div
                   key={lote.id}
@@ -599,7 +599,7 @@ function PainelAnalitico() {
               <CalendarRange className="h-4 w-4 text-primary" />
               <h2 className="text-lg font-semibold">Composição financeira do semestre</h2>
             </div>
-            <div className="grid items-center gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>

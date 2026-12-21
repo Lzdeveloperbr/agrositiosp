@@ -376,7 +376,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
 
       {/* Alertas + sugestão */}
       {(alertas.length > 0 || sug) && (
-        <div className="grid md:grid-cols-2 gap-3 p-4 border-b border-border/60">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 border-b border-border/60">
           <div className="rounded-xl p-4 bg-primary/10 border border-primary/30">
             <div className="flex items-center gap-2 mb-1.5">
               <Sparkles className="h-4 w-4 text-primary" />
@@ -411,7 +411,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
       )}
 
       {/* Charts */}
-      <div className="grid md:grid-cols-2 gap-4 p-4 md:p-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 md:p-5">
         <div className="rounded-xl border border-border/60 p-4 bg-card/40">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-sm flex items-center gap-2">
@@ -545,7 +545,11 @@ function KPI({
         >
           {value}
         </p>
-        {hint && <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</p>}
+        {hint && (
+          <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2" title={hint}>
+            {hint}
+          </p>
+        )}
       </div>
     </div>
   );

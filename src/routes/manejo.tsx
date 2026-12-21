@@ -1231,7 +1231,7 @@ function ManejoPage() {
               <Card
                 className={`overflow-hidden border-l-4 ${planoFase.situacao === "falta" ? "border-l-destructive" : planoFase.situacao === "atencao" ? "border-l-warning" : "border-l-success"}`}
               >
-                <div className="grid lg:grid-cols-[1.2fr_1fr_1fr]">
+                <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr_1fr]">
                   <div className="p-4 border-b lg:border-b-0 lg:border-r border-border">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <CalendarClock className="h-4 w-4 text-primary" /> Fase atual
@@ -1291,7 +1291,7 @@ function ManejoPage() {
               </Card>
             )}
 
-            <div className="grid md:grid-cols-[1.25fr_1fr] gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr] gap-3">
               <Card className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -1441,7 +1441,7 @@ function ManejoPage() {
         </Card>
 
         {/* Detalhe do dia */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <ParamCard
             icon={<Thermometer className="h-5 w-5" />}
             label="Temp. ambiente"
@@ -1469,7 +1469,7 @@ function ManejoPage() {
         </div>
 
         {/* Água & altura dos equipamentos do dia */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <ParamCard
             icon={<Waves className="h-5 w-5" />}
             label="Vazão nipple"
@@ -1916,7 +1916,7 @@ function ManejoPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="mt-4 grid md:grid-cols-2 gap-3 text-sm">
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                 <div className="p-3 rounded-md bg-amber-500/10 border border-amber-500/30">
                   <strong>Regra do dimmer:</strong> nunca apagar de uma vez. Reduzir o brilho ao
                   longo de 15–30 min antes do escuro e subir aos poucos ao acender. Ave assustada
@@ -1978,7 +1978,7 @@ function ManejoPage() {
               </p>
             </Card>
 
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
                 <h4 className="font-display font-semibold mb-3 flex items-center gap-2">
                   <Droplets className="h-5 w-5 text-sky-500" /> Água & nipples (causa nº 1)
@@ -2063,7 +2063,7 @@ function ManejoPage() {
 
             <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
               <h4 className="font-display font-semibold mb-3">Escala de calo (frigorífico)</h4>
-              <div className="grid md:grid-cols-3 gap-3 text-sm">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                 <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/30">
                   <p className="font-bold text-emerald-600">Escore 0 — Sem calo</p>
                   <p className="text-muted-foreground mt-1">

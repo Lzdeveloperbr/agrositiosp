@@ -270,7 +270,7 @@ function EstoquePage() {
             </Button>
           </Card>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {visiveis.map((i) => {
               const baixo = i.minimo !== undefined && i.quantidade <= i.minimo;
               return (
@@ -347,7 +347,7 @@ function EstoquePage() {
             <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
               <Archive className="h-3.5 w-3.5" /> Ração de outros lotes
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {racaoOutrosLotes.map((i) => {
                 const lote = lotes.find((l) => l.id === i.loteId);
                 return (

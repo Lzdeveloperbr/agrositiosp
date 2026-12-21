@@ -71,7 +71,7 @@ function RelatoriosPage() {
           </p>
         </header>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Big
             icon={BookOpen}
             title="Diário do aviário"
@@ -92,7 +92,7 @@ function RelatoriosPage() {
               Cadastre um lote para gerar relatórios.
             </p>
           ) : (
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {lotes.map((l) => (
                 <div
                   key={l.id}
@@ -343,7 +343,7 @@ function ExportacaoCSV() {
       <p className="text-sm text-muted-foreground mb-4">
         Arquivos prontos para abrir no Excel, Google Sheets ou enviar para o contador.
       </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {opcoes.map((o) => (
           <div
             key={o.titulo}

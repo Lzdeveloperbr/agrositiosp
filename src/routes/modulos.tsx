@@ -78,7 +78,7 @@ function Modulos() {
             {g.items.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nada encontrado.</p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {g.items.map((it) => {
                   const Icon = it.icon;
                   return (

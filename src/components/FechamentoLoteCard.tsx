@@ -133,7 +133,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           <Badge variant="outline">Total ~{decBR(racaoTotalLote / 1000, 1)} t no lote</Badge>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           {fases.map((fa) => {
             const totalKg = (fa.gPorAve / 1000) * lote.quantidadeInicial;
             return (
@@ -153,7 +153,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           })}
         </div>
 
-        <div className="rounded-lg p-3 border border-border/60 bg-muted/30 grid sm:grid-cols-3 gap-3 text-sm">
+        <div className="rounded-lg p-3 border border-border/60 bg-muted/30 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div>
             <p className="text-xs text-muted-foreground">Consumido até hoje</p>
             <p className="font-semibold tabular-nums">

@@ -199,7 +199,7 @@ export function LoteAutopilotPanel() {
         </Button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3 reveal">
           <GalpaoDigital3D
             estado={auto.galpao}
@@ -253,7 +253,7 @@ export function LoteAutopilotPanel() {
             pesagem programada.
           </p>
         ) : (
-          <ol className="grid gap-2 md:grid-cols-2">
+          <ol className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {auto.acoes.map((a, i) => (
               <AcaoItem key={a.id} acao={a} delay={i * 50} />
             ))}

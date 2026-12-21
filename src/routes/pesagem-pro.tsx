@@ -211,7 +211,7 @@ function PesagemPro() {
               ))}
             </section>
             {!lote.encerrado && (
-              <section className="grid lg:grid-cols-2 gap-6">
+              <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <h2 className="font-display text-2xl">Nova amostra</h2>
                   <div className="space-y-2">

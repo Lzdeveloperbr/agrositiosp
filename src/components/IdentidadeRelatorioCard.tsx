@@ -52,7 +52,7 @@ export function IdentidadeRelatorioCard() {
         Aparecem no cabeçalho e no rodapé dos PDFs. Campo vazio usa o dado automático. Fica salvo
         neste aparelho.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {CAMPOS.map((c) => (
           <div key={c.k} className="space-y-1.5">
             <Label htmlFor={`rel-${c.k}`}>{c.label}</Label>

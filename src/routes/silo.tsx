@@ -527,7 +527,7 @@ function SiloPage() {
             </div>
 
             {/* ===== Alertas ===== */}
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {calc.alertas.map((a, i) => (
                 <Card
                   key={i}
@@ -648,7 +648,7 @@ function SiloPage() {
 
                 <Card className="p-4">
                   <h3 className="font-semibold text-sm mb-2">Previsão de esgotamento</h3>
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
                     {calc.limiares.map((l, i) => (
                       <div key={i} className="rounded border border-border/60 p-2">
                         <div className="text-[11px] text-muted-foreground">
@@ -743,7 +743,7 @@ function SiloPage() {
                   </div>
                 </Card>
 
-                <Card className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <Card className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                   <Info label="Consumo acumulado" value={kg(calc.consumoAcumKg)} />
                   <Info label="Acumulado por ave" value={`${num(calc.consumoPorAveG, 0)} g`} />
                   <Info label="kg/1.000 aves/dia" value={num(calc.consumoKgPor1000Dia, 1)} />
@@ -862,7 +862,7 @@ function SiloPage() {
                   </div>
                 </Card>
 
-                <Card className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <Card className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                   {calc.previsaoPeso.map((p) => (
                     <Info
                       key={p.dias}
@@ -932,7 +932,7 @@ function SiloPage() {
 
               {/* --- Calibração --- */}
               <TabsContent value="calibracao" className="space-y-4 pt-4">
-                <Card className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <Card className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                   <Info
                     label="Âncora atual"
                     value={calc.ancora ? kg(calc.ancora.kg) : "balanço teórico"}
@@ -1228,7 +1228,7 @@ function ConfigForm({ cfg, onSave }: { cfg: SiloCfg; onSave: (c: SiloCfg) => Pro
       <h3 className="font-semibold text-sm flex items-center gap-2">
         <Settings2 className="h-4 w-4" /> Parâmetros do silo
       </h3>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {CAMPOS_CFG.map(({ k, rotulo, dica, kg }) => (
           <div key={k}>
             <Label className="text-xs" htmlFor={`silo-cfg-${k}`}>

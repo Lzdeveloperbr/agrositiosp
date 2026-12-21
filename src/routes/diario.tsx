@@ -229,7 +229,7 @@ function DiarioPage() {
                 <DialogHeader>
                   <DialogTitle>Novo registro</DialogTitle>
                 </DialogHeader>
-                <div className="grid md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Field label="Data">
                     <Input
                       type="date"

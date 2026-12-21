@@ -601,7 +601,7 @@ function PlanejamentoAbate() {
                   />
                 </div>
               </Card>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {calc.dim.map((c) => (
                   <Card key={c.item} className="avi-card-3d flex items-start gap-3 p-4">
                     {c.ok === null ? (
@@ -642,7 +642,7 @@ function Destaques({
   const data = (d: DiaSimulado | null) =>
     d ? addDias(dataEntrada, d.idade).split("-").reverse().join("/") : "—";
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       <Card className="avi-metric-3d border-primary/30 bg-primary/5 p-4">
         <p className="eyebrow">Melhor margem por dia de galpão</p>
         <p className="mt-1 text-3xl font-bold">

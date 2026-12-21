@@ -300,7 +300,7 @@ function LoteDetalhe() {
           </Card>
         )}
 
-        <div className="grid lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <Card className="p-5 lg:col-span-2" style={{ background: "var(--gradient-surface)" }}>
             <h2 className="font-display font-semibold text-lg mb-3">Linha do tempo</h2>
             {chartData.length ? (

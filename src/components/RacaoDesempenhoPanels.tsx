@@ -243,7 +243,7 @@ export function ConversaoPesoPanel({
                 <div className="min-w-0">
                   <p className="font-semibold">{c.titulo}</p>
                   <p className="text-sm text-muted-foreground">{c.detalhe}</p>
-                  <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                  <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {c.acoes.map((a) => (
                       <li key={a} className="flex items-start gap-2 text-sm">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {a}
@@ -257,7 +257,7 @@ export function ConversaoPesoPanel({
         })}
       </div>
 
-      <Card className="grid gap-3 p-4 sm:grid-cols-[200px_1fr] sm:items-end">
+      <Card className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[200px_1fr] sm:items-end">
         <CampoRotulado label="Preço da ração (R$/kg)" className="space-y-1.5">
           <InputNumero
             value={precoRacaoKg}

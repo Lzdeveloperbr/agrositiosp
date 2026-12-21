@@ -352,7 +352,7 @@ function AgroIAPage() {
               {!messages.length && (
                 <div className="py-8">
                   <h2 className="font-display text-2xl mb-5">O que vamos conferir no lote?</h2>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {suggestions.map((s) => (
                       <Button
                         key={s}

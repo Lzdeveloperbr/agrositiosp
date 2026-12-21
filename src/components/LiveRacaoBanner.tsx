@@ -348,7 +348,7 @@ export function LiveRacaoBanner({ itens }: { itens: ItemEstoque[] }) {
           <div className="flex items-center gap-2 mb-3 text-xs text-muted-foreground uppercase tracking-wide">
             <Gauge className="h-3.5 w-3.5" /> Consumo por lote (ao vivo)
           </div>
-          <div className="grid md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {lotesAtivos.map((la) => {
               const acumHojeKg =
                 (consumoAcumG(la.linhagem, la.idadeDias, la.lote.sexo) / 1000) * la.avesVivas;

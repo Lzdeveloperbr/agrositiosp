@@ -247,7 +247,7 @@ function TutorialPage() {
               Toque em um cartão para abrir a ferramenta correspondente.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {atalhos.map((item) => {
               const Icon = item.icon;
               return (
@@ -272,7 +272,7 @@ function TutorialPage() {
           </div>
         </section>
 
-        <section className="grid gap-3 md:grid-cols-2">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />

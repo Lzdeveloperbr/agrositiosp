@@ -305,7 +305,7 @@ function GranjaPage() {
               />
             </div>
 
-            <div className="grid gap-0 border-t border-border/70 md:grid-cols-[1.3fr_1fr]">
+            <div className="grid grid-cols-1 gap-0 border-t border-border/70 md:grid-cols-[1.3fr_1fr]">
               <div className="p-4 md:p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-sm font-semibold">Prioridades</h3>
@@ -467,7 +467,7 @@ function GranjaPage() {
             </Button>
           </Card>
         ) : (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {lotes.map((l) => {
               const resumo = calcularResumoLote(l);
               const dias = resumo.idade;

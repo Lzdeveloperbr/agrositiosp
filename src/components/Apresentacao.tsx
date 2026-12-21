@@ -262,7 +262,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                 </div>
                 <span className="text-xs text-muted-foreground">Visão geral da operação</span>
               </div>
-              <div className="grid gap-3 py-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-border bg-background p-4">
                   <span className="text-xs text-muted-foreground">Acompanhamento</span>
                   <div className="mt-2 flex items-center gap-2">
@@ -313,7 +313,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               acontece na granja.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {DESTAQUES.map((item, i) => (
               <Card
                 key={item.titulo}
@@ -335,7 +335,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
 
         <section
           aria-labelledby="visao-titulo"
-          className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-5 md:grid-cols-2 md:p-10"
+          className="grid grid-cols-1 items-center gap-8 rounded-[2rem] border border-border bg-card p-5 md:grid-cols-2 md:p-10"
         >
           <div>
             <p className="eyebrow">Visão operacional</p>
@@ -361,7 +361,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               ))}
             </ul>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Card className="rounded-2xl p-5">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
                 <BarChart3 className="h-5 w-5" />
@@ -415,7 +415,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               Uma rotina simples para colocar os registros em ordem.
             </p>
           </div>
-          <ol className="grid gap-4 md:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-4 md:grid-cols-4">
             {FLUXO.map((passo) => (
               <li key={passo.numero}>
                 <Card className="h-full rounded-2xl p-5">
@@ -435,7 +435,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
         <section id="gratis" aria-labelledby="gratis-titulo" className="scroll-mt-24">
           <Card className="relative overflow-hidden rounded-[2rem] border-2 border-primary bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-xl shadow-primary/15 md:p-10">
             <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-            <div className="relative grid gap-8 md:grid-cols-[1fr_1.25fr] md:items-center">
+            <div className="relative grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.25fr] md:items-center">
               <div>
                 <p className="eyebrow">Sem mensalidade</p>
                 <h2
@@ -456,7 +456,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
                   className="mt-6 h-12 w-full px-7 text-base sm:w-auto"
                 />
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {INCLUSO.map((item) => (
                   <li
                     key={item}
@@ -481,7 +481,7 @@ export function Apresentacao({ onComecar }: { onComecar?: () => void }) {
               Tecnologia que respeita a rotina da granja
             </h2>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {CONFIANCA.map((item) => (
               <Card key={item.titulo} className="rounded-2xl p-5">
                 <item.icon className="h-6 w-6 text-primary" />

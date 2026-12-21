@@ -187,7 +187,7 @@ function FinanceiroLotePage() {
         ) : (
           <>
             <Card className="p-4 md:p-5" style={{ background: "var(--gradient-surface)" }}>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <Label htmlFor={`${idCampo}-lote`} className="text-xs">
                     Lote
@@ -277,7 +277,7 @@ function FinanceiroLotePage() {
                   />
                 </div>
 
-                <div className="grid lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                   <Card
                     className="lg:col-span-2 p-5"
                     style={{ background: "var(--gradient-surface)" }}

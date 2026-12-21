@@ -186,7 +186,7 @@ export function WeeklyFlockReport({ lote }: { lote: Lote }) {
             <summary className="cursor-pointer text-sm font-medium">
               Semana {r.week} · registros diários
             </summary>
-            <div className="mt-3 grid gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-4 lg:grid-cols-7">
               {r.days.map((d) => (
                 <div key={d.date} className="text-sm">
                   <p className="font-medium">

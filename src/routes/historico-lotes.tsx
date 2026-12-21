@@ -212,7 +212,7 @@ function HistoricoLotes() {
         </div>
         <NotaPrecosLotes className="-mt-2" />
 
-        <div className="grid md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Recorde
             icon={Trophy}
             label="🥇 Maior lucro"

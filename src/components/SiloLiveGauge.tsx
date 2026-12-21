@@ -103,7 +103,7 @@ export function SiloLiveGauge(p: Props) {
 
   return (
     <Card className="silo-live overflow-hidden p-0">
-      <div className="grid gap-0 md:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-0 md:grid-cols-[220px_1fr]">
         <div className="silo-live-stage relative flex items-center justify-center p-3 md:p-4">
           <svg
             viewBox="0 0 120 220"
@@ -205,7 +205,7 @@ export function SiloLiveGauge(p: Props) {
             )}
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Contador
               icon={Timer}
               titulo="Ração acaba em"

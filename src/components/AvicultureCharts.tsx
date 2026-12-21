@@ -72,7 +72,10 @@ export function AvicultureCharts() {
   }, [lotes, hoje]);
 
   return (
-    <section className="grid gap-3 xl:grid-cols-2" aria-label="Gráficos de desempenho avícola">
+    <section
+      className="grid grid-cols-1 gap-3 xl:grid-cols-2"
+      aria-label="Gráficos de desempenho avícola"
+    >
       <Card className="avi-card-3d overflow-hidden p-4 md:p-5">
         <div className="mb-3 flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" />
