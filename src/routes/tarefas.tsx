@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { Tarefa } from "@/lib/types";
-import { useState, useMemo } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { useTarefas } from "@/lib/state";
 import { uid } from "@/lib/storage";
-import { ListChecks, Plus, Trash2, AlertCircle } from "lucide-react";
+import { ListChecks, Pencil, Plus, Trash2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { fmtData, hojeISO } from "@/lib/data";
 
@@ -53,40 +54,66 @@ export const Route = createFileRoute("/tarefas")({
 const PRIO = { baixa: "secondary", media: "outline", alta: "destructive" } as const;
 const PRIO_ROTULO = { baixa: "baixa", media: "média", alta: "alta" } as const;
 
+const FORM_VAZIO = {
+  titulo: "",
+  descricao: "",
+  vencimento: "",
+  prioridade: "media" as Tarefa["prioridade"],
+  categoria: "geral" as Tarefa["categoria"],
+};
+
 function TarefasPage() {
-  const [tarefas, setTarefas] = useTarefas();
+  const [tarefas, setTarefas, estado] = useTarefas();
   const [open, setOpen] = useState(false);
   const [filtro, setFiltro] = useState<"todas" | "pendentes" | "concluidas">("pendentes");
 
-  const [form, setForm] = useState({
-    titulo: "",
-    descricao: "",
-    vencimento: "",
-    prioridade: "media" as Tarefa["prioridade"],
-    categoria: "geral" as Tarefa["categoria"],
-  });
+  const [form, setForm] = useState(FORM_VAZIO);
+  // Tarefa em edição (null = nova tarefa).
+  const [editando, setEditando] = useState<string | null>(null);
 
-  const criar = () => {
-    if (!form.titulo) {
+  const abrirDialogo = (o: boolean) => {
+    setOpen(o);
+    if (!o) {
+      setEditando(null);
+      setForm(FORM_VAZIO);
+    }
+  };
+
+  const editar = (t: Tarefa) => {
+    setEditando(t.id);
+    setForm({
+      titulo: t.titulo,
+      descricao: t.descricao ?? "",
+      vencimento: t.vencimento ?? "",
+      prioridade: t.prioridade,
+      categoria: t.categoria,
+    });
+    setOpen(true);
+  };
+
+  const salvar = () => {
+    if (!form.titulo.trim()) {
       toast.error("Informe o título");
       return;
     }
-    setTarefas((p) => [
-      {
-        id: uid(),
-        titulo: form.titulo,
-        descricao: form.descricao,
-        vencimento: form.vencimento || undefined,
-        prioridade: form.prioridade,
-        categoria: form.categoria,
-        concluida: false,
-        criadaEm: new Date().toISOString(),
-      },
-      ...p,
-    ]);
-    setOpen(false);
-    setForm({ titulo: "", descricao: "", vencimento: "", prioridade: "media", categoria: "geral" });
-    toast.success("Tarefa criada");
+    const dados = {
+      titulo: form.titulo.trim(),
+      descricao: form.descricao.trim(),
+      vencimento: form.vencimento || undefined,
+      prioridade: form.prioridade,
+      categoria: form.categoria,
+    };
+    if (editando) {
+      setTarefas((p) => p.map((t) => (t.id === editando ? { ...t, ...dados } : t)));
+      toast.success("Tarefa atualizada");
+    } else {
+      setTarefas((p) => [
+        { id: uid(), ...dados, concluida: false, criadaEm: new Date().toISOString() },
+        ...p,
+      ]);
+      toast.success("Tarefa criada");
+    }
+    abrirDialogo(false);
   };
 
   const toggle = (id: string) =>
@@ -123,7 +150,7 @@ function TarefasPage() {
               Lembretes, vacinas, manutenção e to-do da granja.
             </p>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog open={open} onOpenChange={abrirDialogo}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4 mr-1" /> Nova tarefa
@@ -131,67 +158,80 @@ function TarefasPage() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Nova tarefa</DialogTitle>
+                <DialogTitle>{editando ? "Editar tarefa" : "Nova tarefa"}</DialogTitle>
               </DialogHeader>
               <div className="space-y-3">
                 <Field label="Título *">
-                  <Input
-                    value={form.titulo}
-                    onChange={(e) => setForm({ ...form, titulo: e.target.value })}
-                  />
+                  {(id) => (
+                    <Input
+                      id={id}
+                      value={form.titulo}
+                      onChange={(e) => setForm({ ...form, titulo: e.target.value })}
+                    />
+                  )}
                 </Field>
                 <Field label="Descrição">
-                  <Textarea
-                    rows={2}
-                    value={form.descricao}
-                    onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-                  />
+                  {(id) => (
+                    <Textarea
+                      id={id}
+                      rows={2}
+                      value={form.descricao}
+                      onChange={(e) => setForm({ ...form, descricao: e.target.value })}
+                    />
+                  )}
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Vencimento">
-                    <Input
-                      type="date"
-                      value={form.vencimento}
-                      onChange={(e) => setForm({ ...form, vencimento: e.target.value })}
-                    />
+                    {(id) => (
+                      <Input
+                        id={id}
+                        type="date"
+                        value={form.vencimento}
+                        onChange={(e) => setForm({ ...form, vencimento: e.target.value })}
+                      />
+                    )}
                   </Field>
                   <Field label="Prioridade">
-                    <Select
-                      value={form.prioridade}
-                      onValueChange={(v) =>
-                        setForm({ ...form, prioridade: v as typeof form.prioridade })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="baixa">Baixa</SelectItem>
-                        <SelectItem value="media">Média</SelectItem>
-                        <SelectItem value="alta">Alta</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {(id) => (
+                      <Select
+                        value={form.prioridade}
+                        onValueChange={(v) =>
+                          setForm({ ...form, prioridade: v as typeof form.prioridade })
+                        }
+                      >
+                        <SelectTrigger id={id}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="baixa">Baixa</SelectItem>
+                          <SelectItem value="media">Média</SelectItem>
+                          <SelectItem value="alta">Alta</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
                   </Field>
                   <Field label="Categoria">
-                    <Select
-                      value={form.categoria}
-                      onValueChange={(v) =>
-                        setForm({ ...form, categoria: v as typeof form.categoria })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="granja">Granja</SelectItem>
-                        <SelectItem value="geral">Geral</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {(id) => (
+                      <Select
+                        value={form.categoria}
+                        onValueChange={(v) =>
+                          setForm({ ...form, categoria: v as typeof form.categoria })
+                        }
+                      >
+                        <SelectTrigger id={id}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="granja">Granja</SelectItem>
+                          <SelectItem value="geral">Geral</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
                   </Field>
                 </div>
               </div>
               <DialogFooter>
-                <Button onClick={criar}>Criar</Button>
+                <Button onClick={salvar}>{editando ? "Salvar" : "Criar"}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -221,10 +261,18 @@ function TarefasPage() {
           </Button>
         </div>
 
-        {visiveis.length === 0 ? (
+        {visiveis.length === 0 && estado !== "pronto" ? (
+          <CarregandoDados estado={estado} texto="Carregando tarefas…" />
+        ) : visiveis.length === 0 ? (
           <Card className="p-12 text-center border-dashed">
             <ListChecks className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-            <p className="text-lg font-medium">Nenhuma tarefa</p>
+            <p className="text-lg font-medium">
+              {filtro === "pendentes"
+                ? "Nenhuma tarefa pendente"
+                : filtro === "concluidas"
+                  ? "Nenhuma tarefa concluída"
+                  : "Nenhuma tarefa"}
+            </p>
           </Card>
         ) : (
           <div className="space-y-2">
@@ -239,6 +287,9 @@ function TarefasPage() {
                   <Checkbox
                     checked={t.concluida}
                     onCheckedChange={() => toggle(t.id)}
+                    aria-label={
+                      t.concluida ? `Reabrir a tarefa ${t.titulo}` : `Concluir a tarefa ${t.titulo}`
+                    }
                     className="mt-1"
                   />
                   <div className="flex-1 min-w-0">
@@ -275,6 +326,14 @@ function TarefasPage() {
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label={`Editar tarefa ${t.titulo}`}
+                    onClick={() => editar(t)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
                     aria-label={`Excluir tarefa ${t.titulo}`}
                     onClick={() => remover(t)}
                   >
@@ -290,11 +349,14 @@ function TarefasPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
+  const id = useId();
   return (
     <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
-      {children}
+      <Label htmlFor={id} className="text-xs">
+        {label}
+      </Label>
+      {children(id)}
     </div>
   );
 }
