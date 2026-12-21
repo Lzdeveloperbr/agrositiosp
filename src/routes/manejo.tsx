@@ -58,7 +58,7 @@ import { useFazenda } from "@/lib/cloud/fazenda";
 import { fmtDataHora } from "@/lib/data";
 import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { ROSS_AP95_SOURCE, ROSS_AP95_PHOTO_TARGETS } from "@/lib/ross-ap95";
-import { decBR } from "@/lib/numeros";
+import { decBR, qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/manejo")({
   head: () => ({
@@ -1241,8 +1241,8 @@ function ManejoPage() {
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {planoFase.proxima
-                        ? `${planoFase.diasRestantes === 0 ? "Troca amanhã" : `${planoFase.diasRestantes} dia(s) até a troca`} para ${planoFase.proxima.nome}.`
-                        : `${planoFase.diasRestantes} dia(s) até o fim do protocolo.`}
+                        ? `${planoFase.diasRestantes === 0 ? "Troca amanhã" : `${qtd(planoFase.diasRestantes, "dia", "dias")} até a troca`} para ${planoFase.proxima.nome}.`
+                        : `${qtd(planoFase.diasRestantes, "dia", "dias")} até o fim do protocolo.`}
                     </p>
                   </div>
                   <div className="p-4 border-b lg:border-b-0 lg:border-r border-border">

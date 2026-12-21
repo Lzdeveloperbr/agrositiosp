@@ -1,6 +1,7 @@
 // Motor de alertas inteligentes — analisa os dados da fazenda e devolve avisos priorizados.
 import type { Lote, ItemEstoque, Lancamento, Tarefa, Animal } from "./types";
 import { diffDias, fmtData, hojeISO, isoLocal } from "@/lib/data";
+import { qtd } from "./numeros";
 
 export type Severidade = "critico" | "atencao" | "info";
 
@@ -80,7 +81,7 @@ export function gerarAlertas({
       severidade: "critico",
       modulo: "financeiro",
       to: "/financeiro",
-      titulo: `${atrasadas.length} conta(s) atrasada(s)`,
+      titulo: qtd(atrasadas.length, "conta atrasada", "contas atrasadas"),
       detalhe: `${brl(total)} vencidos. Regularize para evitar juros.`,
     });
   }
@@ -94,7 +95,7 @@ export function gerarAlertas({
       severidade: "atencao",
       modulo: "financeiro",
       to: "/financeiro",
-      titulo: `${aVencer.length} conta(s) vencem em 7 dias`,
+      titulo: `${qtd(aVencer.length, "conta vence", "contas vencem")} em 7 dias`,
       detalhe: `Total de ${brl(aVencer.reduce((s, l) => s + l.valor, 0))} programado.`,
     });
   }
@@ -109,7 +110,7 @@ export function gerarAlertas({
       severidade: "atencao",
       modulo: "tarefas",
       to: "/tarefas",
-      titulo: `${atrasadasT.length} tarefa(s) atrasada(s)`,
+      titulo: qtd(atrasadasT.length, "tarefa atrasada", "tarefas atrasadas"),
       detalhe: `Mais antiga: ${atrasadasT[0]!.titulo}.`,
     });
   }

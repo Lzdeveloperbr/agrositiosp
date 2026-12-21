@@ -32,7 +32,7 @@ import {
   Table,
 } from "lucide-react";
 import { fmtData } from "@/lib/data";
-import { decBR } from "@/lib/numeros";
+import { decBR, qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/relatorios")({
   head: () => ({
@@ -255,7 +255,7 @@ function ExportacaoCSV() {
   const opcoes = [
     {
       titulo: "Lotes da granja",
-      desc: `${lotes.length} lote(s) com desempenho consolidado`,
+      desc: `${qtd(lotes.length, "lote", "lotes")} com desempenho consolidado`,
       run: () =>
         baixarCSV(
           "lotes",
@@ -300,7 +300,7 @@ function ExportacaoCSV() {
     },
     {
       titulo: "Financeiro",
-      desc: `${fin.length} lançamento(s) — receitas e despesas`,
+      desc: `${qtd(fin.length, "lançamento", "lançamentos")} — receitas e despesas`,
       run: () =>
         baixarCSV(
           "financeiro",

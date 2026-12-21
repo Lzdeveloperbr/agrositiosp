@@ -20,7 +20,7 @@ import {
   Legend,
 } from "recharts";
 import { fmtData } from "@/lib/data";
-import { decBR, numBR } from "@/lib/numeros";
+import { decBR, numBR, qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/historico-lotes")({
   head: () => ({
@@ -167,9 +167,9 @@ function HistoricoLotes() {
             <History className="h-7 w-7 text-primary" /> Histórico & Benchmark
           </h1>
           <p className="text-muted-foreground mt-1">
-            {n} lote(s) na sua granja.{" "}
+            {qtd(n, "lote", "lotes")} na sua granja.{" "}
             {fechados.length
-              ? `Benchmark: média dos ${fechados.length} lote(s) encerrados.`
+              ? `Benchmark: ${fechados.length === 1 ? "o lote encerrado" : `média dos ${fechados.length} lotes encerrados`}.`
               : "Nenhum lote encerrado ainda: a média usa os lotes em andamento."}
           </p>
         </header>

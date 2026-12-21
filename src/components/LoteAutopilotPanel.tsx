@@ -30,6 +30,7 @@ import { useFazenda } from "@/lib/cloud/fazenda";
 const LANCAVEIS = new Set(["diario", "medir", "agua-queda"]);
 import type { SiloCalc } from "@/lib/silo";
 import type { Lote } from "@/lib/types";
+import { qtd } from "@/lib/numeros";
 
 function faseRacao(lote: Lote, silo: SiloCalc | null) {
   if (!silo) return null;
@@ -244,7 +245,7 @@ export function LoteAutopilotPanel() {
       <Card className="p-4 md:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-lg font-semibold">Plano de ação de hoje</h3>
-          <Badge variant="outline">{auto.acoes.length} ação(ões)</Badge>
+          <Badge variant="outline">{qtd(auto.acoes.length, "ação", "ações")}</Badge>
         </div>
         {auto.acoes.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-success">

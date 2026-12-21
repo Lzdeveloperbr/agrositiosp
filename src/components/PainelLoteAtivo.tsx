@@ -310,11 +310,16 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
         />
         <KPI
           icon={Scale}
-          label="Peso médio"
+          // Pesagem de outro dia: o rótulo diz a idade, para não ler como peso de hoje.
+          label={
+            pesoReal && ultimaPesagem && ultimaPesagem.idade !== idade
+              ? `Peso no D${ultimaPesagem.idade}`
+              : "Peso médio"
+          }
           value={pesoReal ? `${pesoReal.toLocaleString("pt-BR")} g` : "—"}
           hint={
             pesoReal
-              ? `ref. D${ultimaPesagem?.idade} ${Math.round(pesoMetaNaPesagem).toLocaleString("pt-BR")} g (${pesoVsMetaPct >= 0 ? "+" : ""}${fmtN(pesoVsMetaPct, 1)}%)`
+              ? `ref. ${Math.round(pesoMetaNaPesagem).toLocaleString("pt-BR")} g (${pesoVsMetaPct >= 0 ? "+" : ""}${fmtN(pesoVsMetaPct, 1)}%)`
               : `ref. hoje ${Math.round(pesoMeta).toLocaleString("pt-BR")} g`
           }
           tone={!pesoReal ? "muted" : pesoVsMetaPct < -5 ? "warning" : "primary"}

@@ -29,7 +29,7 @@ import {
   Legend,
 } from "recharts";
 import { isoLocal, diffDias, hojeISO } from "@/lib/data";
-import { decBR, numBR, reaisEixo } from "@/lib/numeros";
+import { decBR, numBR, qtd, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/indicadores")({
   head: () => ({
@@ -205,7 +205,7 @@ function IndicadoresPage() {
           <StatCard
             label="Lotes registrados"
             value={String(kpis.length)}
-            hint={`${encerradosKpi.length} encerrado(s) · ${kpis.length - encerradosKpi.length} em andamento`}
+            hint={`${qtd(encerradosKpi.length, "encerrado", "encerrados")} · ${kpis.length - encerradosKpi.length} em andamento`}
             icon={BarChart3}
             tone="primary"
           />

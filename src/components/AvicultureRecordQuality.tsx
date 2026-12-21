@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLotes } from "@/lib/state";
 import { hojeISO } from "@/lib/data";
 import { CalendarCheck, ClipboardPenLine, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { qtd } from "@/lib/numeros";
 
 function shiftDate(iso: string, delta: number) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -45,7 +46,7 @@ export function AvicultureRecordQuality() {
         </div>
         <Badge variant={report.missingToday.length ? "secondary" : "outline"}>
           {report.missingToday.length
-            ? `${report.missingToday.length} pendente(s) hoje`
+            ? `${qtd(report.missingToday.length, "pendente", "pendentes")} hoje`
             : "Hoje em dia"}
         </Badge>
       </div>

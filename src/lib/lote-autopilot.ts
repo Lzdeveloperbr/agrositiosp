@@ -6,6 +6,7 @@ import { waterFeedRatio } from "@/lib/automation-checks";
 import { quedaAgua } from "@/lib/lancamento-rapido";
 import { uniformidadeRecente } from "@/lib/uniformidade";
 import type { Lote } from "@/lib/types";
+import { qtd } from "./numeros";
 
 /**
  * Piloto automático do lote: transforma os lançamentos internos (diário, pesagens,
@@ -456,7 +457,10 @@ export function calcularAutopilot(input: {
     add({
       id: "abate",
       prioridade: faltam <= 2 ? "alta" : "media",
-      titulo: faltam === 0 ? "Dia previsto de carregamento" : `Carregamento em ${faltam} dia(s)`,
+      titulo:
+        faltam === 0
+          ? "Dia previsto de carregamento"
+          : `Carregamento em ${qtd(faltam, "dia", "dias")}`,
       detalhe:
         faltam <= 3
           ? "Confirme horário com a integradora e monte o cronograma de jejum, caixas e caminhões."
@@ -491,7 +495,7 @@ export function calcularAutopilot(input: {
       titulo:
         racao.diasParaTroca === 0
           ? `Trocar para ração ${racao.proxima.toLowerCase()} hoje`
-          : `Troca para ração ${racao.proxima.toLowerCase()} em ${racao.diasParaTroca} dia(s)`,
+          : `Troca para ração ${racao.proxima.toLowerCase()} em ${qtd(racao.diasParaTroca, "dia", "dias")}`,
       detalhe:
         racao.sobraKg > 500
           ? `O silo deve sobrar ~${Math.round(racao.sobraKg).toLocaleString("pt-BR")} kg da fase atual: não peça mais desta ração e confirme a próxima carga com a fábrica.`

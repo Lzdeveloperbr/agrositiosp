@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, ShieldCheck, Info, TriangleAlert, ArrowRight } from "lucide-react";
 import { gerarAlertas, type Alerta, type Severidade } from "@/lib/alertas";
 import { useLotes, useEstoque, useFinanceiro, useTarefas } from "@/lib/state";
+import { qtd } from "@/lib/numeros";
 
 const ESTILO: Record<Severidade, { cls: string; icon: ElementType; label: string }> = {
   critico: {
@@ -57,7 +58,9 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
           </h2>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          {criticos > 0 && <Badge variant="destructive">{criticos} crítico(s)</Badge>}
+          {criticos > 0 && (
+            <Badge variant="destructive">{qtd(criticos, "crítico", "críticos")}</Badge>
+          )}
           {atencao > 0 && <Badge variant="secondary">{atencao} atenção</Badge>}
         </div>
       </div>

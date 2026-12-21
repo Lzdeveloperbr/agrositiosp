@@ -146,6 +146,8 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* O fundo só pinta dentro da caixa: sem essa folga, "g" e "j" perdem a perna. */
+  padding-bottom: 0.12em;
 }
 
 @utility ring-focus {

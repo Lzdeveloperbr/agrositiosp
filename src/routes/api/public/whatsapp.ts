@@ -9,6 +9,7 @@ import { diffDias } from "@/lib/data";
 import { calcularAutopilot } from "@/lib/lote-autopilot";
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import type { DailyEntry, Lote } from "@/lib/types";
+import { qtd } from "@/lib/numeros";
 
 const headers = { "Cache-Control": "no-store" };
 const selector = {
@@ -379,7 +380,11 @@ export const Route = createFileRoute("/api/public/whatsapp")({
               .order("data_entrada", { ascending: false })
               .limit(100);
             if (error) throw error;
-            return json({ ok: true, data, message: `${data?.length ?? 0} lote(s) encontrado(s).` });
+            return json({
+              ok: true,
+              data,
+              message: `${qtd(data?.length ?? 0, "lote encontrado", "lotes encontrados")}.`,
+            });
           }
           const row = await findLote(client, body.lote_id, body.numero_lote);
           if (!row)

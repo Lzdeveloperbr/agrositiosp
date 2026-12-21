@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDiario, useEstoque, useFinanceiro, useLotes, useTarefas } from "@/lib/state";
 import { hojeISO } from "@/lib/data";
+import { qtd } from "@/lib/numeros";
 import {
   ArrowRight,
   BookOpen,
@@ -81,7 +82,8 @@ export function OperationalOverview() {
             </div>
             <p className="text-3xl font-bold tabular-nums mt-2">{data.pendentes.length}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {data.atrasadas.length} atrasada(s) · {data.paraHoje.length} para hoje
+              {qtd(data.atrasadas.length, "atrasada", "atrasadas")} · {data.paraHoje.length} para
+              hoje
             </p>
           </Card>
         </Link>
@@ -103,7 +105,7 @@ export function OperationalOverview() {
             </div>
             <p className="text-2xl font-bold tabular-nums mt-2">{brl(data.valorAberto)}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {data.contasAbertas.length} lançamento(s) não pago(s)
+              {qtd(data.contasAbertas.length, "lançamento não pago", "lançamentos não pagos")}
             </p>
           </Card>
         </Link>
@@ -207,7 +209,7 @@ export function OperationalOverview() {
                   </p>
                   {d.fotos.length > 0 && (
                     <p className="text-[11px] text-primary mt-2">
-                      {d.fotos.length} foto(s) anexada(s)
+                      {qtd(d.fotos.length, "foto anexada", "fotos anexadas")}
                     </p>
                   )}
                 </Link>

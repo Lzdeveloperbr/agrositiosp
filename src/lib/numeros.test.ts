@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { lerCampoNumero, lerDecimal, numBR, numeroParaCampo, pctBR, reaisEixo } from "./numeros";
+import {
+  lerCampoNumero,
+  lerDecimal,
+  numBR,
+  numeroParaCampo,
+  pctBR,
+  qtd,
+  reaisEixo,
+} from "./numeros";
 
 describe("números no formato brasileiro", () => {
   it("reads typed decimals with comma or dot", () => {
@@ -30,6 +38,14 @@ describe("números no formato brasileiro", () => {
     expect(numeroParaCampo(3250)).toBe("3250");
     expect(numeroParaCampo(null)).toBe("");
     expect(numeroParaCampo(Number.NaN)).toBe("");
+  });
+
+  it("agrees the word with the quantity", () => {
+    expect(qtd(1, "dia", "dias")).toBe("1 dia");
+    expect(qtd(0, "dia", "dias")).toBe("0 dias");
+    expect(qtd(3, "ação", "ações")).toBe("3 ações");
+    expect(qtd(1200, "ave", "aves")).toBe("1.200 aves");
+    expect(qtd(1, "lote ativo", "lotes ativos")).toBe("1 lote ativo");
   });
 
   it("formats chart axes and percentages", () => {

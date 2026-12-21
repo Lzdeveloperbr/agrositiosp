@@ -7,6 +7,11 @@ export function numBR(v: unknown): string {
   return n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 }
 
+/** Quantidade com a palavra concordando: "1 dia", "3 dias", "1.200 aves" (zero vai no plural). */
+export function qtd(n: number, singular: string, plural: string): string {
+  return `${numBR(n)} ${Math.abs(n) === 1 ? singular : plural}`;
+}
+
 /** Valor em reais curto para eixos de gráfico: R$ 950, R$ 12 mil, R$ 1,5 mi. */
 export function reaisEixo(v: unknown): string {
   const n = Number(v);

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Cortes, calcularFases, diagnosticarDesempenho } from "@/lib/racao-desempenho";
 import { InputNumero } from "@/components/InputNumero";
+import { qtd } from "@/lib/numeros";
 
 const kg = (n: number) => `${Math.max(0, Math.round(n)).toLocaleString("pt-BR")} kg`;
 const brl = (n: number) =>
@@ -42,7 +43,7 @@ export function FasesRacaoPanel({
         />
         <Resumo
           titulo="Troca de ração em"
-          valor={fases.diasParaTroca === null ? "—" : `${fases.diasParaTroca} dia(s)`}
+          valor={fases.diasParaTroca === null ? "—" : qtd(fases.diasParaTroca, "dia", "dias")}
           sub={
             fases.proxima
               ? `para ${fases.proxima.nome} em ${dataCurta(fases.proxima.inicio)}`

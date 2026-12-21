@@ -9,6 +9,7 @@ import { savePdf } from "@/lib/pdfHistory";
 import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
 import { NOME_APP } from "@/lib/legal";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
+import { qtd } from "@/lib/numeros";
 
 export function WeeklyFlockReport({ lote }: { lote: Lote }) {
   const rows = useMemo(() => weeklyFlock(lote), [lote]);
@@ -169,7 +170,7 @@ export function WeeklyFlockReport({ lote }: { lote: Lote }) {
                   </Badge>
                   {r.missing > 0 && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {r.missing} dia(s) sem registro
+                      {qtd(r.missing, "dia sem registro", "dias sem registro")}
                     </p>
                   )}
                 </td>

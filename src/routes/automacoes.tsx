@@ -45,7 +45,7 @@ import { toast } from "sonner";
 import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import { lastWeighing, waterFeedRatio, missingDailyEntry } from "@/lib/automation-checks";
 import { refPesoG } from "@/lib/silo";
-import { decBR, numBR } from "@/lib/numeros";
+import { decBR, numBR, qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/automacoes")({
   head: () => ({
@@ -365,13 +365,13 @@ function AutomacoesPage() {
           if (atras.length)
             out.push({
               severidade: "critico",
-              mensagem: `${atras.length} aplicação(ões) atrasada(s).`,
+              mensagem: `${qtd(atras.length, "aplicação atrasada", "aplicações atrasadas")}.`,
               acao: { to: "/calendario-sanitario", label: "Sanitário" },
             });
           if (prox.length)
             out.push({
               severidade: "info",
-              mensagem: `${prox.length} aplicação(ões) nos próximos 30 dias.`,
+              mensagem: `${qtd(prox.length, "aplicação", "aplicações")} nos próximos 30 dias.`,
               acao: { to: "/calendario-sanitario", label: "Sanitário" },
             });
           return out;
@@ -393,13 +393,13 @@ function AutomacoesPage() {
           if (atr.length)
             out.push({
               severidade: "critico",
-              mensagem: `${atr.length} conta(s) atrasada(s).`,
+              mensagem: `${qtd(atr.length, "conta atrasada", "contas atrasadas")}.`,
               acao: { to: "/financeiro", label: "Financeiro" },
             });
           if (pend.length - atr.length > 0)
             out.push({
               severidade: "alerta",
-              mensagem: `${pend.length - atr.length} conta(s) vencendo em 7 dias.`,
+              mensagem: `${qtd(pend.length - atr.length, "conta vencendo", "contas vencendo")} em 7 dias.`,
               acao: { to: "/financeiro", label: "Financeiro" },
             });
           return out;
@@ -421,7 +421,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: faltam <= 2 ? "alerta" : "info",
-                mensagem: `Lote ${loteAtivo.numero}: ${faltam} dia(s) para o abate — confirmar horário de apanha e jejum com a integradora; não retirar água por conta própria.`,
+                mensagem: `Lote ${loteAtivo.numero}: ${qtd(faltam, "dia", "dias")} para o abate — confirmar horário de apanha e jejum com a integradora; não retirar água por conta própria.`,
                 acao: { to: "/manejo", label: "Manejo" },
               },
             ];

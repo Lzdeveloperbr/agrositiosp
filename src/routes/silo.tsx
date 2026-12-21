@@ -82,7 +82,7 @@ import {
   type PesagemSilo,
   type EntregaSilo,
 } from "@/lib/silo";
-import { numBR } from "@/lib/numeros";
+import { numBR, qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({
@@ -916,7 +916,7 @@ function SiloPage() {
                   {calc.previsaoPeso.map((p) => (
                     <Info
                       key={p.dias}
-                      label={`Em ${p.dias} dia(s) — D${p.idade}`}
+                      label={`Em ${qtd(p.dias, "dia", "dias")} — D${p.idade}`}
                       value={`${num(p.pesoG, 0)} g`}
                       hint={`ref ${num(p.refG, 0)} g`}
                     />

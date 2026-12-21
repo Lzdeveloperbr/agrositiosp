@@ -1,5 +1,6 @@
 import { refCA, type Linhagem, type Sexo } from "@/lib/silo";
 import { planoVentilacaoMinima } from "@/lib/linhagens";
+import { qtd } from "./numeros";
 
 /**
  * Planejamento de abate: simula cada dia possível de carregamento com a mesma previsão
@@ -157,7 +158,7 @@ export function planejarCarregamento(p: ParametrosCarregamento) {
     {
       quando: fimApanha,
       titulo: "Fim previsto da apanha",
-      detalhe: `${caminhoes} caminhão(ões), ${caixas.toLocaleString("pt-BR")} caixas.`,
+      detalhe: `${qtd(caminhoes, "caminhão", "caminhões")}, ${qtd(caixas, "caixa", "caixas")}.`,
     },
   ];
   return {
@@ -250,7 +251,7 @@ export function dimensionar(p: ParametrosDimensionamento): Checagem[] {
     });
     out.push({
       item: "Ventilação mínima",
-      valor: `${v.exaustoresNecessarios} exaustor(es) · ${v.segundosLigado1Exaustor}s a cada ${v.cicloSegundos}s`,
+      valor: `${qtd(v.exaustoresNecessarios, "exaustor", "exaustores")} · ${v.segundosLigado1Exaustor}s a cada ${v.cicloSegundos}s`,
       referencia: `${v.cfmTotalNecessario.toLocaleString("pt-BR")} CFM necessários`,
       ok: v.capacidadeOk,
     });

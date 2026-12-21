@@ -7,6 +7,7 @@ import { useLotes } from "@/lib/state";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { calcularResumoLote } from "@/lib/granja";
 import { hojeISO } from "@/lib/data";
+import { qtd } from "@/lib/numeros";
 import {
   Activity,
   AlertCircle,
@@ -66,7 +67,7 @@ export function AvicultureCommandCenter() {
         </div>
         {!carregando && (
           <Badge variant="outline" className="gap-1">
-            <Activity className="h-3 w-3" /> {rows.length} lote(s) ativo(s)
+            <Activity className="h-3 w-3" /> {qtd(rows.length, "lote ativo", "lotes ativos")}
           </Badge>
         )}
       </div>
@@ -168,7 +169,9 @@ export function AvicultureCommandCenter() {
                     </p>
                     {resumo.ultimaPesagem && (
                       <p className="mt-1 text-[11px] text-muted-foreground">
-                        Há {resumo.diasSemPesar} dia(s)
+                        {resumo.diasSemPesar === 0
+                          ? "Pesado hoje"
+                          : `Há ${qtd(resumo.diasSemPesar, "dia", "dias")}`}
                       </p>
                     )}
                   </div>

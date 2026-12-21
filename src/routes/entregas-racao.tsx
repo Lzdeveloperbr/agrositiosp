@@ -46,7 +46,7 @@ import autoTable from "jspdf-autotable";
 import { identidadeRelatorio } from "@/lib/relatorio-identidade";
 import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
-import { numBR } from "@/lib/numeros";
+import { numBR, qtd } from "@/lib/numeros";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
 import { InputNumero } from "@/components/InputNumero";
 
@@ -258,7 +258,11 @@ function EntregasRacaoPage() {
               </span>
               {entregasOutrosLotes.length > 0 && (
                 <Badge variant="secondary" className="text-[10px]">
-                  {entregasOutrosLotes.length} entrega(s) de outros lotes ocultas
+                  {qtd(
+                    entregasOutrosLotes.length,
+                    "entrega de outros lotes oculta",
+                    "entregas de outros lotes ocultas",
+                  )}
                 </Badge>
               )}
             </>

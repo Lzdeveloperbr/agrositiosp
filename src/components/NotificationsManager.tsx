@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useTarefas, useEstoque } from "@/lib/state";
 import { notifPermissao, pedirPermissao, notificar, notifSupportada } from "@/lib/notifications";
 import { toast } from "sonner";
+import { qtd } from "@/lib/numeros";
 
 export function NotificationsManager() {
   const [tarefas] = useTarefas();
@@ -25,7 +26,11 @@ export function NotificationsManager() {
         notificar(
           `tarefa-alta`,
           "✅ Tarefas urgentes",
-          `${pend.length} tarefa(s) de alta prioridade pendentes`,
+          qtd(
+            pend.length,
+            "tarefa de alta prioridade pendente",
+            "tarefas de alta prioridade pendentes",
+          ),
         );
       const baixo = estoque.filter((i) => i.minimo !== undefined && i.quantidade <= i.minimo);
       if (baixo.length > 0)

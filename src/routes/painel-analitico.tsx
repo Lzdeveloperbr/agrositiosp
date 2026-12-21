@@ -37,7 +37,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { numBR, reaisEixo } from "@/lib/numeros";
+import { numBR, qtd, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/painel-analitico")({
   head: () => ({
@@ -231,7 +231,11 @@ function PainelAnalitico() {
             icon={ClipboardList}
             label="Tarefas pendentes"
             value={String(pendentes)}
-            note={atrasadas ? `${atrasadas} atrasada(s) — revisar` : "Nenhuma tarefa atrasada"}
+            note={
+              atrasadas
+                ? `${qtd(atrasadas, "atrasada", "atrasadas")} — revisar`
+                : "Nenhuma tarefa atrasada"
+            }
             warning={atrasadas > 0}
           />
         </div>
@@ -373,8 +377,12 @@ function PainelAnalitico() {
               />
             )}
             <div className="mt-3 text-xs text-muted-foreground">
-              {producao.mortalidade.reduce((s, x) => s + x.aves, 0).toLocaleString("pt-BR")}{" "}
-              baixa(s) registradas no período
+              {qtd(
+                producao.mortalidade.reduce((s, x) => s + x.aves, 0),
+                "baixa registrada",
+                "baixas registradas",
+              )}{" "}
+              no período
             </div>
           </Card>
         </section>

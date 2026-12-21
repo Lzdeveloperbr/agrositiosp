@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { EVENTO_FILA, lerFila, sincronizarFila } from "@/lib/fila-lancamentos";
 import { EVENTO_SALVO } from "@/components/LancamentoRapido";
+import { qtd } from "@/lib/numeros";
 
 /**
  * Indicador de conexão e reenvio automático da fila de lançamentos.
@@ -22,7 +23,9 @@ export function StatusConexao({ className = "" }: { className?: string }) {
       try {
         const r = await sincronizarFila(client, fazendaId, operador || null);
         if (r.enviados) {
-          toast.success(`${r.enviados} lançamento(s) pendente(s) enviado(s)`);
+          toast.success(
+            qtd(r.enviados, "lançamento pendente enviado", "lançamentos pendentes enviados"),
+          );
           window.dispatchEvent(new CustomEvent(EVENTO_SALVO));
         }
         for (const x of r.recusados)
@@ -83,7 +86,7 @@ export function StatusConexao({ className = "" }: { className?: string }) {
       onClick={() => void enviar(true)}
       title={
         pendentes
-          ? `${pendentes} lançamento(s) guardado(s) no aparelho`
+          ? `${qtd(pendentes, "lançamento guardado", "lançamentos guardados")} no aparelho`
           : "Sem conexão com a internet"
       }
       className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-bold ${online ? "border-primary/30 bg-primary/10 text-primary" : "border-warning/60 bg-warning/15 text-warning-foreground"} ${className}`}

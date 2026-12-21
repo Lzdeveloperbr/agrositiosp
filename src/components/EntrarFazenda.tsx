@@ -11,6 +11,7 @@ import { CloudDownload, Copy, RefreshCw, Upload, Users } from "lucide-react";
 import { gerarCodigoAcessoSeguro } from "@/lib/codigo-fazenda";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
+import { qtd } from "@/lib/numeros";
 
 /** `onVoltar`: volta para a apresentação do app (quando a tela veio de lá). */
 export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
@@ -66,7 +67,9 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
       if (!entrou.ok)
         throw new Error(entrou.erro || "Granja importada, mas não foi possível entrar.");
       if (falhas)
-        toast.warning(`${r.nome} importada com ${total} registros. ${falhas} parte(s) não vieram.`);
+        toast.warning(
+          `${r.nome} importada com ${qtd(total, "registro", "registros")}. ${qtd(falhas, "parte não veio", "partes não vieram")}.`,
+        );
       else toast.success(`${r.nome} importada: ${total} registros. Código ${r.codigo}.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível importar a cópia.");

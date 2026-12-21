@@ -16,7 +16,7 @@ export const BANCO: Pergunta[] = [
     id: "g_mort",
     area: "Granja",
     tipo: "numero",
-    texto: "Quantas aves morreram hoje no(s) lote(s)?",
+    texto: "Quantas aves morreram hoje nos lotes?",
     unidade: "aves",
   },
   {

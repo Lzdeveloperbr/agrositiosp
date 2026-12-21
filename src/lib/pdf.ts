@@ -7,7 +7,7 @@ import { LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
 import { addDias, fmtData, hojeISO } from "@/lib/data";
 import { NOME_APP } from "@/lib/legal";
 import { identidadeRelatorio, linhaPropriedade } from "@/lib/relatorio-identidade";
-import { decBR, numBR } from "./numeros";
+import { decBR, numBR, qtd } from "./numeros";
 import { refMortalidadeAcumPct } from "./lote-autopilot";
 import { protegerTextoPdf } from "./pdf-texto";
 import { analisarRelatorioLote, type MedicaoRelatorio } from "./relatorio-lote";
@@ -1420,7 +1420,7 @@ export function gerarRelatorioAnimal(a: Animal) {
 
 export async function gerarRelatorioDiario(entries: DiarioEntry[], titulo = "Diário de Campo") {
   const doc = protegerTextoPdf(new jsPDF());
-  header(doc, titulo, `${entries.length} registro(s)`);
+  header(doc, titulo, qtd(entries.length, "registro", "registros"));
   let y = 58;
 
   for (const e of entries.slice().sort((a, b) => b.data.localeCompare(a.data))) {
@@ -1643,7 +1643,7 @@ export function gerarComparativoLotesPDF(dados: FechamentoLote[]) {
   const doc = protegerTextoPdf(new jsPDF({ orientation: "landscape" }));
   const fmt = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-  header(doc, "Comparativo de Lotes", `${dados.length} lote(s)`);
+  header(doc, "Comparativo de Lotes", qtd(dados.length, "lote", "lotes"));
 
   const totReceita = dados.reduce((s, d) => s + d.receitaEstimada, 0);
   const totCusto = dados.reduce((s, d) => s + d.custoTotal, 0);
