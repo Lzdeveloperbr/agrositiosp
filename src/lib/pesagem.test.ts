@@ -1,11 +1,39 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { histograma, mesclarPesagem, salvarPesagemNuvem, tamanhoAmostra } from "./pesagem";
+import {
+  histograma,
+  lerListaPesosG,
+  lerPesoAveG,
+  mesclarPesagem,
+  salvarPesagemNuvem,
+  tamanhoAmostra,
+} from "./pesagem";
 
 const am = (pesos: number[]) =>
   pesos.map((p, i) => ({ id: String(i), sexo: "misto" as const, pesoG: p }));
 
 describe("pesagem", () => {
+  it("reads a bird weight typed in grams or as the scale shows it in kg", () => {
+    expect(lerPesoAveG("2850")).toBe(2850);
+    expect(lerPesoAveG("2.850")).toBe(2850);
+    expect(lerPesoAveG("2850,5")).toBe(2850.5);
+    expect(lerPesoAveG("2,850")).toBe(2850);
+    expect(lerPesoAveG("2.85")).toBe(2850);
+    expect(lerPesoAveG("0,042")).toBe(42);
+    expect(lerPesoAveG("42")).toBe(42);
+    expect(lerPesoAveG("")).toBeNull();
+    expect(lerPesoAveG("abc")).toBeNull();
+  });
+
+  it("reads a pasted list of weights without splitting kg decimals", () => {
+    expect(lerListaPesosG("1850 1920\n1780;1900")).toEqual([1850, 1920, 1780, 1900]);
+    expect(lerListaPesosG("1850,1920,1780")).toEqual([1850, 1920, 1780]);
+    expect(lerListaPesosG("1850, 1920, ")).toEqual([1850, 1920]);
+    expect(lerListaPesosG("2,850; 2,91, 2.78")).toEqual([2850, 2910, 2780]);
+    expect(lerListaPesosG("2.850 3.010")).toEqual([2850, 3010]);
+    expect(lerListaPesosG("42,5 18500 x")).toEqual([42.5]);
+  });
+
   it("recommends 1% of live birds between 50 and 200", () => {
     expect(tamanhoAmostra(3000)).toBe(50);
     expect(tamanhoAmostra(12000)).toBe(120);

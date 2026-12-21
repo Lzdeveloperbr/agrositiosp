@@ -31,6 +31,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { resolveLinhagem } from "@/lib/linhagens";
 import { SeletorLote } from "@/components/SeletorLote";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/analise-aves")({
   head: () => ({
@@ -292,29 +293,35 @@ function AnaliseAvesPage() {
             </div>
             <div>
               <Label className="text-xs">Aves alojadas</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={ctx.qtdInicial || ""}
-                onChange={(e) => setCtx({ ...ctx, qtdInicial: Number(e.target.value) || 0 })}
+              <InputNumero
+                value={ctx.qtdInicial}
+                onValor={(v) =>
+                  setCtx((c) => ({ ...c, qtdInicial: Math.max(0, Math.round(v ?? 0)) }))
+                }
+                zeroVazio
+                milhar
               />
             </div>
             <div>
               <Label className="text-xs">Mortalidade acum.</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={ctx.mortalidadeAcum || ""}
-                onChange={(e) => setCtx({ ...ctx, mortalidadeAcum: Number(e.target.value) || 0 })}
+              <InputNumero
+                value={ctx.mortalidadeAcum}
+                onValor={(v) =>
+                  setCtx((c) => ({ ...c, mortalidadeAcum: Math.max(0, Math.round(v ?? 0)) }))
+                }
+                zeroVazio
+                milhar
               />
             </div>
             <div>
               <Label className="text-xs">Eliminados acum.</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={ctx.eliminadosAcum || ""}
-                onChange={(e) => setCtx({ ...ctx, eliminadosAcum: Number(e.target.value) || 0 })}
+              <InputNumero
+                value={ctx.eliminadosAcum}
+                onValor={(v) =>
+                  setCtx((c) => ({ ...c, eliminadosAcum: Math.max(0, Math.round(v ?? 0)) }))
+                }
+                zeroVazio
+                milhar
               />
             </div>
             <div>
@@ -343,13 +350,12 @@ function AnaliseAvesPage() {
             </div>
             <div>
               <Label className="text-xs">Peso médio real (g)</Label>
-              <Input
-                type="number"
-                inputMode="decimal"
-                value={ctx.pesoMedioRealG || ""}
-                onChange={(e) =>
-                  setCtx({ ...ctx, pesoMedioRealG: Number(e.target.value) || undefined })
+              <InputNumero
+                value={ctx.pesoMedioRealG}
+                onValor={(v) =>
+                  setCtx((c) => ({ ...c, pesoMedioRealG: v && v > 0 ? v : undefined }))
                 }
+                milhar
                 placeholder="opcional"
               />
             </div>

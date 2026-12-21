@@ -16,7 +16,7 @@ import { Scale, Plus, Trash2, Save, Undo2, Target } from "lucide-react";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { estatisticaAmostra } from "@/lib/uniformidade";
-import { histograma, salvarPesagemNuvem, tamanhoAmostra } from "@/lib/pesagem";
+import { histograma, lerPesoAveG, salvarPesagemNuvem, tamanhoAmostra } from "@/lib/pesagem";
 import { refPesoG } from "@/lib/silo";
 import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
@@ -105,9 +105,10 @@ function PesagemPro() {
   }, [amostras, carregado, chave]);
 
   function adicionar() {
-    const valor = Number(peso.replace(",", "."));
-    if (!Number.isFinite(valor) || valor < 20 || valor > 6000)
-      return toast.error("Informe um peso entre 20 g e 6.000 g");
+    // Aceita gramas ("2850", "2.850") ou o que a balança mostra em kg ("2,850").
+    const valor = lerPesoAveG(peso);
+    if (valor === null || valor < 20 || valor > 6000)
+      return toast.error("Informe um peso entre 20 g e 6.000 g (ou em kg, como 2,850)");
     setAmostras((a) => [...a, { id: uid(), sexo, pesoG: valor }]);
     setPeso("");
     pesoRef.current?.focus();

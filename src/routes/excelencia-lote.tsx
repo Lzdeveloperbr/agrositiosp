@@ -42,6 +42,8 @@ import {
 import { toast } from "sonner";
 import { diffDias } from "@/lib/data";
 import { decBR, numBR } from "@/lib/numeros";
+import { lerListaPesosG } from "@/lib/pesagem";
+import { estatisticaAmostra } from "@/lib/uniformidade";
 
 export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
@@ -225,22 +227,20 @@ function ExcelenciaLote() {
   // Pesagem amostral
   const [pesos, setPesos] = useState<string>("");
   const amostra = useMemo(() => {
-    const arr = pesos
-      .split(/[\s,;\n]+/)
-      .map((v) => parseFloat(v.replace(",", ".")))
-      .filter((n) => !isNaN(n) && n > 0);
-    if (!arr.length) return null;
-    const n = arr.length;
-    const media = arr.reduce((a, b) => a + b, 0) / n;
-    const variancia = arr.reduce((a, b) => a + (b - media) ** 2, 0) / n;
-    const dp = Math.sqrt(variancia);
-    const cv = (dp / media) * 100;
-    const min = Math.min(...arr);
-    const max = Math.max(...arr);
-    // Uniformidade clássica: % de aves dentro de ±10% da média
-    const dentro = arr.filter((v) => Math.abs(v - media) <= media * 0.1).length;
-    const unif = (dentro / n) * 100;
-    return { n, media, dp, cv, min, max, unif };
+    // "2.850" vale 2850 g e "2,850" (kg da balança) também; vírgula entre aves separa.
+    const arr = lerListaPesosG(pesos);
+    // Mesmo cálculo da pesagem individual (desvio amostral e ±10% da média).
+    const e = estatisticaAmostra(arr);
+    if (!e) return null;
+    return {
+      n: e.n,
+      media: e.media,
+      dp: e.desvio,
+      cv: e.cvPct,
+      min: Math.min(...arr),
+      max: Math.max(...arr),
+      unif: e.uniformidadePct,
+    };
   }, [pesos]);
 
   // Biossegurança score
@@ -535,7 +535,7 @@ function ExcelenciaLote() {
                     </div>
                     <div className="text-xl font-bold">{decBR(amostra.unif, 0)}%</div>
                     <div className="text-[10px] text-muted-foreground">
-                      Mín {amostra.min} / Máx {amostra.max}g
+                      Mín {numBR(amostra.min)} g · Máx {numBR(amostra.max)} g
                     </div>
                   </div>
                 </div>

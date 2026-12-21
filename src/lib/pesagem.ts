@@ -1,8 +1,34 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
 import type { DailyEntry } from "@/lib/types";
+import { lerCampoNumero } from "@/lib/numeros";
 
 export type AmostraAve = NonNullable<DailyEntry["amostraPesagem"]>[number];
+
+/**
+ * Peso de uma ave digitado em gramas ("2850", "2.850") ou como a balança mostra em kg ("2,850",
+ * "2.85"): nenhum frango pesa menos de 20 g, então valores abaixo disso são lidos como kg.
+ * Devolve gramas, ou null se não há número.
+ */
+export function lerPesoAveG(texto: string): number | null {
+  const v = lerCampoNumero(texto, true);
+  if (v === null || !(v > 0)) return null;
+  return v < 20 ? Math.round(v * 1000) : v;
+}
+
+/**
+ * Lista de pesos colada ou digitada (espaço, linha, ponto e vírgula ou vírgula entre as aves):
+ * "1850 1920", "1850,1920" e "2,850; 2,910" (kg com vírgula decimal) dão gramas. Pesos fora de
+ * 20 g a 6.000 g ficam de fora.
+ */
+export function lerListaPesosG(texto: string): number[] {
+  return texto
+    .split(/[\s;]+/)
+    .map((t) => t.replace(/^,+|,+$/g, ""))
+    .flatMap((t) => (/^\d{1,2},\d+$/.test(t) ? [t] : t.split(",")))
+    .map(lerPesoAveG)
+    .filter((n): n is number => n !== null && n >= 20 && n <= 6000);
+}
 
 /** Amostra recomendada: 1% das aves vivas, no mínimo 50 e no máximo 200. */
 export function tamanhoAmostra(avesVivas: number) {
