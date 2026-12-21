@@ -2,6 +2,7 @@ import type { ClienteNuvem } from "@/lib/cloud/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { DailyEntry } from "@/lib/types";
 import { lerCampoNumero } from "@/lib/numeros";
+import { mensagemDeErro } from "@/lib/erros";
 
 export type AmostraAve = NonNullable<DailyEntry["amostraPesagem"]>[number];
 
@@ -90,7 +91,7 @@ export async function salvarPesagemNuvem(
       .select("*")
       .eq("id", loteId)
       .maybeSingle();
-    if (error) return { ok: false as const, erro: error.message };
+    if (error) return { ok: false as const, erro: mensagemDeErro(error) };
     if (!row) return { ok: false as const, erro: "Lote não encontrado." };
     if ((row as { encerrado?: boolean }).encerrado)
       return { ok: false as const, erro: "Lote encerrado: alterações bloqueadas." };
@@ -106,7 +107,7 @@ export async function salvarPesagemNuvem(
       .eq("updated_at", row.updated_at)
       .select("*")
       .maybeSingle();
-    if (e2) return { ok: false as const, erro: e2.message };
+    if (e2) return { ok: false as const, erro: mensagemDeErro(e2) };
     if (gravado) return { ok: true as const, row: gravado as Record<string, unknown> };
   }
   return {

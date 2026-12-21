@@ -23,6 +23,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { uid } from "@/lib/storage";
 import type { DailyEntry } from "@/lib/types";
 import { toast } from "sonner";
+import { mensagemDeErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/pesagem-pro")({
   head: () => ({
@@ -136,7 +137,7 @@ function PesagemPro() {
       const r = await salvarPesagemNuvem(client, lote.id, data, amostras, operador || null).catch(
         (e: unknown) => ({
           ok: false as const,
-          erro: e instanceof Error ? e.message : "Falha de conexão",
+          erro: mensagemDeErro(e, "Falha de conexão."),
         }),
       );
       if (!r.ok) {

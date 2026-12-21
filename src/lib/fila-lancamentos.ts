@@ -9,6 +9,7 @@ import {
   CAMPOS_MEDICAO,
   type FormLancamento,
 } from "@/lib/lancamento-rapido";
+import { mensagemDeErro } from "@/lib/erros";
 
 /**
  * Fila de lançamentos do dia. Todo lançamento passa por ela: é gravado no aparelho e
@@ -100,7 +101,7 @@ export async function enviarItem(
       .select("*")
       .eq("id", item.loteId)
       .maybeSingle();
-    if (error) return { ok: false, definitivo: false, erro: error.message };
+    if (error) return { ok: false, definitivo: false, erro: mensagemDeErro(error) };
     if (!row) return { ok: false, definitivo: true, erro: "Lote não encontrado." };
     const r = row as LoteRow;
     const entries = (Array.isArray(r.entries) ? r.entries : []) as DailyEntry[];
@@ -127,7 +128,7 @@ export async function enviarItem(
         .eq("updated_at", r.updated_at)
         .select("*")
         .maybeSingle();
-      if (e2) return { ok: false, definitivo: false, erro: e2.message };
+      if (e2) return { ok: false, definitivo: false, erro: mensagemDeErro(e2) };
       if (!data) continue; // outro aparelho gravou antes: relê e mescla de novo
       atualizado = data;
     }
@@ -140,7 +141,7 @@ export async function enviarItem(
         .eq("lote_id", r.id)
         .eq("data", item.form.data)
         .maybeSingle();
-      if (e3) return { ok: false, definitivo: false, erro: e3.message };
+      if (e3) return { ok: false, definitivo: false, erro: mensagemDeErro(e3) };
       const muda =
         !existente ||
         Object.entries(patch).some(([k, v]) => (existente as Record<string, unknown>)[k] !== v);
@@ -157,7 +158,7 @@ export async function enviarItem(
           },
           { onConflict: "lote_id,data" },
         );
-        if (e4) return { ok: false, definitivo: false, erro: e4.message };
+        if (e4) return { ok: false, definitivo: false, erro: mensagemDeErro(e4) };
       }
     }
     return { ok: true, row: m.mudou ? atualizado : null };
@@ -187,7 +188,7 @@ export async function sincronizarFila(
       const r: ResultadoEnvio = await enviarItem(client, item, autor).catch((e: unknown) => ({
         ok: false as const,
         definitivo: false,
-        erro: e instanceof Error ? e.message : "Falha de conexão",
+        erro: mensagemDeErro(e, "Falha de conexão."),
       }));
       const fila = lerFila(fazendaId);
       if (r.ok) {

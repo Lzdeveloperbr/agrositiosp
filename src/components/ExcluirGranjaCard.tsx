@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { excluirGranja } from "@/lib/granja-exclusao.functions";
 import { baixarCopiaGranja } from "@/lib/exportar-granja";
+import { mensagemDeErro } from "@/lib/erros";
 
 /** Remove do aparelho o que pertence à granja apagada (fila, rascunhos, preferências). */
 function limparAparelho(fazendaId: string) {
@@ -63,7 +64,7 @@ export function ExcluirGranjaCard() {
       sair();
       void navigate({ to: "/" });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível excluir.");
+      toast.error(mensagemDeErro(e, "Não foi possível excluir."));
     } finally {
       setExcluindo(false);
     }

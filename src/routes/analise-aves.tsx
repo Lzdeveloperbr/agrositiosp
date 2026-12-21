@@ -32,6 +32,7 @@ import { resolveLinhagem } from "@/lib/linhagens";
 import { SeletorLote } from "@/components/SeletorLote";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
 import { InputNumero } from "@/components/InputNumero";
+import { mensagemDeErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/analise-aves")({
   head: () => ({
@@ -165,8 +166,9 @@ function AnaliseAvesPage() {
       setTexto(r.texto);
       toast.success("Laudo gerado");
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Erro inesperado");
-      toast.error(e instanceof Error ? e.message : "Falha na análise");
+      const msg = mensagemDeErro(e, "A análise não ficou pronta. Tente de novo.");
+      setErro(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

@@ -38,6 +38,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import logo from "@/assets/logo-aviario-pro.webp";
+import { mensagemDeErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/agro-ia")({
   head: () => ({
@@ -117,7 +118,7 @@ function AgroIAPage() {
   const { messages, setMessages, sendMessage, status, stop } = useChat({
     id: storageKey,
     transport,
-    onError: (err) => setError(err.message),
+    onError: (err) => setError(mensagemDeErro(err, "O assistente não respondeu. Tente de novo.")),
     onFinish: () => inputRef.current?.focus(),
   });
   const loading = status === "submitted" || status === "streaming";

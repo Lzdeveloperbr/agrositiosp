@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { gerarInsightAgro } from "@/lib/ai.functions";
 import { useFazenda } from "@/lib/cloud/fazenda";
+import { mensagemDeErro } from "@/lib/erros";
 
 export function AIInsightsCard({ context }: { context: string }) {
   const fn = useServerFn(gerarInsightAgro);
@@ -19,7 +20,7 @@ export function AIInsightsCard({ context }: { context: string }) {
       const r = await fn({ data: { codigo: codigo ?? "", context } });
       setTexto(r.texto);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao gerar análise");
+      toast.error(mensagemDeErro(e, "Não foi possível gerar a análise."));
     } finally {
       setLoading(false);
     }

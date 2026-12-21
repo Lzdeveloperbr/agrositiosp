@@ -49,6 +49,7 @@ import { fmtData, hojeISO, isoLocal } from "@/lib/data";
 import { numBR, qtd } from "@/lib/numeros";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
 import { InputNumero } from "@/components/InputNumero";
+import { mensagemDeErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({
@@ -190,7 +191,7 @@ function EntregasRacaoPage() {
       .select()
       .single();
     if (error) {
-      toast.error("Erro: " + error.message);
+      toast.error(mensagemDeErro(error, "Não foi possível registrar a entrega."));
       return;
     }
     setEntregas((prev) => [data, ...prev]);
@@ -201,7 +202,7 @@ function EntregasRacaoPage() {
     const qual = e ? ` de ${fmtData(e.data)} (${fmtKg(Number(e.quantidade_kg) || 0)})` : "";
     if (!confirm(`Excluir a entrega${qual}? O estoque do silo é recalculado sem ela.`)) return;
     const { error } = await client.from("entregas_racao").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(mensagemDeErro(error, "Não foi possível excluir a entrega."));
     setEntregas((prev) => prev.filter((e) => e.id !== id));
   }
 
@@ -453,7 +454,7 @@ function EntregaForm({
       setF((prev) => ({ ...prev, [field]: url }));
       toast.success(field === "documento_url" ? "Nota enviada" : "Foto do caminhão enviada");
     } catch (err) {
-      toast.error("Erro no upload: " + (err instanceof Error ? err.message : String(err)));
+      toast.error(`Foto não enviada: ${mensagemDeErro(err, "tente de novo.")}`);
     } finally {
       setUp(false);
     }

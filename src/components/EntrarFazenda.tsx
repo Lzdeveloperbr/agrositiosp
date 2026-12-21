@@ -12,6 +12,7 @@ import { gerarCodigoAcessoSeguro } from "@/lib/codigo-fazenda";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 import { qtd } from "@/lib/numeros";
+import { mensagemDeErro } from "@/lib/erros";
 
 /** `onVoltar`: volta para a apresentação do app (quando a tela veio de lá). */
 export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
@@ -73,7 +74,7 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
         );
       else toast.success(`${r.nome} importada: ${total} registros. Código ${r.codigo}.`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível importar a cópia.");
+      toast.error(mensagemDeErro(e, "Não foi possível importar a cópia."));
     } finally {
       setImportando(false);
       if (arquivo.current) arquivo.current.value = "";

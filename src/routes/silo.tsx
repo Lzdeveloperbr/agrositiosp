@@ -85,6 +85,7 @@ import {
   type EntregaSilo,
 } from "@/lib/silo";
 import { numBR, qtd } from "@/lib/numeros";
+import { mensagemDeErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({
@@ -341,10 +342,12 @@ function SiloPage() {
     };
     if (cfgId) {
       const { error } = await client.from("silo_config").update(row).eq("id", cfgId);
-      if (error) return toast.error(error.message);
+      if (error)
+        return toast.error(mensagemDeErro(error, "Não foi possível salvar os parâmetros."));
     } else {
       const { data, error } = await client.from("silo_config").insert(row).select().single();
-      if (error) return toast.error(error.message);
+      if (error)
+        return toast.error(mensagemDeErro(error, "Não foi possível salvar os parâmetros."));
       setCfgId(data.id);
     }
     toast.success("Parâmetros do silo salvos");
@@ -367,7 +370,7 @@ function SiloPage() {
       })
       .select()
       .single();
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(mensagemDeErro(error, "Não foi possível registrar a pesagem."));
     setPesagens((prev) => [...prev, data].sort((a, b) => a.medido_em.localeCompare(b.medido_em)));
     toast.success("Pesagem registrada — modelo recalibrado");
   }
@@ -375,7 +378,7 @@ function SiloPage() {
   async function delPesagem(id: string) {
     if (!confirm("Excluir esta pesagem do silo?")) return;
     const { error } = await client.from("silo_pesagens").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(mensagemDeErro(error, "Não foi possível excluir a pesagem."));
     setPesagens((prev) => prev.filter((p) => p.id !== id));
   }
 

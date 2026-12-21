@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { getCloudClient, publicClient, type ClienteNuvem } from "./client";
+import { mensagemDeErro } from "@/lib/erros";
 
 export type Coords = { lat: number; lon: number; cidade?: string };
 
@@ -113,7 +114,7 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
   const entrar = async (cod: string) => {
     const code = cod.trim().toUpperCase();
     const { data, error } = await publicClient.rpc("entrar_fazenda", { p_codigo: code });
-    if (error) return { ok: false, erro: error.message };
+    if (error) return { ok: false, erro: mensagemDeErro(error, "Não foi possível entrar.") };
     const row = data?.[0];
     if (!row) return { ok: false, erro: "Código não encontrado" };
     applyAccess(code, row);
@@ -126,9 +127,10 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
       p_nome: nome.trim(),
       p_codigo: code,
     });
-    if (error) return { ok: false, erro: error.message };
+    if (error)
+      return { ok: false, erro: mensagemDeErro(error, "Não foi possível criar a granja.") };
     const row = data?.[0];
-    if (!row) return { ok: false, erro: "Não foi possível criar" };
+    if (!row) return { ok: false, erro: "Não foi possível criar a granja." };
     applyAccess(code, row);
     return { ok: true };
   };
@@ -141,7 +143,8 @@ export function FazendaProvider({ children }: { children: ReactNode }) {
       p_novo_codigo: novo,
       p_confirmacao: confirmacao.trim(),
     });
-    if (error) return { ok: false, erro: error.message };
+    if (error)
+      return { ok: false, erro: mensagemDeErro(error, "Não foi possível trocar o código.") };
     const row = data?.[0];
     if (!row) return { ok: false, erro: "Não foi possível atualizar o código da granja." };
     applyAccess(novo, row);
