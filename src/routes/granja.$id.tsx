@@ -40,6 +40,7 @@ import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, SEXO_LABEL, refPesoG } from "@/lib/silo";
 import { InputNumero } from "@/components/InputNumero";
+import { numBR } from "@/lib/numeros";
 
 export const Route = createFileRoute("/granja/$id")({
   head: () => ({
@@ -537,8 +538,10 @@ function ConfigRemuneracao({
     if (typeof window === "undefined") return "";
     return localStorage.getItem(`granja:${k}:${loteId}`) || "";
   };
-  const [precoAve, setPrecoAve] = useState(readNum("precoAve", 2.14));
-  const [pctIntegrado, setPctIntegrado] = useState(readNum("pctIntegrado", 14));
+  // Sem valor salvo o campo fica vazio (o exemplo aparece só como dica), para o padrão nunca
+  // ser gravado como se fosse o contrato da granja.
+  const [precoAve, setPrecoAve] = useState(readNum("precoAve", 0));
+  const [pctIntegrado, setPctIntegrado] = useState(readNum("pctIntegrado", 0));
   const [areaM2, setAreaM2] = useState(readNum("areaM2", 0));
   const [custoEnergia, setCustoEnergia] = useState(readNum("custoEnergia", 0));
   const [custoCama, setCustoCama] = useState(readNum("custoCama", 0));
@@ -568,6 +571,7 @@ function ConfigRemuneracao({
   const custos = custoEnergia + custoCama + custoMaoObra + custoOutros;
   const lucro = receita - custos;
   const densidade = areaM2 > 0 ? vivas / areaM2 : 0;
+  const configurado = precoAve > 0 && pctIntegrado > 0;
 
   return (
     <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
@@ -652,19 +656,24 @@ function ConfigRemuneracao({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <MiniStat
           label="Ganho frigorífico"
-          value={`R$ ${ganhoFrig.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`}
-          sub={`${vivas.toLocaleString("pt-BR")} × ${reais(precoAve)}`}
+          value={precoAve > 0 ? reais(ganhoFrig) : "—"}
+          sub={
+            precoAve > 0
+              ? `${vivas.toLocaleString("pt-BR")} × ${reais(precoAve)}`
+              : "informe o preço por ave"
+          }
         />
         <MiniStat
-          label={`Sua parte (${pctIntegrado.toLocaleString("pt-BR")}%)`}
-          value={`R$ ${receita.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`}
+          label={pctIntegrado > 0 ? `Sua parte (${numBR(pctIntegrado)}%)` : "Sua parte"}
+          value={configurado ? reais(receita) : "—"}
+          sub={configurado ? undefined : "informe preço e %"}
           tone="primary"
         />
         <MiniStat
           label="Lucro líquido"
-          value={`R$ ${lucro.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`}
-          sub={`− R$ ${custos.toLocaleString("pt-BR")} custos`}
-          tone={lucro >= 0 ? "ok" : "bad"}
+          value={configurado ? reais(lucro) : "—"}
+          sub={`− ${reais(custos)} custos`}
+          tone={!configurado ? undefined : lucro >= 0 ? "ok" : "bad"}
         />
         <MiniStat
           label="Densidade"
@@ -673,7 +682,7 @@ function ConfigRemuneracao({
               ? `${densidade.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} aves/m²`
               : "—"
           }
-          sub={areaM2 > 0 ? `${areaM2} m²` : "cadastre área"}
+          sub={areaM2 > 0 ? `${numBR(areaM2)} m²` : "cadastre área"}
         />
       </div>
 
@@ -681,7 +690,7 @@ function ConfigRemuneracao({
         <Button onClick={save}>Salvar configurações</Button>
         <span className="text-xs text-muted-foreground self-center">
           Peso vivo atual: {pesoVivoKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg ·
-          Sua parte por kg vivo: {pesoVivoKg > 0 ? reais(receita / pesoVivoKg) : "—"}
+          Sua parte por kg vivo: {configurado && pesoVivoKg > 0 ? reais(receita / pesoVivoKg) : "—"}
         </span>
       </div>
     </Card>

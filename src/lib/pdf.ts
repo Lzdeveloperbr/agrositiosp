@@ -177,8 +177,9 @@ function getLoteRemuneracao(loteId: string) {
     return v !== null && v !== "";
   };
   return {
-    // Sem preço nem percentual salvos no aparelho, os valores abaixo são só o padrão do formulário.
-    configurado: tem("precoAve") || tem("pctIntegrado"),
+    // A parte do integrado só é calculada com preço por ave e percentual salvos no aparelho;
+    // sem os dois, os valores abaixo são só exemplos e o PDF mostra o aviso para configurar.
+    configurado: tem("precoAve") && tem("pctIntegrado"),
     precoAve: n("precoAve", 2.14),
     pctIntegrado: n("pctIntegrado", 14),
     custoEnergia: n("custoEnergia", 0),
