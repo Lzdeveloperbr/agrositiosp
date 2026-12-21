@@ -9,10 +9,10 @@
 // perfil de consumo por hora, mortalidade/descartes por data e calibração
 // bayesiana simples pela última pesagem física do silo.
 // ============================================================================
-import { diffDias, isoLocal, parseData } from "@/lib/data";
+import { diffDias, fmtDataHora, isoLocal, parseData } from "@/lib/data";
 import { criarProjecaoPeso } from "@/lib/projecaoPeso";
 import { dailyTable, ROSS_AP95_WEIGHTS, ROSS_AP95_FEED } from "./ross-ap95";
-import { decBR } from "./numeros";
+import { decBR, numBR } from "./numeros";
 
 // ---------- Curvas de referência (g/ave) ----------
 export type Linhagem = "cobb500" | "ross308" | "ross_ap95";
@@ -696,19 +696,19 @@ export function calcularSilo(inp: SiloInput) {
     alertas.push({
       nivel: "critico",
       titulo: "🔴 Estoque crítico",
-      detalhe: `Restam ${Math.round(estoqueAtualKg)} kg. Pedir ração imediatamente.`,
+      detalhe: `Restam ${numBR(Math.round(estoqueAtualKg))} kg. Pedir ração imediatamente.`,
     });
   else if (estoqueAtualKg <= cfg.estoqueMinimoKg)
     alertas.push({
       nivel: "alto",
       titulo: "🟠 Estoque baixo",
-      detalhe: `Abaixo do mínimo de ${cfg.estoqueMinimoKg} kg. Pedido recomendado.`,
+      detalhe: `Abaixo do mínimo de ${numBR(cfg.estoqueMinimoKg)} kg. Pedido recomendado.`,
     });
   else if (dataPedido && (dataPedido.getTime() - agora.getTime()) / 3600000 <= proximaEntregaEm)
     alertas.push({
       nivel: "medio",
       titulo: "🟡 Pedido se aproximando",
-      detalhe: `Estoque mínimo previsto para ${dataPedido.toLocaleString("pt-BR")}.`,
+      detalhe: `Estoque mínimo previsto para ${fmtDataHora(dataPedido)}.`,
     });
   else
     alertas.push({

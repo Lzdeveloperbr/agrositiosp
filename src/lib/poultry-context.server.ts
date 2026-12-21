@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { DailyEntry, Lote } from "@/lib/types";
 import { calcularResumoLote, dataDeReferencia } from "@/lib/granja";
-import { hojeSaoPaulo, meioDiaSaoPaulo } from "@/lib/data";
+import { hojeSaoPaulo, meioDiaSaoPaulo, noRelogioDeSaoPaulo } from "@/lib/data";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
 import { weeklyFlock } from "./weekly-flock";
 import { calcularAutopilot, refMortalidadeAcumPct } from "./lote-autopilot";
@@ -84,6 +84,8 @@ export async function getPoultryContext(
       "A consulta dos dados do lote falhou. Nenhuma estimativa foi apresentada como medição.",
     );
   const now = new Date();
+  // Relógio de Brasília (o servidor roda em UTC): mesma idade das aves, consumo e estoque do app.
+  const agora = noRelogioDeSaoPaulo(now);
   const lote: Lote = {
     id: row.id,
     numero: row.numero,
@@ -119,7 +121,7 @@ export async function getPoultryContext(
       }
     : CFG_PADRAO;
   const silo = calcularSilo({
-    agora: now,
+    agora,
     alojamento: lote.dataEntrada,
     qtdInicial: lote.quantidadeInicial,
     previsaoAbateDias: lote.previsaoAbateDias,
@@ -133,7 +135,7 @@ export async function getPoultryContext(
     })),
     pesagens: (pes.data ?? []).map((p) => ({
       id: p.id,
-      medidoEm: p.medido_em,
+      medidoEm: noRelogioDeSaoPaulo(new Date(p.medido_em)).toISOString(),
       kg: Number(p.estoque_kg),
     })),
     cfg,
@@ -144,7 +146,7 @@ export async function getPoultryContext(
   const fases = temSilo
     ? calcularFases({
         alojamento: lote.dataEntrada,
-        agora: now,
+        agora,
         abateDias: lote.previsaoAbateDias || 42,
         cortes: CORTES_PADRAO,
         estoqueAtualKg: silo.estoqueAtualKg,

@@ -5,11 +5,11 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { calcularResumoLote, dataDeReferencia } from "@/lib/granja";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
-import { diffDias, hojeSaoPaulo, meioDiaSaoPaulo } from "@/lib/data";
+import { diffDias, fmtData, hojeSaoPaulo, meioDiaSaoPaulo, noRelogioDeSaoPaulo } from "@/lib/data";
 import { calcularAutopilot } from "@/lib/lote-autopilot";
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import type { DailyEntry, Lote } from "@/lib/types";
-import { qtd } from "@/lib/numeros";
+import { decBR, qtd } from "@/lib/numeros";
 
 const headers = { "Cache-Control": "no-store" };
 const selector = {
@@ -150,8 +150,8 @@ function summary(row: LoteRow) {
   const alertas: string[] = [];
   if (s.diasSemPesar >= 7) alertas.push(`Pesagem atrasada há ${s.diasSemPesar} dias.`);
   if (s.diferencaPesoPct != null && s.diferencaPesoPct <= -7)
-    alertas.push(`Peso ${Math.abs(s.diferencaPesoPct).toFixed(1)}% abaixo da meta.`);
-  if (s.mortalidadePct >= 5) alertas.push(`Baixas acumuladas em ${s.mortalidadePct.toFixed(2)}%.`);
+    alertas.push(`Peso ${decBR(Math.abs(s.diferencaPesoPct), 1)}% abaixo da meta.`);
+  if (s.mortalidadePct >= 5) alertas.push(`Baixas acumuladas em ${decBR(s.mortalidadePct, 2)}%.`);
   return {
     id: row.id,
     numero: row.numero,
@@ -222,8 +222,10 @@ async function context(client: FarmClient, row: LoteRow, limit = 30) {
       }
     : CFG_PADRAO;
   // A entrega possui apenas data; created_at indica quando o registro foi salvo, não a chegada do caminhão.
+  // Relógio de Brasília (o servidor roda em UTC): mesma idade das aves, consumo e estoque do app.
+  const agora = noRelogioDeSaoPaulo(new Date());
   const silo = calcularSilo({
-    agora: new Date(),
+    agora,
     alojamento: row.data_entrada,
     qtdInicial: row.quantidade_inicial,
     previsaoAbateDias: row.previsao_abate_dias,
@@ -237,7 +239,7 @@ async function context(client: FarmClient, row: LoteRow, limit = 30) {
     })),
     pesagens: (weighings.data ?? []).map((p) => ({
       id: p.id,
-      medidoEm: p.medido_em,
+      medidoEm: noRelogioDeSaoPaulo(new Date(p.medido_em)).toISOString(),
       kg: Number(p.estoque_kg),
     })),
     cfg,
@@ -249,7 +251,7 @@ async function context(client: FarmClient, row: LoteRow, limit = 30) {
   const fases = temSilo
     ? calcularFases({
         alojamento: row.data_entrada,
-        agora: new Date(),
+        agora,
         abateDias: row.previsao_abate_dias || 42,
         cortes: CORTES_PADRAO,
         estoqueAtualKg: silo.estoqueAtualKg,
@@ -548,7 +550,7 @@ export const Route = createFileRoute("/api/public/whatsapp")({
           return json({
             ok: true,
             data: summary(updated),
-            message: `Dados de ${body.data} registrados no lote ${row.numero} (D${diffDias(row.data_entrada, body.data)}), sem duplicidade.`,
+            message: `Dados de ${fmtData(body.data)} registrados no lote ${row.numero} (D${diffDias(row.data_entrada, body.data)}), sem duplicidade.`,
           });
         } catch (error) {
           console.error("Bot farm API", error instanceof Error ? error.message : error);

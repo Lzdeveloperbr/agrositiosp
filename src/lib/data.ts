@@ -41,6 +41,35 @@ export function hojeSaoPaulo(agora: Date = new Date()): string {
 }
 
 /**
+ * O mesmo instante no relógio de Brasília, como data local do processo. O servidor roda em UTC e
+ * lê as datas dos registros (alojamento, entregas) como meia-noite local; passando também os
+ * instantes reais (agora, pesagens do silo) por aqui, idade das aves, consumo do dia e estoque
+ * saem iguais aos do app no Brasil. Num processo já no horário de Brasília, não muda nada.
+ */
+export function noRelogioDeSaoPaulo(instante: Date): Date {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(instante);
+  const p = Object.fromEntries(partes.map((x) => [x.type, Number(x.value)]));
+  return new Date(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second,
+    instante.getMilliseconds(),
+  );
+}
+
+/**
  * Meio-dia do dia de hoje em Brasília, como data local. No servidor (UTC), as contas por dia
  * (idade do lote, registros até hoje) caem assim no mesmo dia que a pessoa vê no app.
  */
