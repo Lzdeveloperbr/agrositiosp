@@ -1,11 +1,10 @@
 import type { ElementType, ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -15,7 +14,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLoteEmFoco } from "@/lib/lote-foco";
-import { useLotes, useFinanceiro, useEstoque } from "@/lib/state";
+import { useLotes, useFinanceiro, useEstoque, estadoConjunto } from "@/lib/state";
+import { CarregandoDados } from "@/components/CarregandoDados";
+import { precoKgVivoAtual } from "@/lib/precos-lote";
 import { TrendingUp, TrendingDown, Bird, Wallet, Percent, Scale, ArrowRight } from "lucide-react";
 import {
   BarChart,
@@ -58,9 +59,12 @@ const dec2 = (v: number) =>
   v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function CustosPage() {
-  const [lotes] = useLotes();
-  const [fin] = useFinanceiro();
-  const [estoque] = useEstoque();
+  const [lotes, , estadoLotes] = useLotes();
+  const [fin, , estadoFin] = useFinanceiro();
+  const [estoque, , estadoEstoque] = useEstoque();
+  // Despesas e estoque entram nas contas: sem eles, os números sairiam zerados.
+  const estado = estadoConjunto(estadoLotes, estadoFin, estadoEstoque);
+  const idLote = useId();
   // Sem escolha na tela, vale o lote em foco (os lotes chegam depois da primeira renderização).
   const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
   const [loteId, setLoteId] = useState<string>("");
@@ -119,9 +123,10 @@ function CustosPage() {
       0,
     );
 
-    // Valor das aves pelo peso da última pesagem (no lote encerrado, o peso final).
-    // Receita lançada no financeiro, quando houver, vale mais que a estimativa.
-    const precoKg = lote.precoKgVivo ?? 0;
+    // Valor das aves pelo peso da última pesagem (no lote encerrado, o peso final), com o preço
+    // do kg vivo de Resultado do lote. Receita lançada no financeiro vale mais que a estimativa.
+    const preco = precoKgVivoAtual();
+    const precoKg = preco.valor;
     const receitaPrevista = totalRec > 0 ? totalRec : vivas * pesoKg * precoKg;
     const margemPrevista = receitaPrevista - totalDesp;
     const margemPct = receitaPrevista > 0 ? (margemPrevista / receitaPrevista) * 100 : 0;
@@ -148,6 +153,7 @@ function CustosPage() {
       catData,
       kgRacao,
       precoKg,
+      precoExemplo: preco.exemplo,
       receitaPrevista,
       margemPrevista,
       margemPct,
@@ -168,7 +174,9 @@ function CustosPage() {
             </p>
           </div>
           <div className="min-w-[220px]">
-            <Label className="text-xs">Lote</Label>
+            <Label htmlFor={idLote} className="text-xs">
+              Lote
+            </Label>
             <Select
               value={lote?.id ?? ""}
               onValueChange={(v) => {
@@ -176,7 +184,7 @@ function CustosPage() {
                 if (ativos.some((l) => l.id === v)) escolher(v);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id={idLote}>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent>
@@ -190,7 +198,9 @@ function CustosPage() {
           </div>
         </header>
 
-        {!lote ? (
+        {estado !== "pronto" ? (
+          <CarregandoDados estado={estado} texto="Carregando lote, despesas e estoque…" />
+        ) : !lote ? (
           <Card className="p-8 text-center text-muted-foreground">
             <Bird className="h-10 w-10 mx-auto mb-2 opacity-40" />
             <p>Cadastre um lote para ver os custos.</p>
@@ -227,7 +237,11 @@ function CustosPage() {
                   value={fmt(analise.custoPorKg)}
                   hint={`Custo/ave ${fmt(analise.custoPorAve)}`}
                   icon={Wallet}
-                  tone={analise.custoPorKg > 5 ? "destructive" : "muted"}
+                  tone={
+                    analise.precoKg > 0 && analise.custoPorKg > analise.precoKg
+                      ? "destructive"
+                      : "muted"
+                  }
                 />
                 <Kpi
                   label="Conversão alimentar"
@@ -294,10 +308,16 @@ function CustosPage() {
                     positive={analise.margemPrevista >= 0}
                   />
                 </div>
-                {analise.precoKg === 0 && analise.totalRec === 0 && (
+                {analise.totalRec === 0 && (analise.precoKg === 0 || analise.precoExemplo) && (
                   <p className="text-xs text-muted-foreground mt-3">
-                    Defina o <strong>preço do kg vivo</strong> no lote para estimar o valor das
-                    aves.
+                    {analise.precoKg === 0
+                      ? "Sem preço do kg vivo, o valor das aves fica zerado. "
+                      : `Valor das aves com o preço de exemplo do app (${fmt(analise.precoKg)}/kg). `}
+                    Digite o seu em{" "}
+                    <Link to="/financeiro-lote" className="text-primary underline">
+                      Resultado do lote
+                    </Link>
+                    .
                   </p>
                 )}
                 {!analise.encerrado && (

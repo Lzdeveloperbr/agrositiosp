@@ -63,5 +63,10 @@ describe("fechamento do lote", () => {
     // Aos 12 dias as aves pesam uma fração do peso de abate.
     expect(f.pesoVivoFinalKg).toBeGreaterThan(f.pesoVivoKg * 5);
     expect(f.receitaEstimada).toBeCloseTo(f.pesoVivoFinalKg * 5);
+    expect(f.precoKgVivo).toBe(5);
+    // O preço digitado nas telas vale mais que o gravado no lote.
+    const digitado = fechamentoLote(lote, undefined, { precoKgVivo: 6 });
+    expect(digitado.precoKgVivo).toBe(6);
+    expect(digitado.receitaEstimada).toBeCloseTo(f.pesoVivoFinalKg * 6);
   });
 });

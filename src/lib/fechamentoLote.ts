@@ -3,6 +3,7 @@ import { CURVAS, resolveLinhagem, type Linhagem } from "./linhagens";
 import { diffDias, parseData } from "./data";
 import { calcularResumoLote } from "./granja";
 import { refCA, refConsumoAcumG, refPesoG } from "./silo";
+import { PRECOS_LOTE_PADRAO } from "./precos-lote";
 
 function interp(
   curva: { dia: number; peso: number; consumoAcum: number; ca: number }[],
@@ -44,6 +45,8 @@ export type FechamentoLote = {
   racaoConsumidaKg: number;
   racaoTotalKg: number;
   racaoRestanteKg: number;
+  /** R$ por kg vivo usado na receita. */
+  precoKgVivo: number;
   receitaEstimada: number;
   custoPintinhos: number;
   custoRacao: number;
@@ -58,12 +61,7 @@ export type CustosLote = {
   precoPintinho?: number; // R$ por pintinho
   precoRacaoKg?: number; // R$ por kg de ração
   outrosCustos?: number; // medicamento, energia, etc.
-};
-
-const DEFAULTS: Required<CustosLote> = {
-  precoPintinho: 2.8,
-  precoRacaoKg: 2.5,
-  outrosCustos: 0,
+  precoKgVivo?: number; // R$ por kg vivo; sem ele, o do lote ou o de exemplo
 };
 
 export function fechamentoLote(
@@ -71,7 +69,12 @@ export function fechamentoLote(
   linhagem: Linhagem = resolveLinhagem(lote.linhagem),
   custos: CustosLote = {},
 ): FechamentoLote {
-  const c = { ...DEFAULTS, ...custos };
+  // Telas passam os preços de precos-lote; sem eles, os valores de exemplo do app.
+  const c = {
+    precoPintinho: custos.precoPintinho ?? PRECOS_LOTE_PADRAO.precoPintinho,
+    precoRacaoKg: custos.precoRacaoKg ?? PRECOS_LOTE_PADRAO.precoRacaoKg,
+    outrosCustos: custos.outrosCustos ?? PRECOS_LOTE_PADRAO.outrosCustos,
+  };
   const sexo = lote.sexo ?? "misto";
   const previsao = lote.previsaoAbateDias || 42;
   const entries = [...lote.entries].sort((a, b) => a.date.localeCompare(b.date));
@@ -109,7 +112,7 @@ export function fechamentoLote(
   const racaoRestanteKg = Math.max(0, racaoTotalKg - racaoConsumidaKg);
   const caEstimado = refCA(diasRef, linhagem, sexo); // CA de referência da linhagem (não medida)
 
-  const precoKg = lote.precoKgVivo ?? 5.5;
+  const precoKg = custos.precoKgVivo ?? (lote.precoKgVivo || PRECOS_LOTE_PADRAO.precoKgVivo);
   const pesoVivoFinalKg = lote.encerrado ? pesoVivoKg : (vivas * r.pesoProjetadoAbateG) / 1000;
   const receitaEstimada = pesoVivoFinalKg * precoKg;
 
@@ -142,6 +145,7 @@ export function fechamentoLote(
     racaoConsumidaKg,
     racaoTotalKg,
     racaoRestanteKg,
+    precoKgVivo: precoKg,
     receitaEstimada,
     custoPintinhos,
     custoRacao,

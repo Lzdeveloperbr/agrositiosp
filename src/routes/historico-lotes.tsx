@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLotes } from "@/lib/state";
 import { fechamentoLote } from "@/lib/fechamentoLote";
+import { custosDosLotes } from "@/lib/precos-lote";
+import { NotaPrecosLotes } from "@/components/NotaPrecosLotes";
 import { History, Trophy, TrendingUp, Scale, Bird, ArrowRight, Award } from "lucide-react";
 import {
   LineChart,
@@ -48,7 +50,9 @@ function HistoricoLotes() {
   const [lotes, , estadoLotes] = useLotes();
 
   const dados = useMemo(() => {
-    const calc = lotes.map((l) => ({ lote: l, f: fechamentoLote(l) }));
+    // Mesmos preços de "Resultado do lote" (guardados neste aparelho) para todos os lotes.
+    const custos = custosDosLotes();
+    const calc = lotes.map((l) => ({ lote: l, f: fechamentoLote(l, undefined, custos) }));
     // ordem cronológica
     return calc.sort((a, b) => a.lote.dataEntrada.localeCompare(b.lote.dataEntrada));
   }, [lotes]);
@@ -206,6 +210,7 @@ function HistoricoLotes() {
             </p>
           </Card>
         </div>
+        <NotaPrecosLotes className="-mt-2" />
 
         <div className="grid md:grid-cols-3 gap-3">
           <Recorde

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
+import { PRECOS_LOTE_PADRAO, lerPrecosLote, salvarPrecosLote } from "@/lib/precos-lote";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -95,8 +96,8 @@ type Config = {
 const padrao = (lote: Lote): Config => ({
   areaM2: 0,
   limiteKgM2: 39,
-  precoKgVivo: lote.precoKgVivo ?? 5.5,
-  precoRacaoKg: 2.4,
+  precoKgVivo: PRECOS_LOTE_PADRAO.precoKgVivo,
+  precoRacaoKg: PRECOS_LOTE_PADRAO.precoRacaoKg,
   outrosCustos: 0,
   vazioDias: 14,
   dataApanha: addDias(lote.dataEntrada, lote.previsaoAbateDias || 42),
@@ -113,7 +114,8 @@ const padrao = (lote: Lote): Config => ({
   cfmExaustor: 24000,
 });
 
-// Parâmetros do galpão e de mercado ficam no aparelho, por lote.
+// Parâmetros do galpão ficam no aparelho, por lote; os preços do kg vivo e da ração são os mesmos
+// de Resultado do lote (também só no aparelho), para a receita bater entre as telas.
 function useConfig(lote: Lote | null) {
   const key = lote ? `planejamento-abate:${lote.id}` : null;
   const [cfg, setCfg] = useState<Config | null>(null);
@@ -127,10 +129,13 @@ function useConfig(lote: Lote | null) {
     }
     // Área útil é a mesma cadastrada na página do lote (Configurações & remuneração).
     const areaLote = Number(localStorage.getItem(`granja:areaM2:${lote.id}`)) || 0;
+    const precos = lerPrecosLote();
     setCfg({
       ...padrao(lote),
       ...salvo,
       ...(!salvo.areaM2 && areaLote ? { areaM2: areaLote } : {}),
+      precoKgVivo: precos.precoKgVivo,
+      precoRacaoKg: precos.precoRacaoKg,
     });
   }, [lote, key]);
   const set = <K extends keyof Config>(k: K, v: Config[K]) =>
@@ -140,6 +145,7 @@ function useConfig(lote: Lote | null) {
       try {
         localStorage.setItem(key, JSON.stringify(n));
         if (k === "areaM2" && lote) localStorage.setItem(`granja:areaM2:${lote.id}`, String(v));
+        if (k === "precoKgVivo" || k === "precoRacaoKg") salvarPrecosLote({ [k]: Number(v) });
       } catch {
         /* ignora */
       }
@@ -308,6 +314,13 @@ function PlanejamentoAbate() {
                     on={(v) => set("vazioDias", v)}
                   />
                 </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  R$/kg vivo e R$/kg de ração são os mesmos de{" "}
+                  <Link to="/financeiro-lote" className="text-primary underline">
+                    Resultado do lote
+                  </Link>
+                  ; mudar aqui muda lá também.
+                </p>
               </Card>
               <Destaques sim={calc.sim} dataEntrada={lote.dataEntrada} />
               <Card className="p-4 md:p-5">

@@ -38,6 +38,7 @@ import { refConsumoAcumG, refPesoG } from "@/lib/silo";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
 import { numBR } from "@/lib/numeros";
+import { precoKgVivoAtual } from "@/lib/precos-lote";
 
 const fmtN = (v: number, d: number) =>
   v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -190,10 +191,11 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
       1000,
   );
 
-  // Receita estimada com o peso previsto ao abate (ancorado nas pesagens)
+  // Receita estimada com o peso previsto ao abate (ancorado nas pesagens) e o preço do kg vivo
+  // digitado em Resultado do lote, o mesmo das outras telas.
   const pesoAbateEstimadoKg = resumo.pesoProjetadoAbateG / 1000;
-  const precoKg = ativo.precoKgVivo ?? 5.5;
-  const receitaEstimada = vivas * pesoAbateEstimadoKg * precoKg;
+  const preco = precoKgVivoAtual();
+  const receitaEstimada = vivas * pesoAbateEstimadoKg * preco.valor;
 
   // Chart: peso real vs meta + mortalidade acumulada
   const chartData = entries.map((e, i) => {
@@ -366,7 +368,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
           icon={TrendingUp}
           label="Receita estimada"
           value={fmtBRL(receitaEstimada)}
-          hint={`peso previsto ${fmtN(pesoAbateEstimadoKg, 2)} kg · R$ ${fmtN(precoKg, 2)}/kg`}
+          hint={`peso previsto ${fmtN(pesoAbateEstimadoKg, 2)} kg · R$ ${fmtN(preco.valor, 2)}/kg${preco.exemplo ? " (exemplo)" : ""}`}
           tone="accent"
           compact
         />

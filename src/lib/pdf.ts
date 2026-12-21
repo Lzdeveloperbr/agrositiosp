@@ -3,6 +3,7 @@ import autoTable from "jspdf-autotable";
 import type { Lote, Medidor, Animal, DiarioEntry, Lancamento } from "./types";
 import { savePdf } from "./pdfHistory";
 import { fechamentoLote, type FechamentoLote, type FaseRacao } from "./fechamentoLote";
+import { PRECOS_LOTE_PADRAO } from "./precos-lote";
 import { LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
 import { addDias, fmtData, hojeISO } from "@/lib/data";
 import { NOME_APP } from "@/lib/legal";
@@ -1600,7 +1601,9 @@ export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseRac
     body: [
       [
         "Preço do kg vivo",
-        lote.precoKgVivo ? fmt(lote.precoKgVivo) : `${fmt(5.5)} (padrão do app)`,
+        f.precoKgVivo === PRECOS_LOTE_PADRAO.precoKgVivo
+          ? `${fmt(f.precoKgVivo)} (valor de exemplo do app)`
+          : fmt(f.precoKgVivo),
       ],
       [f.encerrado ? "Receita estimada" : "Receita prevista no abate", fmt(f.receitaEstimada)],
       [

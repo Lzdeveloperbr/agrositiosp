@@ -17,6 +17,12 @@ import {
 import { useLotes, useFinanceiro } from "@/lib/state";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { fechamentoLote } from "@/lib/fechamentoLote";
+import {
+  PRECOS_LOTE_PADRAO,
+  lerPrecosLote,
+  salvarPrecosLote,
+  type PrecosLote,
+} from "@/lib/precos-lote";
 import { resolveLinhagem } from "@/lib/linhagens";
 import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
 import { baixarCSV } from "@/lib/exportar";
@@ -57,59 +63,29 @@ export const Route = createFileRoute("/financeiro-lote")({
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const kg = (v: number) => `${Math.round(v).toLocaleString("pt-BR")} kg`;
 
-type Params = {
-  precoPintinho: number;
-  precoRacaoKg: number;
-  outrosCustos: number;
-  precoKgVivo: number;
-  participacaoPct: number;
-};
-const PADRAO: Params = {
-  precoPintinho: 2.8,
-  precoRacaoKg: 2.5,
-  outrosCustos: 0,
-  precoKgVivo: 5.5,
-  participacaoPct: 14,
-};
-const KEY = "agro:financeiro-lote:params";
-
 function FinanceiroLotePage() {
   const [lotes] = useLotes();
   const [fin] = useFinanceiro();
   const [loteId, setLoteId] = useState<string>("");
-  const [p, setP] = useState<Params>(PADRAO);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setP({ ...PADRAO, ...JSON.parse(raw) });
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(p));
-    } catch {
-      /* ignore */
-    }
-  }, [p]);
+  // Preços guardados só neste aparelho e compartilhados com as outras telas de resultado.
+  const [p, setP] = useState<PrecosLote>(PRECOS_LOTE_PADRAO);
+  useEffect(() => setP(lerPrecosLote()), []);
   // Sem escolha na tela, vale o lote em foco.
   const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
-  const set = (k: keyof Params) => (v: number) => setP((s) => ({ ...s, [k]: v }));
+  const set = (k: keyof PrecosLote) => (v: number) => {
+    setP((s) => ({ ...s, [k]: v }));
+    salvarPrecosLote({ [k]: v });
+  };
 
   const calc = useMemo(() => {
     if (!lote) return null;
-    const f = fechamentoLote(
-      { ...lote, precoKgVivo: p.precoKgVivo },
-      resolveLinhagem(lote.linhagem),
-      {
-        precoPintinho: p.precoPintinho,
-        precoRacaoKg: p.precoRacaoKg,
-        outrosCustos: p.outrosCustos,
-      },
-    );
+    const f = fechamentoLote(lote, resolveLinhagem(lote.linhagem), {
+      precoPintinho: p.precoPintinho,
+      precoRacaoKg: p.precoRacaoKg,
+      outrosCustos: p.outrosCustos,
+      precoKgVivo: p.precoKgVivo,
+    });
     // Despesas reais lançadas no financeiro durante o ciclo do lote (até o último registro,
     // se já encerrado, para não somar gastos do lote seguinte).
     const inicio = lote.dataEntrada;

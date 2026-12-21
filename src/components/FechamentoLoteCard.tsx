@@ -1,12 +1,13 @@
 import { resolveLinhagem } from "@/lib/linhagens";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Wheat, Calculator, AlertTriangle, CheckCircle2, FileText } from "lucide-react";
-import { fechamentoLote, curvaRacaoPorFase, type CustosLote } from "@/lib/fechamentoLote";
+import { fechamentoLote, curvaRacaoPorFase } from "@/lib/fechamentoLote";
+import { custosDosLotes, salvarPrecosLote } from "@/lib/precos-lote";
 import { gerarFechamentoPDF } from "@/lib/pdf";
 import type { Lote } from "@/lib/types";
 import { decBR } from "@/lib/numeros";
@@ -16,40 +17,23 @@ interface Props {
   estoqueRacaoKg?: number;
 }
 
-// Mesmos preços do "Resultado do lote" (guardados só neste aparelho), para as duas telas baterem.
-const CHAVE_PRECOS = "agro:financeiro-lote:params";
-const PADRAO: Required<CustosLote> = { precoPintinho: 2.8, precoRacaoKg: 2.5, outrosCustos: 0 };
-
-function lerPrecos(): Required<CustosLote> {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_PRECOS) || "{}") as Partial<CustosLote>;
-    return {
-      precoPintinho: Number(salvo.precoPintinho ?? PADRAO.precoPintinho),
-      precoRacaoKg: Number(salvo.precoRacaoKg ?? PADRAO.precoRacaoKg),
-      outrosCustos: Number(salvo.outrosCustos ?? PADRAO.outrosCustos),
-    };
-  } catch {
-    return PADRAO;
-  }
-}
+type Custos = ReturnType<typeof custosDosLotes>;
 
 export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
-  const [custos, setCustos] = useState<Required<CustosLote>>(PADRAO);
-  useEffect(() => setCustos(lerPrecos()), []);
-  const mudar = (k: keyof CustosLote) => (v: number | null) => {
-    const novo = { ...custos, [k]: Math.max(0, v ?? 0) };
-    setCustos(novo);
-    try {
-      const salvo = JSON.parse(localStorage.getItem(CHAVE_PRECOS) || "{}");
-      localStorage.setItem(CHAVE_PRECOS, JSON.stringify({ ...salvo, ...novo }));
-    } catch {
-      /* sem armazenamento: o cálculo segue só nesta tela */
-    }
+  // Mesmos preços do "Resultado do lote" (guardados só neste aparelho), para as telas baterem.
+  // A ficha só monta no navegador, com o lote já carregado.
+  const [custos, setCustos] = useState<Custos>(custosDosLotes);
+  const mudar = (k: keyof Custos) => (v: number | null) => {
+    const valor = Math.max(0, v ?? 0);
+    setCustos((c) => ({ ...c, [k]: valor }));
+    salvarPrecosLote({ [k]: valor });
   };
   const f = fechamentoLote(lote, undefined, custos);
   const fases = curvaRacaoPorFase(resolveLinhagem(lote.linhagem));
   const fmt = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const fmtCentavos = (v: number) =>
+    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   const racaoTotalLote =
     (fases.reduce((s, fa) => s + fa.gPorAve, 0) / 1000) * lote.quantidadeInicial;
@@ -68,22 +52,52 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
           <Field label="R$ por pintinho">
-            <InputNumero value={custos.precoPintinho} onValor={mudar("precoPintinho")} zeroVazio />
+            {(id) => (
+              <InputNumero
+                id={id}
+                value={custos.precoPintinho}
+                onValor={mudar("precoPintinho")}
+                zeroVazio
+              />
+            )}
           </Field>
           <Field label="R$ por kg de ração">
-            <InputNumero value={custos.precoRacaoKg} onValor={mudar("precoRacaoKg")} zeroVazio />
+            {(id) => (
+              <InputNumero
+                id={id}
+                value={custos.precoRacaoKg}
+                onValor={mudar("precoRacaoKg")}
+                zeroVazio
+              />
+            )}
+          </Field>
+          <Field label="R$ por kg vivo">
+            {(id) => (
+              <InputNumero
+                id={id}
+                value={custos.precoKgVivo}
+                onValor={mudar("precoKgVivo")}
+                zeroVazio
+              />
+            )}
           </Field>
           <Field label="Outros custos (R$)">
-            <InputNumero
-              value={custos.outrosCustos}
-              onValor={mudar("outrosCustos")}
-              zeroVazio
-              milhar
-            />
+            {(id) => (
+              <InputNumero
+                id={id}
+                value={custos.outrosCustos}
+                onValor={mudar("outrosCustos")}
+                zeroVazio
+                milhar
+              />
+            )}
           </Field>
         </div>
+        <p className="-mt-2 mb-4 text-[11px] text-muted-foreground">
+          Preços guardados só neste aparelho e usados em todas as telas de resultado dos lotes.
+        </p>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Linha label="Receita estimada" valor={fmt(f.receitaEstimada)} tom="primary" />
@@ -104,7 +118,7 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           />
           <Linha
             label="R$ por ave viva"
-            valor={fmt(f.lucroPorAve)}
+            valor={fmtCentavos(f.lucroPorAve)}
             tom={f.lucroPorAve >= 0 ? "primary" : "destructive"}
           />
         </div>
@@ -182,11 +196,14 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: (id: string) => React.ReactNode }) {
+  const id = useId();
   return (
     <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
-      {children}
+      <Label htmlFor={id} className="text-xs">
+        {label}
+      </Label>
+      {children(id)}
     </div>
   );
 }

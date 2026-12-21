@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLotes } from "@/lib/state";
 import { fechamentoLote, type FechamentoLote } from "@/lib/fechamentoLote";
+import { custosDosLotes } from "@/lib/precos-lote";
+import { NotaPrecosLotes } from "@/components/NotaPrecosLotes";
 import { gerarComparativoLotesPDF } from "@/lib/pdf";
 import {
   Trophy,
@@ -63,7 +65,9 @@ function Comparativo() {
   const [filtro, setFiltro] = useState<"todos" | "ativos" | "encerrados">("todos");
 
   const dados = useMemo<FechamentoLote[]>(() => {
-    return lotes.map((l) => fechamentoLote(l));
+    // Mesmos preços de "Resultado do lote" (guardados neste aparelho) para todos os lotes.
+    const custos = custosDosLotes();
+    return lotes.map((l) => fechamentoLote(l, undefined, custos));
   }, [lotes]);
 
   const filtrados = dados.filter((d) => {
@@ -189,6 +193,7 @@ function Comparativo() {
                 tone="muted"
               />
             </div>
+            <NotaPrecosLotes className="-mt-3" />
 
             <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
               <h2 className="font-display font-semibold text-lg mb-3">Mortalidade por lote (%)</h2>
