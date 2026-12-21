@@ -14,6 +14,7 @@ import { EntrarFazenda } from "@/components/EntrarFazenda";
 import { Apresentacao } from "@/components/Apresentacao";
 
 import appCss from "../styles.css?url";
+import fonteTexto from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
 import logoUrl from "@/assets/logo-aviario-pro.webp";
 import { ROTAS_PUBLICAS } from "@/lib/legal";
 
@@ -64,11 +65,13 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // Fonte do texto pré-carregada: as fontes vêm do próprio site (styles.css), sem Google Fonts.
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap",
+        rel: "preload",
+        href: fonteTexto,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
