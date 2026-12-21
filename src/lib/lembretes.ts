@@ -83,20 +83,40 @@ export function useLembretes(fazendaId: string | null) {
   return [items, set] as const;
 }
 
-export function lembretesDoDia(items: Lembrete[], hoje = new Date()) {
-  const dia = hoje.getDate();
-  return items.filter((l) => l.ativo && l.dia === dia);
+/**
+ * Dia em que o lembrete cai no mês dado (mês de 0 a 11): o dia 31 vira 30 em abril e o
+ * dia 30 vira 28 ou 29 em fevereiro, para nenhum lembrete de fim de mês ficar sem aviso.
+ */
+export function diaNoMes(dia: number, ano: number, mes: number): number {
+  const ultimo = new Date(ano, mes + 1, 0).getDate();
+  return Math.min(Math.max(1, Math.round(dia)), ultimo);
 }
 
-export function proximosLembretes(items: Lembrete[], janelaDias = 7, hoje = new Date()) {
+export function lembretesDoDia(items: Lembrete[], hoje = new Date()) {
   const dia = hoje.getDate();
-  const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+  return items.filter(
+    (l) => l.ativo && diaNoMes(l.dia, hoje.getFullYear(), hoje.getMonth()) === dia,
+  );
+}
+
+/** Próxima data de cada lembrete ativo (este mês ou o seguinte) dentro da janela. */
+export function proximosLembretes(items: Lembrete[], janelaDias = 7, hoje = new Date()) {
+  const base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
   return items
     .filter((l) => l.ativo)
     .map((l) => {
-      let diasAte = l.dia - dia;
-      if (diasAte < 0) diasAte += diasNoMes;
-      return { lembrete: l, diasAte };
+      let data = new Date(
+        base.getFullYear(),
+        base.getMonth(),
+        diaNoMes(l.dia, base.getFullYear(), base.getMonth()),
+      );
+      if (data < base) {
+        const ano = base.getMonth() === 11 ? base.getFullYear() + 1 : base.getFullYear();
+        const mes = (base.getMonth() + 1) % 12;
+        data = new Date(ano, mes, diaNoMes(l.dia, ano, mes));
+      }
+      const diasAte = Math.round((data.getTime() - base.getTime()) / 86_400_000);
+      return { lembrete: l, diasAte, data };
     })
     .filter((x) => x.diasAte >= 0 && x.diasAte <= janelaDias)
     .sort((a, b) => a.diasAte - b.diasAte);

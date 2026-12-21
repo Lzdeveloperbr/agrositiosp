@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -77,19 +78,24 @@ function LembretesPage() {
     notificar: true,
   });
   const permissao = typeof Notification !== "undefined" ? Notification.permission : "default";
+  const idCampo = useId();
 
   const hoje = lembretesDoDia(items);
   const proximos = proximosLembretes(items, 30);
 
   const salvar = () => {
-    if (!edit.titulo || !edit.dia) {
+    if (!edit.titulo?.trim() || !edit.dia) {
       toast.error("Preencha título e dia");
+      return;
+    }
+    if (edit.dia < 1 || edit.dia > 31) {
+      toast.error("O dia do mês vai de 1 a 31");
       return;
     }
     const novo: Lembrete = {
       id: edit.id || crypto.randomUUID(),
-      titulo: edit.titulo!,
-      descricao: edit.descricao,
+      titulo: edit.titulo.trim(),
+      descricao: edit.descricao?.trim() || undefined,
       dia: Math.min(31, Math.max(1, Number(edit.dia))),
       categoria: edit.categoria as Lembrete["categoria"],
       ativo: edit.ativo ?? true,
@@ -149,16 +155,18 @@ function LembretesPage() {
                 </DialogHeader>
                 <div className="space-y-3">
                   <div>
-                    <Label>Título</Label>
+                    <Label htmlFor={`${idCampo}-titulo`}>Título</Label>
                     <Input
+                      id={`${idCampo}-titulo`}
                       value={edit.titulo ?? ""}
                       onChange={(e) => setEdit({ ...edit, titulo: e.target.value })}
                       placeholder="Ex: Pagar internet"
                     />
                   </div>
                   <div>
-                    <Label>Descrição</Label>
+                    <Label htmlFor={`${idCampo}-descricao`}>Descrição</Label>
                     <Input
+                      id={`${idCampo}-descricao`}
                       value={edit.descricao ?? ""}
                       onChange={(e) => setEdit({ ...edit, descricao: e.target.value })}
                       placeholder="Opcional"
@@ -166,24 +174,26 @@ function LembretesPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label>Dia do mês</Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={31}
-                        value={edit.dia ?? 1}
-                        onChange={(e) => setEdit({ ...edit, dia: Number(e.target.value) })}
+                      <Label htmlFor={`${idCampo}-dia`}>Dia do mês</Label>
+                      <InputNumero
+                        id={`${idCampo}-dia`}
+                        inteiro
+                        value={edit.dia ?? null}
+                        onValor={(v) =>
+                          setEdit({ ...edit, dia: v === null ? undefined : Math.round(v) })
+                        }
+                        placeholder="1 a 31"
                       />
                     </div>
                     <div>
-                      <Label>Categoria</Label>
+                      <Label htmlFor={`${idCampo}-categoria`}>Categoria</Label>
                       <Select
                         value={edit.categoria}
                         onValueChange={(v) =>
                           setEdit({ ...edit, categoria: v as typeof edit.categoria })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id={`${idCampo}-categoria`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -196,9 +206,15 @@ function LembretesPage() {
                       </Select>
                     </div>
                   </div>
+                  {(edit.dia ?? 0) >= 29 && (
+                    <p className="text-xs text-muted-foreground">
+                      Nos meses mais curtos, o lembrete aparece no último dia do mês.
+                    </p>
+                  )}
                   <div className="flex items-center justify-between pt-2">
-                    <Label>Notificar no dia</Label>
+                    <Label htmlFor={`${idCampo}-notificar`}>Notificar no dia</Label>
                     <Switch
+                      id={`${idCampo}-notificar`}
                       checked={edit.notificar ?? true}
                       onCheckedChange={(v) => setEdit({ ...edit, notificar: v })}
                     />
@@ -243,13 +259,13 @@ function LembretesPage() {
             <p className="text-sm text-muted-foreground">Nenhum lembrete previsto.</p>
           ) : (
             <div className="space-y-2">
-              {proximos.map(({ lembrete: l, diasAte }) => (
+              {proximos.map(({ lembrete: l, diasAte, data }) => (
                 <div
                   key={l.id}
                   className="flex items-center gap-3 p-2.5 rounded-lg border border-border/60 hover:bg-muted/30"
                 >
                   <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex flex-col items-center justify-center text-xs font-semibold">
-                    <span className="text-base leading-none">{l.dia}</span>
+                    <span className="text-base leading-none">{data.getDate()}</span>
                     <span className="text-[9px]">dia</span>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -259,7 +275,7 @@ function LembretesPage() {
                   <Badge
                     variant={diasAte === 0 ? "default" : diasAte <= 3 ? "destructive" : "secondary"}
                   >
-                    {diasAte === 0 ? "Hoje" : `${diasAte}d`}
+                    {diasAte === 0 ? "Hoje" : diasAte === 1 ? "Amanhã" : `em ${diasAte} dias`}
                   </Badge>
                   <Button
                     variant="ghost"
