@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDiario, useEstoque, useFinanceiro, useLotes, useTarefas } from "@/lib/state";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { hojeISO } from "@/lib/data";
 import { qtd } from "@/lib/numeros";
 import {
@@ -20,10 +21,10 @@ const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", curren
 
 export function OperationalOverview() {
   const [lotes] = useLotes();
-  const [tarefas] = useTarefas();
+  const [tarefas, , estTarefas] = useTarefas();
   const [estoque] = useEstoque();
   const [financeiro] = useFinanceiro();
-  const [diario] = useDiario();
+  const [diario, , estDiario] = useDiario();
   const hoje = hojeISO();
 
   const data = useMemo(() => {
@@ -167,6 +168,8 @@ export function OperationalOverview() {
                 );
               })}
             </ul>
+          ) : estTarefas !== "pronto" ? (
+            <CarregandoDados estado={estTarefas} texto="Carregando tarefas…" className="p-4" />
           ) : (
             <p className="text-sm text-muted-foreground py-4">
               Tudo em dia. Nenhuma tarefa pendente.
@@ -215,6 +218,8 @@ export function OperationalOverview() {
                 </Link>
               ))}
             </div>
+          ) : estDiario !== "pronto" ? (
+            <CarregandoDados estado={estDiario} texto="Carregando o diário…" className="p-4" />
           ) : (
             <p className="text-sm text-muted-foreground py-3">
               Nenhum registro no diário ainda. Use o diário para documentar ocorrências, serviços e

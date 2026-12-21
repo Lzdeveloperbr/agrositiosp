@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { Lancamento } from "@/lib/types";
 import { useState, useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/financeiro")({
 const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function FinanceiroPage() {
-  const [lancamentos, setLan] = useFinanceiro();
+  const [lancamentos, setLan, estado] = useFinanceiro();
   const [open, setOpen] = useState(false);
   const [filtro, setFiltro] = useState<"todos" | "receita" | "despesa">("todos");
   const [mes, setMes] = useState(hojeISO().slice(0, 7));
@@ -290,7 +291,9 @@ function FinanceiroPage() {
         </div>
 
         <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
-          {visiveis.length === 0 ? (
+          {visiveis.length === 0 && estado !== "pronto" ? (
+            <CarregandoDados estado={estado} texto="Carregando lançamentos…" />
+          ) : visiveis.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">
               Sem lançamentos no período.
             </p>

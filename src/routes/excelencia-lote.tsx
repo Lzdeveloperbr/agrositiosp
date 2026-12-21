@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -187,7 +188,7 @@ const PRE_ABATE = [
 
 function ExcelenciaLote() {
   // Lote em foco, compartilhado com as outras telas (já vem escolhido ao abrir).
-  const { lote: loteFoco, ativos, escolher: setLoteId } = useLoteEmFoco();
+  const { lote: loteFoco, ativos, escolher: setLoteId, estado: estadoLotes } = useLoteEmFoco();
   const lote = loteFoco ?? undefined;
   const loteId = lote?.id ?? "";
 
@@ -631,7 +632,9 @@ function ExcelenciaLote() {
                 Mesmo protocolo do Calendário Sanitário, com o que já foi registrado no lote. Ajuste
                 conforme orientação da integradora ou do veterinário.
               </p>
-              {!calendario ? (
+              {!calendario && estadoLotes !== "pronto" ? (
+                <CarregandoDados estado={estadoLotes} texto="Carregando lotes…" />
+              ) : !calendario ? (
                 <p className="text-sm text-muted-foreground">Nenhum lote ativo.</p>
               ) : (
                 <div className="overflow-x-auto">

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, ShieldCheck, Info, TriangleAlert, ArrowRight } from "lucide-react";
 import { gerarAlertas, type Alerta, type Severidade } from "@/lib/alertas";
-import { useLotes, useEstoque, useFinanceiro, useTarefas } from "@/lib/state";
+import { estadoConjunto, useEstoque, useFinanceiro, useLotes, useTarefas } from "@/lib/state";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { qtd } from "@/lib/numeros";
 
 const ESTILO: Record<Severidade, { cls: string; icon: ElementType; label: string }> = {
@@ -24,10 +25,12 @@ const ESTILO: Record<Severidade, { cls: string; icon: ElementType; label: string
 };
 
 export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
-  const [lotes] = useLotes();
-  const [estoque] = useEstoque();
-  const [financeiro] = useFinanceiro();
-  const [tarefas] = useTarefas();
+  const [lotes, , estLotes] = useLotes();
+  const [estoque, , estEstoque] = useEstoque();
+  const [financeiro, , estFinanceiro] = useFinanceiro();
+  const [tarefas, , estTarefas] = useTarefas();
+  // "Tudo em ordem" só depois que todas as tabelas chegaram.
+  const estado = estadoConjunto(estLotes, estEstoque, estFinanceiro, estTarefas);
   const [tudo, setTudo] = useState(false);
 
   const alertas: Alerta[] = useMemo(
@@ -65,7 +68,9 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
         </div>
       </div>
 
-      {alertas.length === 0 ? (
+      {alertas.length === 0 && estado !== "pronto" ? (
+        <CarregandoDados estado={estado} texto="Conferindo estoque, contas e tarefas…" />
+      ) : alertas.length === 0 ? (
         <p className="text-sm text-muted-foreground py-6 text-center">
           Tudo em ordem por aqui. Nenhum risco detectado nos seus dados. ✅
         </p>

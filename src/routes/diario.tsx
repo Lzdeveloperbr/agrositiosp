@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,7 +70,7 @@ const CATS = ["granja", "geral"] as const;
 // upload de fotos agora vai para o Storage da nuvem (ver lib/cloud/uploadFoto.ts)
 
 function DiarioPage() {
-  const [entries, setEntries] = useDiario();
+  const [entries, setEntries, estado] = useDiario();
   const { fazendaId, codigo } = useFazenda();
   const [uploading, setUploading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -406,7 +407,9 @@ function DiarioPage() {
           </Select>
         </div>
 
-        {filtrados.length === 0 ? (
+        {filtrados.length === 0 && estado !== "pronto" ? (
+          <CarregandoDados estado={estado} texto="Carregando o diário…" />
+        ) : filtrados.length === 0 ? (
           <Card className="p-12 text-center border-dashed">
             <BookOpen className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
             <p className="text-lg font-medium">Sem registros</p>

@@ -355,6 +355,12 @@ const compraMap: Mapper<Compra, Tables<"compras">> = {
 /** "carregando" até a primeira leitura; "erro" só se ela falhou e ainda não há dados. */
 export type EstadoCarga = "carregando" | "pronto" | "erro";
 
+/** Estado de uma tela que depende de várias tabelas: pronta só quando todas chegaram. */
+export function estadoConjunto(...estados: EstadoCarga[]): EstadoCarga {
+  if (estados.includes("erro")) return "erro";
+  return estados.includes("carregando") ? "carregando" : "pronto";
+}
+
 type Loja = {
   items: unknown[];
   ouvintes: Set<() => void>;
