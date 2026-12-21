@@ -2,16 +2,8 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { gerarRelatorioLote } from "@/lib/pdf";
-import type { MedicaoRelatorio } from "@/lib/relatorio-lote";
 import type { Lote } from "@/lib/types";
-
-type LinhaMedicao = {
-  data: string;
-  consumo_racao_kg: number | string | null;
-  uniformidade_pct: number | string | null;
-};
-
-const numOuNulo = (v: number | string | null) => (v === null ? null : Number(v));
+import { lerMedicoesRelatorio } from "./use-medicoes-relatorio";
 
 /**
  * Gera o relatório técnico do lote com a ração e a uniformidade lançadas no dia (lote_medicoes).
@@ -27,23 +19,8 @@ export function useRelatorioLote() {
       const controle = new AbortController();
       const limite = setTimeout(() => controle.abort(), 10000);
       try {
-        let medicoes: MedicaoRelatorio[] | null = null;
-        try {
-          const { data, error } = await client
-            .from("lote_medicoes")
-            .select("data,consumo_racao_kg,uniformidade_pct")
-            .eq("lote_id", lote.id)
-            .order("data")
-            .abortSignal(controle.signal);
-          if (!error)
-            medicoes = ((data ?? []) as LinhaMedicao[]).map((m) => ({
-              data: m.data,
-              consumo_racao_kg: numOuNulo(m.consumo_racao_kg),
-              uniformidade_pct: numOuNulo(m.uniformidade_pct),
-            }));
-        } catch {
-          /* sem conexão: segue só com o diário do lote */
-        }
+        // Sem conexão, segue só com o diário do lote.
+        const medicoes = await lerMedicoesRelatorio(client, lote.id, controle.signal);
         if (medicoes === null)
           toast.warning("Sem conexão: o PDF saiu sem a ração e a uniformidade lançadas no dia.");
         gerarRelatorioLote(lote, medicoes);

@@ -14,9 +14,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLoteEmFoco } from "@/lib/lote-foco";
-import { useLotes, useFinanceiro, useEstoque, estadoConjunto } from "@/lib/state";
+import { useLotes, useFinanceiro, estadoConjunto } from "@/lib/state";
 import { CarregandoDados } from "@/components/CarregandoDados";
-import { precoKgVivoAtual } from "@/lib/precos-lote";
+import { custosDosLotes, precoKgVivoAtual } from "@/lib/precos-lote";
+import { fechamentoLote } from "@/lib/fechamentoLote";
+import { analisarRelatorioLote } from "@/lib/relatorio-lote";
+import { resolveLinhagem } from "@/lib/linhagens";
+import { useMedicoesRelatorio } from "@/hooks/use-medicoes-relatorio";
 import { TrendingUp, TrendingDown, Bird, Wallet, Percent, Scale, ArrowRight } from "lucide-react";
 import {
   BarChart,
@@ -30,7 +34,7 @@ import {
 } from "recharts";
 import { hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
-import { decBR, pctBR, reaisEixo } from "@/lib/numeros";
+import { decBR, numBR, pctBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/custos")({
   head: () => ({
@@ -55,20 +59,19 @@ export const Route = createFileRoute("/custos")({
 
 const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtPct = (v: number) => pctBR(v, 2);
-const dec2 = (v: number) =>
-  v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function CustosPage() {
   const [lotes, , estadoLotes] = useLotes();
   const [fin, , estadoFin] = useFinanceiro();
-  const [estoque, , estadoEstoque] = useEstoque();
-  // Despesas e estoque entram nas contas: sem eles, os números sairiam zerados.
-  const estado = estadoConjunto(estadoLotes, estadoFin, estadoEstoque);
+  // As despesas entram nas contas: sem elas, os números sairiam zerados.
+  const estado = estadoConjunto(estadoLotes, estadoFin);
   const idLote = useId();
   // Sem escolha na tela, vale o lote em foco (os lotes chegam depois da primeira renderização).
   const { lote: loteFoco, ativos, escolher } = useLoteEmFoco();
   const [loteId, setLoteId] = useState<string>("");
   const lote = lotes.find((l) => l.id === loteId) ?? loteFoco ?? lotes[0];
+  // Ração e uniformidade lançadas no dia, as mesmas do relatório do lote.
+  const med = useMedicoesRelatorio(lote?.id ?? null);
 
   const analise = useMemo(() => {
     if (!lote) return null;
@@ -84,10 +87,15 @@ function CustosPage() {
     const pesoG = resumo.ultimaPesagem?.pesoG ?? 0;
     const pesoKg = pesoG / 1000;
     const dias = Math.max(1, resumo.idade);
-    const ganhoDiario =
-      resumo.ultimaPesagem && resumo.ultimaPesagem.idade > 0
-        ? (pesoG - 42) / resumo.ultimaPesagem.idade
-        : 0;
+    // Conversão, ganho diário e IEP saem do mesmo cálculo do relatório do lote: ração lançada no
+    // dia ou, sem ela, a curva da linhagem (marcada como estimada).
+    const linhagem = resolveLinhagem(lote.linhagem);
+    const rel = analisarRelatorioLote(
+      lote,
+      linhagem,
+      fechamentoLote(lote, linhagem, custosDosLotes()),
+      med.medicoes ?? [],
+    );
 
     // Despesas reais lançadas no período (módulo granja)
     const despesas = fin.filter(
@@ -112,17 +120,6 @@ function CustosPage() {
       .map(([k, v]) => ({ name: k, valor: v }))
       .sort((a, b) => b.valor - a.valor);
 
-    // Estoque ração consumida no período (estimativa)
-    const racao = estoque.filter((i) => i.categoria === "racao");
-    const kgRacao = racao.reduce(
-      (s, r) =>
-        s +
-        r.movimentacoes
-          .filter((m) => m.tipo === "saida" && m.data >= inicio && m.data <= fim)
-          .reduce((a, m) => a + m.quantidade, 0),
-      0,
-    );
-
     // Valor das aves pelo peso da última pesagem (no lote encerrado, o peso final), com o preço
     // do kg vivo de Resultado do lote. Receita lançada no financeiro vale mais que a estimativa.
     const preco = precoKgVivoAtual();
@@ -131,11 +128,8 @@ function CustosPage() {
     const margemPrevista = receitaPrevista - totalDesp;
     const margemPct = receitaPrevista > 0 ? (margemPrevista / receitaPrevista) * 100 : 0;
 
-    // Conversão alimentar (kg ração / kg ganho)
+    // Custo por ave / por kg vivo da última pesagem
     const kgGanhoTotal = vivas * pesoKg;
-    const ca = kgGanhoTotal > 0 && kgRacao > 0 ? kgRacao / kgGanhoTotal : 0;
-
-    // Custo por ave / por kg
     const custoPorAve = vivas > 0 ? totalDesp / vivas : 0;
     const custoPorKg = kgGanhoTotal > 0 ? totalDesp / kgGanhoTotal : 0;
 
@@ -146,22 +140,24 @@ function CustosPage() {
       pesoKg,
       pesoG,
       dias,
-      ganhoDiario,
+      gpd: rel.gpdMedioG,
       totalDesp,
       totalRec,
       encerrado: !!lote.encerrado,
       catData,
-      kgRacao,
       precoKg,
       precoExemplo: preco.exemplo,
       receitaPrevista,
       margemPrevista,
       margemPct,
-      ca,
+      ca: rel.ca,
+      consumo: rel.consumo,
+      iep: rel.iep,
+      idadeAbate: Math.max(resumo.idade, lote.previsaoAbateDias || 42),
       custoPorAve,
       custoPorKg,
     };
-  }, [lote, fin, estoque]);
+  }, [lote, fin, med.medicoes]);
 
   return (
     <AppShell>
@@ -226,9 +222,7 @@ function CustosPage() {
                       ? `${Math.round(analise.pesoG).toLocaleString("pt-BR")} g`
                       : "—"
                   }
-                  hint={
-                    analise.pesoG > 0 ? `${Math.round(analise.ganhoDiario)} g/dia` : "sem pesagem"
-                  }
+                  hint={analise.gpd !== null ? `${decBR(analise.gpd, 0)} g/dia` : "sem pesagem"}
                   icon={Scale}
                   tone="accent"
                 />
@@ -244,11 +238,33 @@ function CustosPage() {
                   }
                 />
                 <Kpi
-                  label="Conversão alimentar"
-                  value={analise.ca > 0 ? dec2(analise.ca) : "—"}
-                  hint={`${Math.round(analise.kgRacao).toLocaleString("pt-BR")} kg de ração (saídas do estoque)`}
+                  label={analise.ca.medida ? "Conversão alimentar" : "Conversão (estimada)"}
+                  value={
+                    med.estado === "carregando"
+                      ? "…"
+                      : analise.ca.valor !== null
+                        ? decBR(analise.ca.valor, 2)
+                        : "—"
+                  }
+                  hint={
+                    med.estado === "carregando"
+                      ? "Lendo a ração lançada…"
+                      : analise.consumo.fonte === "medido"
+                        ? `Ração lançada ÷ peso vivo · ref. ${decBR(analise.ca.referencia, 2)}`
+                        : analise.consumo.fonte === "parcial"
+                          ? `Ração lançada em ${analise.consumo.diasMedidos} de ${analise.consumo.diasLote} dias`
+                          : med.estado === "erro"
+                            ? "Sem conexão: pela curva da linhagem"
+                            : "Pela curva da linhagem (sem ração lançada)"
+                  }
                   icon={Percent}
-                  tone={analise.ca > 0 && analise.ca < 1.7 ? "primary" : "muted"}
+                  tone={
+                    !analise.ca.medida || analise.ca.valor === null
+                      ? "muted"
+                      : analise.ca.valor <= analise.ca.referencia * 1.02
+                        ? "primary"
+                        : "destructive"
+                  }
                 />
               </div>
 
@@ -370,22 +386,23 @@ function CustosPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   <Mini label="Dias do lote" v={`${analise.dias}`} />
                   <Mini label="Mortalidade" v={fmtPct(analise.mortPct)} />
-                  <Mini label="GPD" v={`${decBR(analise.ganhoDiario, 0)} g`} />
+                  <Mini label="GPD" v={analise.gpd !== null ? `${decBR(analise.gpd, 0)} g` : "—"} />
                   <Mini
-                    label="IEP"
+                    label={analise.iep.projetado ? `IEP projetado (D${analise.idadeAbate})` : "IEP"}
                     v={
-                      analise.ca > 0
-                        ? Math.round(
-                            (((100 - analise.mortPct) * analise.pesoKg) /
-                              (analise.ca * analise.dias)) *
-                              100,
-                          ).toLocaleString("pt-BR")
-                        : "—"
+                      med.estado === "carregando" && !analise.iep.projetado
+                        ? "…"
+                        : analise.iep.valor !== null
+                          ? numBR(Math.round(analise.iep.valor))
+                          : "—"
                     }
                   />
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-2">
                   IEP = (Viabilidade × Peso) / (CA × Idade) × 100. Alvo &gt; 350.
+                  {analise.iep.projetado
+                    ? " No lote em andamento, projetado para o abate com o peso previsto e a CA de referência, como no relatório do lote."
+                    : ""}
                 </p>
               </Card>
 
