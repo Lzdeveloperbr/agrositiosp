@@ -10,13 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { FormLote } from "@/lib/lote-form";
-import { LINHAGEM_SILO_LABEL, type Linhagem, type Sexo } from "@/lib/silo";
-
-const SEXOS: { v: Sexo; rotulo: string }[] = [
-  { v: "misto", rotulo: "Misto" },
-  { v: "macho", rotulo: "Macho" },
-  { v: "femea", rotulo: "Fêmea" },
-];
+import { LINHAGEM_SILO_LABEL, SEXO_LABEL, type Linhagem, type Sexo } from "@/lib/silo";
 
 /** Campos do lote (cadastro e edição). Linhagem e sexo definem as curvas de peso e ração. */
 export function CamposLote({
@@ -101,9 +95,9 @@ export function CamposLote({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {SEXOS.map((s) => (
-                <SelectItem key={s.v} value={s.v}>
-                  {s.rotulo}
+              {(Object.keys(SEXO_LABEL) as Sexo[]).map((k) => (
+                <SelectItem key={k} value={k}>
+                  {SEXO_LABEL[k]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -128,7 +122,7 @@ export function CamposLote({
             id={id}
             value={form.galpao}
             onChange={(e) => set("galpao", e.target.value)}
-            placeholder="Ex: 2"
+            placeholder="Ex: Galpão 2"
           />
         )}
       </Campo>

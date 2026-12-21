@@ -38,7 +38,7 @@ import { FechamentoLoteCard } from "@/components/FechamentoLoteCard";
 import { toast } from "sonner";
 import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
-import { refPesoG } from "@/lib/silo";
+import { LINHAGEM_SILO_LABEL, SEXO_LABEL, refPesoG } from "@/lib/silo";
 import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/granja/$id")({
@@ -167,10 +167,13 @@ function LoteDetalhe() {
                 )}
               </div>
               <p className="text-muted-foreground mt-1">
-                Entrada {fmtData(lote.dataEntrada)} · D{dias} · {lote.integradora}
+                Entrada {fmtData(lote.dataEntrada)} · D{dias}
+                {lote.integradora ? ` · ${lote.integradora}` : ""}
               </p>
               <p className="text-xs text-muted-foreground">
-                Previsão de abate: {fmtData(previsao)}
+                {LINHAGEM_SILO_LABEL[lote.linhagem ?? "ross_ap95"]} ·{" "}
+                {SEXO_LABEL[lote.sexo ?? "misto"]}
+                {lote.galpao ? ` · ${lote.galpao}` : ""} · Previsão de abate: {fmtData(previsao)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

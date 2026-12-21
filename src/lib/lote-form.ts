@@ -93,7 +93,10 @@ export function dadosDoForm(f: FormLote) {
     integradora: f.integradora.trim(),
     linhagem: f.linhagem,
     sexo: f.sexo,
-    galpao: f.galpao.trim() || undefined,
+    // Só o número ("2") vira "Galpão 2", que é como aparece nas telas e no seletor de lote.
+    galpao: /^\d+$/.test(f.galpao.trim())
+      ? `Galpão ${f.galpao.trim()}`
+      : f.galpao.trim() || undefined,
     previsaoAbateDias: Math.round(f.previsaoAbateDias),
     percentualLucro: f.percentualLucro,
   } satisfies Partial<Lote>;

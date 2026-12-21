@@ -77,5 +77,7 @@ describe("formulário do lote", () => {
       integradora: "Integradora Sul",
       galpao: undefined,
     });
+    expect(dadosDoForm({ ...f, galpao: " 2 " }).galpao).toBe("Galpão 2");
+    expect(dadosDoForm({ ...f, galpao: "Aviário B" }).galpao).toBe("Aviário B");
   });
 });

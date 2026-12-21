@@ -86,6 +86,12 @@ export const LINHAGEM_SILO_LABEL: Record<Linhagem, string> = {
   ross_ap95: "Ross AP95 (Ross 308 AP)",
 };
 
+export const SEXO_LABEL: Record<Sexo, string> = {
+  misto: "Misto",
+  macho: "Macho",
+  femea: "Fêmea",
+};
+
 const SEXO_MULT: Record<Sexo, { peso: number; consumo: number }> = {
   macho: { peso: 1.06, consumo: 1.05 },
   misto: { peso: 1.0, consumo: 1.0 },
