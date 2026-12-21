@@ -309,6 +309,7 @@ function AutomacoesPage() {
         gatilho: () => {
           if (!loteAtivo) return [];
           const silo = operation.silo;
+          if (!silo && operation.carregando) return [];
           if (!silo)
             return [
               {

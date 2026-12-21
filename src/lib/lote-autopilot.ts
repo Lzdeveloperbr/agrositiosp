@@ -120,6 +120,8 @@ export function calcularAutopilot(input: {
   resumo: ResumoZootecnico;
   medicoes: MedicaoGalpao[];
   silo: SiloResumo | null;
+  /** Silo ainda sendo lido: sem silo agora não quer dizer lote sem entregas. */
+  siloCarregando?: boolean;
   /** Previsão do tempo externa (Open-Meteo) para alertas de preparo — nunca usada como medição interna. */
   previsaoExterna?: { data: string; tMaxC: number }[];
   /** Programa de ração por fase (racao-desempenho), quando o motor do silo está disponível. */
@@ -209,7 +211,9 @@ export function calcularAutopilot(input: {
     nota: silo ? clamp((silo.autonomiaDias / 3) * 100) : null,
     detalhe: silo
       ? `${fmt1(silo.autonomiaDias)} dias de ração`
-      : "Sem entregas ou pesagens do silo",
+      : input.siloCarregando
+        ? "Lendo entregas e pesagens do silo…"
+        : "Sem entregas ou pesagens do silo",
   });
 
   const disponiveis = componentes.filter((c) => c.nota !== null);

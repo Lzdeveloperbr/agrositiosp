@@ -695,7 +695,8 @@ function EstoqueEstimado({ totalEntregueKg }: { totalEntregueKg: number }) {
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const { silo, error } = usePoultryOperation(lote, tick);
+  // Uma entrega lançada ou excluída aqui muda o total e relê o silo na hora.
+  const { silo, error, carregando } = usePoultryOperation(lote, `${tick}:${totalEntregueKg}`);
   const quando = (d: Date | null) =>
     d
       ? d.toLocaleString("pt-BR", {
@@ -726,7 +727,9 @@ function EstoqueEstimado({ totalEntregueKg }: { totalEntregueKg: number }) {
       {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
       {lote && !silo && !error && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Registre a primeira entrega deste lote para o silo começar a calcular.
+          {carregando
+            ? "Calculando o estoque do silo…"
+            : "Registre a primeira entrega deste lote para o silo começar a calcular."}
         </p>
       )}
       {silo && (

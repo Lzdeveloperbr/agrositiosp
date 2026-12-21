@@ -462,9 +462,24 @@ export function calcularSilo(inp: SiloInput) {
 
   // ----- âncora: última pesagem física, senão balanço desde o alojamento -----
   const ultAncora = pesagens[pesagens.length - 1] || null;
+  const alojMeiaNoite = new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate());
+  // Sem pesagem do silo, o balanço parte do silo vazio antes da primeira entrega: a ração
+  // entregue antes do alojamento (o normal) conta, e as aves só comem a partir do alojamento.
+  // Se a primeira entrega lançada chegou com o lote já comendo havia dias, as anteriores não
+  // foram lançadas (o app começou a ser usado no meio do lote): descontar o consumo desses dias
+  // zeraria o silo à toa, então o balanço parte dessa entrega e um aviso pede a pesagem do silo.
+  const primeiraEntregaEm = entregas.length
+    ? new Date(Math.min(...entregas.map((e) => dataHoraEntrega(e).getTime())))
+    : null;
+  const entregasAnterioresFaltando =
+    !ultAncora &&
+    !!primeiraEntregaEm &&
+    primeiraEntregaEm.getTime() - alojMeiaNoite.getTime() >= 2 * 86400000;
   const ancoraData = ultAncora
     ? (parseData(ultAncora.medidoEm) ?? aloj)
-    : new Date(aloj.getFullYear(), aloj.getMonth(), aloj.getDate());
+    : primeiraEntregaEm && (entregasAnterioresFaltando || primeiraEntregaEm <= alojMeiaNoite)
+      ? new Date(primeiraEntregaEm.getTime() - 1)
+      : alojMeiaNoite;
   const ancoraKg = ultAncora ? Number(ultAncora.kg) : 0;
   const horasDesdeAncora = Math.max(0, (agora.getTime() - ancoraData.getTime()) / 3600000);
 
@@ -499,6 +514,7 @@ export function calcularSilo(inp: SiloInput) {
     confianca = Math.max(35, Math.min(88, 55 + bonus - penal));
   }
   if (entregas.length === 0) confianca = Math.min(confianca, 30);
+  if (entregasAnterioresFaltando) confianca = Math.min(confianca, 45);
   const modoEstimativa: "balanca" | "peso_ave" | "curva" = ultAncora
     ? "balanca"
     : ultPesagem
@@ -730,6 +746,12 @@ export function calcularSilo(inp: SiloInput) {
       nivel: "info",
       titulo: "🔵 Pesagem do silo antiga",
       detalhe: `Última pesagem física há ${decBR(horasDesdeAncora / 24, 1)} dias.`,
+    });
+  if (entregasAnterioresFaltando && primeiraEntregaEm)
+    alertas.push({
+      nivel: "medio",
+      titulo: "⚖️ Entregas anteriores não lançadas",
+      detalhe: `A primeira entrega lançada chegou no D${Math.max(0, diffDias(aloj, primeiraEntregaEm))}: o estoque conta a partir dela, com o silo vazio antes. Registre uma pesagem do silo para acertar o saldo.`,
     });
   if (!ultAncora && ultPesagem && (diasDesdePesagemAve ?? 0) > 3)
     alertas.push({

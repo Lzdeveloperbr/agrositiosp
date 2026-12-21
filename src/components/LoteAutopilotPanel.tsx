@@ -147,6 +147,7 @@ export function LoteAutopilotPanel() {
       resumo,
       medicoes: op.medicoes,
       silo: op.silo,
+      siloCarregando: op.carregando,
       hoje,
       racao: faseRacao(ativo, op.silo),
       previsaoExterna: previsao,
@@ -157,7 +158,7 @@ export function LoteAutopilotPanel() {
       ? benchmarkMesmaIdade(lotes, ativo, resumo.ultimaPesagem.idade)
       : null;
     return { resumo, auto, histMort, histPeso };
-  }, [ativo, lotes, op.medicoes, op.silo, atualizado, previsao]);
+  }, [ativo, lotes, op.medicoes, op.silo, op.carregando, atualizado, previsao]);
 
   // Notifica no aparelho as ações críticas/altas novas (uma vez por dia cada).
   useEffect(() => {

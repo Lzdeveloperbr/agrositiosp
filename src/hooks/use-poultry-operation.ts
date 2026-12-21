@@ -94,7 +94,8 @@ export function lerOperacao(
   return p;
 }
 
-export function usePoultryOperation(lote: Lote | null, tick: number) {
+/** `tick`: muda quando o painel quer reler (relógio, lançamento salvo, entrega nova). */
+export function usePoultryOperation(lote: Lote | null, tick: number | string) {
   const { client, fazendaId } = useFazenda();
   /** Lote cujos dados este painel já recebeu: daí em diante, toda leitura é nova. */
   const recebidoRef = useRef<string | null>(null);
