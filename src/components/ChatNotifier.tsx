@@ -19,7 +19,9 @@ export function ChatNotifier() {
     if (!fazendaId || !notifSupportada()) return;
 
     let cancel = false;
-    let ultimo = localStorage.getItem(SEEN_KEY) || "";
+    // Por granja: a última mensagem vista numa granja não esconde as novas de outra.
+    const chave = `${SEEN_KEY}:${fazendaId}`;
+    let ultimo = localStorage.getItem(chave) || "";
 
     const checar = async () => {
       // Sem permissão não há como avisar: nem consulta (a permissão é pedida no cartão da central).
@@ -29,21 +31,25 @@ export function ChatNotifier() {
         .select("id, autor, texto, created_at")
         .order("created_at", { ascending: false })
         .limit(10);
-      if (cancel || error || !data?.length) return;
+      if (cancel || error || !data) return;
 
+      // Na primeira checagem deste aparelho só marca o ponto de partida: mensagens antigas
+      // não viram aviso. Com o chat vazio, a primeira mensagem que chegar já é nova ("0").
+      const primeiraVez = !ultimo;
       const novas = data
-        .filter((m) => !ultimo || m.created_at > ultimo)
+        .filter((m) => m.created_at > ultimo)
         .filter((m) => (m.autor || "").trim() !== (operadorRef.current || "").trim())
         .reverse();
 
-      ultimo = data[0].created_at;
-      localStorage.setItem(SEEN_KEY, ultimo);
+      ultimo = data[0]?.created_at ?? "0";
+      localStorage.setItem(chave, ultimo);
+      if (primeiraVez) return;
 
       const noChat = pathRef.current === "/chat" && !document.hidden;
       if (noChat) return;
 
       for (const m of novas.slice(-3)) {
-        notificar(`chat:${m.id}`, `💬 ${m.autor}`, String(m.texto).slice(0, 140));
+        void notificar(`chat:${m.id}`, `💬 ${m.autor}`, String(m.texto).slice(0, 140), "/chat");
       }
     };
 

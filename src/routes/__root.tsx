@@ -5,11 +5,13 @@ import {
   createRootRoute,
   HeadContent,
   Scripts,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
+import { aoTocarNotificacao, registrarServiceWorker } from "@/lib/notifications";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
 import { Apresentacao } from "@/components/Apresentacao";
 
@@ -129,6 +131,21 @@ function RootComponent() {
     window.addEventListener("vite:preloadError", aoFalhar);
     return () => window.removeEventListener("vite:preloadError", aoFalhar);
   }, []);
+  // O service worker mostra os avisos no celular (no Chrome do Android não há outro jeito);
+  // registrado depois da carga para não disputar a conexão com a primeira tela.
+  const router = useRouter();
+  useEffect(() => {
+    const registrar = () => void registrarServiceWorker();
+    if (document.readyState === "complete") registrar();
+    else window.addEventListener("load", registrar, { once: true });
+    const parar = aoTocarNotificacao((url) => {
+      if (url !== window.location.pathname + window.location.search) router.history.push(url);
+    });
+    return () => {
+      window.removeEventListener("load", registrar);
+      parar();
+    };
+  }, [router]);
   return (
     <FazendaProvider>
       <Gate />

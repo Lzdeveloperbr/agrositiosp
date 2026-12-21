@@ -163,10 +163,11 @@ export function LoteAutopilotPanel() {
     if (!ativo || !data) return;
     for (const a of data.auto.acoes) {
       if (a.prioridade !== "critica" && a.prioridade !== "alta") continue;
-      notificar(
+      void notificar(
         `auto-${ativo.id}-${a.id}`,
         `${a.prioridade === "critica" ? "🚨" : "⚠️"} Lote ${ativo.numero}: ${a.titulo}`,
         a.detalhe,
+        "/",
       );
     }
   }, [ativo, data]);

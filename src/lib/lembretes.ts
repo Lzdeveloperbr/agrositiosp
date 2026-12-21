@@ -1,7 +1,8 @@
 // Lembretes mensais recorrentes (energia dia 30, internet dia 14, etc).
-// Armazenados em localStorage por fazenda. Notificações nativas via Notification API.
+// Armazenados em localStorage por fazenda. Avisos pelo service worker do app (notifications).
 import { useEffect, useState, useCallback } from "react";
 import { hojeISO } from "@/lib/data";
+import { exibirNotificacao } from "@/lib/notifications";
 
 export type Lembrete = {
   id: string;
@@ -131,16 +132,13 @@ export async function pedirPermissaoNotificacao(): Promise<NotificationPermissio
 }
 
 export function dispararNotificacao(titulo: string, body: string) {
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  try {
-    new Notification(titulo, { body, icon: "/icon-192.png", badge: "/icon-192.png", tag: titulo });
-  } catch {
-    /* falha de armazenamento/leitura ignorada de propósito: a tela segue sem esse dado */
-  }
+  void exibirNotificacao(titulo, { corpo: body, tag: titulo, url: "/lembretes" });
 }
 
 // Verifica e dispara notificações para os lembretes de hoje (uma vez por dia)
 export function verificarENotificar(fazendaId: string) {
+  // Sem permissão o aviso não sai: o lembrete fica para quando a pessoa ativar.
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const items = carregarLembretes(fazendaId);
   const hoje = hojeISO();
   const doDia = lembretesDoDia(items);

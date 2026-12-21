@@ -23,7 +23,7 @@ export function NotificationsManager() {
       // Alertas de lote (mortalidade, peso, ração, abate) vêm do piloto automático, com os motores compartilhados.
       const pend = tarefas.filter((t) => !t.concluida && t.prioridade === "alta");
       if (pend.length > 0)
-        notificar(
+        void notificar(
           `tarefa-alta`,
           "✅ Tarefas urgentes",
           qtd(
@@ -31,10 +31,16 @@ export function NotificationsManager() {
             "tarefa de alta prioridade pendente",
             "tarefas de alta prioridade pendentes",
           ),
+          "/tarefas",
         );
       const baixo = estoque.filter((i) => i.minimo !== undefined && i.quantidade <= i.minimo);
       if (baixo.length > 0)
-        notificar(`estoque-baixo`, "📦 Estoque baixo", `${baixo.length} item(ns) abaixo do mínimo`);
+        void notificar(
+          `estoque-baixo`,
+          "📦 Estoque baixo",
+          qtd(baixo.length, "item abaixo do mínimo", "itens abaixo do mínimo"),
+          "/estoque",
+        );
     };
     checar();
     const t = setInterval(checar, 5 * 60 * 1000);
