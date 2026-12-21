@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { DailyEntry, Lote } from "@/lib/types";
-import { calcularResumoLote } from "@/lib/granja";
+import { calcularResumoLote, dataDeReferencia } from "@/lib/granja";
+import { hojeSaoPaulo, meioDiaSaoPaulo } from "@/lib/data";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
 import { weeklyFlock } from "./weekly-flock";
 import { calcularAutopilot, refMortalidadeAcumPct } from "./lote-autopilot";
@@ -35,9 +36,7 @@ export async function getPoultryContext(
   const farm = await client.rpc("entrar_fazenda", { p_codigo: code.trim().toUpperCase() });
   if (farm.error) throw new Error("Não foi possível verificar o acesso à granja.");
   if (!farm.data?.length) throw new Error("Código da granja inválido.");
-  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(
-    new Date(),
-  );
+  const date = hojeSaoPaulo();
   let query = client
     .from("lotes")
     .select("*")
@@ -99,7 +98,13 @@ export async function getPoultryContext(
   const linhagem: Linhagem =
     row.linhagem === "ross308" || row.linhagem === "cobb500" ? row.linhagem : "ross_ap95";
   const sexo: Sexo = row.sexo === "macho" || row.sexo === "femea" ? row.sexo : "misto";
-  const resumo = calcularResumoLote(lote, linhagem, sexo, now);
+  // Dia de Brasília (o servidor roda em UTC) e lote encerrado parado no último registro, como no app.
+  const resumo = calcularResumoLote(
+    lote,
+    linhagem,
+    sexo,
+    dataDeReferencia(lote, meioDiaSaoPaulo(now)),
+  );
   const c = conf.data?.[0];
   const cfg = c
     ? {

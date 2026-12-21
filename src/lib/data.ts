@@ -32,6 +32,24 @@ export function isoLocal(v?: string | number | Date | null): string {
 /** Data de hoje em YYYY-MM-DD (local). */
 export const hojeISO = (): string => isoLocal(new Date());
 
+/**
+ * Hoje (YYYY-MM-DD) no horário de Brasília. Para o servidor, que roda em UTC: lá, depois das
+ * 21h, o "hoje" local já seria o dia seguinte.
+ */
+export function hojeSaoPaulo(agora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(agora);
+}
+
+/**
+ * Meio-dia do dia de hoje em Brasília, como data local. No servidor (UTC), as contas por dia
+ * (idade do lote, registros até hoje) caem assim no mesmo dia que a pessoa vê no app.
+ */
+export function meioDiaSaoPaulo(agora: Date = new Date()): Date {
+  const d = parseData(hojeSaoPaulo(agora)) ?? new Date(agora);
+  d.setHours(12, 0, 0, 0);
+  return d;
+}
+
 /** Formata para pt-BR sem deslocar o dia. Vazio/inválido → "—". */
 export function fmtData(
   v: string | number | Date | null | undefined,

@@ -1,4 +1,6 @@
 // Sugestões profissionais de prioridades por mês (calendário agropecuário do Sudeste).
+import { hojeISO } from "@/lib/data";
+
 export type Sugestao = {
   titulo: string;
   descricao: string;
@@ -239,7 +241,7 @@ export function mesLabel(mes: string): string {
 }
 
 export function mesAtual(): string {
-  return new Date().toISOString().slice(0, 7);
+  return hojeISO().slice(0, 7);
 }
 
 export function deslocarMes(mes: string, delta: number): string {

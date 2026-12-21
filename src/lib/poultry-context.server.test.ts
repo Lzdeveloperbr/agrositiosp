@@ -79,6 +79,32 @@ describe("contexto do assistente", () => {
     expect(a.abate?.dia_maior_iep).toBeGreaterThanOrEqual(28);
   });
 
+  it("counts the lot's age by the Brasília day even after the server's UTC day has turned", async () => {
+    // 22:30 em Brasília já é 01:30 do dia seguinte em UTC, o fuso do servidor.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${hoje}T22:30:00-03:00`));
+    try {
+      const { getPoultryContext } = await import("./poultry-context.server");
+      const ctx = await getPoultryContext("GRANJA");
+      expect(ctx.data_granja).toBe(hoje);
+      expect(ctx.lote?.idade_d0).toBe(22);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps a closed lot at its last record, like the app", async () => {
+    const lote = tabelas.lotes as { encerrado: boolean };
+    lote.encerrado = true;
+    try {
+      const { getPoultryContext } = await import("./poultry-context.server");
+      const ctx = await getPoultryContext("GRANJA", "12");
+      expect(ctx.lote?.idade_d0).toBe(21);
+    } finally {
+      lote.encerrado = false;
+    }
+  });
+
   it("opens for every farm without a subscription, but only with a valid farm code", async () => {
     const { getPoultryContext } = await import("./poultry-context.server");
     const ctx = await getPoultryContext("GRANJA");

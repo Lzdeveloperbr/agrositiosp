@@ -3,9 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { calcularResumoLote } from "@/lib/granja";
+import { calcularResumoLote, dataDeReferencia } from "@/lib/granja";
 import { calcularSilo, CFG_PADRAO, type Linhagem, type Sexo } from "@/lib/silo";
-import { diffDias } from "@/lib/data";
+import { diffDias, hojeSaoPaulo, meioDiaSaoPaulo } from "@/lib/data";
 import { calcularAutopilot } from "@/lib/lote-autopilot";
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import type { DailyEntry, Lote } from "@/lib/types";
@@ -80,16 +80,12 @@ type LoteRow = Database["public"]["Tables"]["lotes"]["Row"];
 type FarmClient = ReturnType<typeof createFarmClient>;
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 
-function today() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const p = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${p.year}-${p.month}-${p.day}`;
-}
+const today = () => hojeSaoPaulo();
+/**
+ * Dia das contas do lote: hoje no horário de Brasília (o servidor roda em UTC) ou, num lote
+ * encerrado, o último registro, como no app; senão o bot diria D90 de um lote já vendido.
+ */
+const referencia = (lote: Lote) => dataDeReferencia(lote, meioDiaSaoPaulo());
 function validDate(value: string) {
   const [y, m, d] = value.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -149,7 +145,8 @@ function sex(row: LoteRow): Sexo {
   return row.sexo === "macho" || row.sexo === "femea" ? row.sexo : "misto";
 }
 function summary(row: LoteRow) {
-  const s = calcularResumoLote(mapLote(row), breed(row), sex(row), new Date(`${today()}T12:00:00`));
+  const lote = mapLote(row);
+  const s = calcularResumoLote(lote, breed(row), sex(row), referencia(lote));
   const alertas: string[] = [];
   if (s.diasSemPesar >= 7) alertas.push(`Pesagem atrasada há ${s.diasSemPesar} dias.`);
   if (s.diferencaPesoPct != null && s.diferencaPesoPct <= -7)
@@ -262,7 +259,7 @@ async function context(client: FarmClient, row: LoteRow, limit = 30) {
     : null;
   const auto = calcularAutopilot({
     lote: loteCalc,
-    resumo: calcularResumoLote(loteCalc, breed(row), sex(row), new Date()),
+    resumo: calcularResumoLote(loteCalc, breed(row), sex(row), referencia(loteCalc)),
     medicoes: med.filter((m) => m.data <= today()),
     silo: temSilo ? silo : null,
     hoje: today(),

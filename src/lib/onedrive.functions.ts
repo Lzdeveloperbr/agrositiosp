@@ -1,7 +1,7 @@
 // Ponte inteligente OneDrive -> AgroSítio.
 // Lê arquivos da pasta monitorada, classifica com IA e grava nos módulos existentes.
 import { createServerFn } from "@tanstack/react-start";
-import { hojeISO } from "@/lib/data";
+import { hojeSaoPaulo } from "@/lib/data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -163,7 +163,8 @@ async function classificar(
 ) {
   const { chatIa, provedorIa } = await import("@/lib/ia.server");
   if (!provedorIa()) throw new Error("IA indisponível");
-  const hoje = hojeISO();
+  // Servidor em UTC: o dia de hoje é o de Brasília.
+  const hoje = hojeSaoPaulo();
   const content: { type: string; [k: string]: unknown }[] = [
     { type: "text", text: `Arquivo: ${nome}\nData de hoje: ${hoje}` },
   ];
@@ -253,7 +254,7 @@ async function aplicar(
   arquivoNome: string,
 ) {
   const criados: { tabela: string; id: string; dados: Record<string, unknown> }[] = [];
-  const hojeMes = new Date().toISOString().slice(0, 7);
+  const hojeMes = hojeSaoPaulo().slice(0, 7);
 
   for (const r of registros.slice(0, 200)) {
     let tabela = "";

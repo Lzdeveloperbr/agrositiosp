@@ -42,7 +42,8 @@ export const RESUMO_VAZIO: ResumoPropriedade = {
 };
 
 const hoje = () => hojeISO();
-const inicioMes = () => `${new Date().toISOString().slice(0, 7)}-01`;
+// Mês no fuso local: em UTC, depois das 21h do último dia já seria o mês seguinte.
+const inicioMes = () => `${hojeISO().slice(0, 7)}-01`;
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 export function resumoParaVars(r: ResumoPropriedade): Record<string, number> {
