@@ -321,7 +321,7 @@ function AutomacoesPage() {
             return [
               {
                 severidade: silo.autonomiaDias < 1.5 ? "critico" : "alerta",
-                mensagem: `Estoque estimado ${Math.round(silo.estoqueAtualKg).toLocaleString("pt-BR")} kg · autonomia ${decBR(silo.autonomiaDias, 1)} dias · confiança ${Math.round(silo.confianca)}%. Pedido sugerido: ${Math.round(silo.pedidoRecomendadoKg)} kg.`,
+                mensagem: `Estoque estimado ${Math.round(silo.estoqueAtualKg).toLocaleString("pt-BR")} kg · autonomia ${decBR(silo.autonomiaDias, 1)} dias · confiança ${Math.round(silo.confianca)}%. Pedido sugerido: ${numBR(Math.round(silo.pedidoRecomendadoKg))} kg.`,
                 acao: { to: "/silo", label: "Conferir silo" },
               },
             ];

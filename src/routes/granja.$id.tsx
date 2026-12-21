@@ -450,7 +450,9 @@ function LoteDetalhe() {
                           <td className="py-2">{fmtData(e.date)}</td>
                           <td className="py-2 text-right tabular-nums">{e.mortalidade}</td>
                           <td className="py-2 text-right tabular-nums">{e.eliminados ?? 0}</td>
-                          <td className="py-2 text-right tabular-nums">{e.pesoMedioG ?? "—"}</td>
+                          <td className="py-2 text-right tabular-nums">
+                            {e.pesoMedioG ? numBR(e.pesoMedioG) : "—"}
+                          </td>
                           <td className="py-2 pl-4 text-muted-foreground">{e.observacoes ?? ""}</td>
                           <td className="py-2 text-right">
                             <Button

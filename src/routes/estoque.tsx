@@ -301,7 +301,9 @@ function EstoquePage() {
                       <span className="text-sm text-muted-foreground font-normal">{i.unidade}</span>
                     </p>
                     {i.minimo !== undefined && (
-                      <p className="text-xs text-muted-foreground">mínimo: {i.minimo}</p>
+                      <p className="text-xs text-muted-foreground">
+                        mínimo: {i.minimo.toLocaleString("pt-BR")} {i.unidade}
+                      </p>
                     )}
                     {baixo && (
                       <Badge

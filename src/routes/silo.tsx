@@ -113,6 +113,29 @@ export const Route = createFileRoute("/silo")({
 
 const kg = (n: number, d = 0) =>
   `${(Number.isFinite(n) ? n : 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d })} kg`;
+/** Ganho diário só com pesagens das aves: uma pesagem dá o médio; nenhuma, "—" (nunca 0). */
+function gpdCartao(calc: {
+  gpd7: number | null;
+  gpdRecente: number | null;
+  gpd3: number | null;
+  gpdMedio: number | null;
+}): { value: string; hint: string } {
+  const recente = calc.gpd7 ?? calc.gpdRecente;
+  if (recente !== null) {
+    const extra = [
+      calc.gpd3 !== null && `3d ${num(calc.gpd3, 0)}`,
+      calc.gpdMedio !== null && `médio ${num(calc.gpdMedio, 0)}`,
+    ].filter(Boolean);
+    return { value: `${num(recente, 0)} g/dia`, hint: extra.join(" · ") || "entre as pesagens" };
+  }
+  if (calc.gpdMedio !== null)
+    return {
+      value: `${num(calc.gpdMedio, 0)} g/dia`,
+      hint: "médio desde o alojamento (1 pesagem)",
+    };
+  return { value: "—", hint: "sem pesagem das aves" };
+}
+
 const num = (n: number, d = 1) =>
   (Number.isFinite(n) ? n : 0).toLocaleString("pt-BR", {
     minimumFractionDigits: d,
@@ -504,13 +527,7 @@ function SiloPage() {
                 icon={Scale}
                 tone="accent"
               />
-              <StatCard
-                label="GPD"
-                value={`${num(calc.gpd7 ?? calc.gpdRecente ?? 0, 0)} g/dia`}
-                hint={`3d ${num(calc.gpd3 ?? 0, 0)} · médio ${num(calc.gpdMedio ?? 0, 0)}`}
-                icon={Activity}
-                tone="muted"
-              />
+              <StatCard label="GPD" {...gpdCartao(calc)} icon={Activity} tone="muted" />
               <StatCard
                 label="CA estimada"
                 value={num(calc.fcrReal, 3)}
@@ -840,11 +857,11 @@ function SiloPage() {
                     <ResponsiveContainer>
                       <BarChart
                         data={[
-                          { k: "Recente", v: calc.gpdRecente ?? 0 },
-                          { k: "3 dias", v: calc.gpd3 ?? 0 },
-                          { k: "7 dias", v: calc.gpd7 ?? 0 },
-                          { k: "Médio", v: calc.gpdMedio ?? 0 },
-                        ]}
+                          { k: "Recente", v: calc.gpdRecente },
+                          { k: "3 dias", v: calc.gpd3 },
+                          { k: "7 dias", v: calc.gpd7 },
+                          { k: "Médio", v: calc.gpdMedio },
+                        ].filter((d) => d.v !== null)}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="k" fontSize={11} />

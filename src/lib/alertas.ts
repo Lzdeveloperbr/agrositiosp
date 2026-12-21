@@ -66,7 +66,7 @@ export function gerarAlertas({
         modulo: "estoque",
         to: "/estoque",
         titulo: `${i.nome} ${i.quantidade <= 0 ? "zerado" : "abaixo do mínimo"}`,
-        detalhe: `${i.quantidade.toLocaleString("pt-BR")} ${i.unidade} em estoque (mínimo ${i.minimo} ${i.unidade}).`,
+        detalhe: `${i.quantidade.toLocaleString("pt-BR")} ${i.unidade} em estoque (mínimo ${(i.minimo ?? 0).toLocaleString("pt-BR")} ${i.unidade}).`,
       }),
     );
 

@@ -259,13 +259,19 @@ function ExcelenciaLote() {
     const ultPeso = r.ultimaPesagem?.pesoG ?? 0;
     const idadePesagem = r.ultimaPesagem?.idade ?? idade;
     const meta = Math.round(refPesoG(idadePesagem, linhagem, sexo));
-    const gpd = Math.round(
-      r.gpdRecente ?? (ultPeso > 0 && idadePesagem > 0 ? ultPeso / idadePesagem : 0),
-    );
+    // Com duas pesagens, o ganho entre elas contra os 7 dias da referência; com uma só, o ganho
+    // médio desde o alojamento contra o da referência; sem pesagem, nada (nunca 0 g/dia).
+    const umaPesagem = r.gpdRecente === null;
+    const gpd =
+      r.gpdRecente ??
+      (ultPeso > 0 && idadePesagem > 0
+        ? (ultPeso - refPesoG(0, linhagem, sexo)) / idadePesagem
+        : null);
+    const janelaRef = umaPesagem ? idadePesagem : 7;
     const gpdMeta = Math.round(
       (refPesoG(idadePesagem, linhagem, sexo) -
-        refPesoG(Math.max(0, idadePesagem - 7), linhagem, sexo)) /
-        7,
+        refPesoG(Math.max(0, idadePesagem - janelaRef), linhagem, sexo)) /
+        Math.max(1, janelaRef),
     );
     const caCurva = refCA(idade, linhagem, sexo);
     // IEP de hoje com o peso previsto (ancorado na última pesagem) e a CA de referência,
@@ -289,7 +295,8 @@ function ExcelenciaLote() {
       ultPeso,
       meta,
       pesoKg,
-      gpd,
+      gpd: gpd === null ? null : Math.round(gpd),
+      gpdMedio: umaPesagem,
       gpdMeta,
       caCurva,
       iep,
@@ -412,9 +419,13 @@ function ExcelenciaLote() {
                   </Card>
                   <Card className="p-3">
                     <div className="text-[10px] uppercase text-muted-foreground">GPD</div>
-                    <div className="text-2xl font-bold">{performance.gpd} g/dia</div>
+                    <div className="text-2xl font-bold">
+                      {performance.gpd === null ? "—" : `${numBR(performance.gpd)} g/dia`}
+                    </div>
                     <div className="text-[10px] text-muted-foreground">
-                      Referência: {performance.gpdMeta} g/dia
+                      {performance.gpd === null
+                        ? "Sem pesagem das aves"
+                        : `${performance.gpdMedio ? "Médio desde o alojamento · ref." : "Referência:"} ${numBR(performance.gpdMeta)} g/dia`}
                     </div>
                   </Card>
                   <Card className="p-3">
