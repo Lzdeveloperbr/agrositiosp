@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Cortes, calcularFases, diagnosticarDesempenho } from "@/lib/racao-desempenho";
+import { InputNumero } from "@/components/InputNumero";
 
 const kg = (n: number) => `${Math.max(0, Math.round(n)).toLocaleString("pt-BR")} kg`;
 const brl = (n: number) =>
@@ -260,12 +261,10 @@ export function ConversaoPesoPanel({
       <Card className="grid gap-3 p-4 sm:grid-cols-[200px_1fr] sm:items-end">
         <div className="space-y-1.5">
           <Label className="text-xs">Preço da ração (R$/kg)</Label>
-          <Input
-            type="number"
-            step={0.01}
-            min={0}
+          <InputNumero
             value={precoRacaoKg}
-            onChange={(e) => onPreco(Math.max(0, Number(e.target.value) || 0))}
+            onValor={(v) => onPreco(Math.max(0, v ?? 0))}
+            zeroVazio
           />
         </div>
         <div className="flex flex-wrap gap-3 text-sm">

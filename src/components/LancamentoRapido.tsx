@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLoteEmFoco } from "@/lib/lote-foco";
@@ -121,8 +122,7 @@ export function LancamentoRapido() {
 
   const set = <K extends keyof FormLancamento>(k: K, v: FormLancamento[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
-  const numero = (k: keyof FormLancamento) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    set(k, (e.target.value === "" ? null : Number(e.target.value.replace(",", "."))) as never);
+  const numero = (k: keyof FormLancamento) => (v: number | null) => set(k, v as never);
 
   async function salvar() {
     if (!lote || !fazendaId) return;
@@ -230,12 +230,7 @@ export function LancamentoRapido() {
               <legend className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
                 <Thermometer className="h-3.5 w-3.5" /> Dentro do galpão
               </legend>
-              <Campo
-                label="Temperatura (°C)"
-                v={form.temperatura_c}
-                on={numero("temperatura_c")}
-                step="0.1"
-              />
+              <Campo label="Temperatura (°C)" v={form.temperatura_c} on={numero("temperatura_c")} />
               <Campo label="Umidade (%)" v={form.umidade_pct} on={numero("umidade_pct")} />
             </fieldset>
 
@@ -243,17 +238,23 @@ export function LancamentoRapido() {
               <legend className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
                 <Droplets className="h-3.5 w-3.5" /> Consumo do dia
               </legend>
-              <Campo label="Água (L)" v={form.consumo_agua_l} on={numero("consumo_agua_l")} />
+              <Campo
+                label="Água (L)"
+                v={form.consumo_agua_l}
+                on={numero("consumo_agua_l")}
+                milhar
+              />
               <Campo
                 label="Ração (kg)"
                 v={form.consumo_racao_kg}
                 on={numero("consumo_racao_kg")}
                 icon={Wheat}
+                milhar
               />
             </fieldset>
 
             <div className="grid grid-cols-2 gap-3">
-              <Campo label="Peso médio (g)" v={form.pesoMedioG} on={numero("pesoMedioG")} />
+              <Campo label="Peso médio (g)" v={form.pesoMedioG} on={numero("pesoMedioG")} milhar />
               <Campo
                 label="Uniformidade (%)"
                 v={form.uniformidade_pct}
@@ -363,14 +364,15 @@ function Campo({
   label,
   v,
   on,
-  step = "1",
   icon: Icon,
+  milhar,
 }: {
   label: string;
   v: number | null;
-  on: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  step?: string;
+  on: (v: number | null) => void;
   icon?: typeof Wheat;
+  /** kg, g e litros: "3.250" é três mil duzentos e cinquenta. */
+  milhar?: boolean;
 }) {
   const id = useId();
   return (
@@ -379,13 +381,11 @@ function Campo({
         {Icon && <Icon className="h-3 w-3" />}
         {label}
       </Label>
-      <Input
+      <InputNumero
         id={id}
-        type="number"
-        inputMode="decimal"
-        step={step}
-        value={v ?? ""}
-        onChange={on}
+        value={v}
+        onValor={on}
+        milhar={milhar}
         placeholder="—"
         className="h-11 text-base"
       />

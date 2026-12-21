@@ -27,6 +27,7 @@ import { uid } from "@/lib/storage";
 import { Wallet, Plus, Trash2, TrendingUp, TrendingDown, Banknote } from "lucide-react";
 import { toast } from "sonner";
 import { fmtData, hojeISO } from "@/lib/data";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/financeiro")({
   head: () => ({
@@ -211,11 +212,12 @@ function FinanceiroPage() {
                 </Field>
                 <div className="col-span-2">
                   <Field label="Valor (R$) *">
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={form.valor || ""}
-                      onChange={(e) => setForm({ ...form, valor: +e.target.value })}
+                    <InputNumero
+                      value={form.valor}
+                      zeroVazio
+                      milhar
+                      onValor={(v) => setForm((f) => ({ ...f, valor: Math.max(0, v ?? 0) }))}
+                      placeholder="0,00"
                     />
                   </Field>
                 </div>

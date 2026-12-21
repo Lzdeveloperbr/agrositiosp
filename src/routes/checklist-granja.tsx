@@ -531,7 +531,8 @@ function ChecklistGranjaPage() {
             </Field>
             <Field label="Idade (dias)">
               <Input
-                type="number"
+                inputMode="numeric"
+                autoComplete="off"
                 value={estado.idadeDias}
                 onChange={(e) => setEstado({ ...estado, idadeDias: e.target.value })}
               />
@@ -595,44 +596,48 @@ function ChecklistGranjaPage() {
           <CardContent className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <Field label="Temp. manhã (°C)">
               <Input
-                type="number"
-                step="0.1"
+                inputMode="decimal"
+                autoComplete="off"
                 value={estado.tempManha}
                 onChange={(e) => setEstado({ ...estado, tempManha: e.target.value })}
               />
             </Field>
             <Field label="Temp. tarde (°C)">
               <Input
-                type="number"
-                step="0.1"
+                inputMode="decimal"
+                autoComplete="off"
                 value={estado.tempTarde}
                 onChange={(e) => setEstado({ ...estado, tempTarde: e.target.value })}
               />
             </Field>
             <Field label="Umidade (%)">
               <Input
-                type="number"
+                inputMode="decimal"
+                autoComplete="off"
                 value={estado.umidade}
                 onChange={(e) => setEstado({ ...estado, umidade: e.target.value })}
               />
             </Field>
             <Field label="Água (L)">
               <Input
-                type="number"
+                inputMode="decimal"
+                autoComplete="off"
                 value={estado.consumoAgua}
                 onChange={(e) => setEstado({ ...estado, consumoAgua: e.target.value })}
               />
             </Field>
             <Field label="Ração (kg)">
               <Input
-                type="number"
+                inputMode="decimal"
+                autoComplete="off"
                 value={estado.consumoRacao}
                 onChange={(e) => setEstado({ ...estado, consumoRacao: e.target.value })}
               />
             </Field>
             <Field label="Mortos">
               <Input
-                type="number"
+                inputMode="numeric"
+                autoComplete="off"
                 value={estado.mortosDia}
                 onChange={(e) => setEstado({ ...estado, mortosDia: e.target.value })}
               />

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import type { DailyEntry } from "@/lib/types";
+import type { DailyEntry, Lote } from "@/lib/types";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
@@ -10,7 +10,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useLotes, useEstoque } from "@/lib/state";
-import { ArrowLeft, Plus, FileText, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, FileText, Pencil, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { CamposLote } from "@/components/CamposLote";
+import { dadosDoForm, formDoLote, validarFormLote, type FormLote } from "@/lib/lote-form";
 import {
   ComposedChart,
   Bar,
@@ -29,6 +39,7 @@ import { toast } from "sonner";
 import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { refPesoG } from "@/lib/silo";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/granja/$id")({
   head: () => ({
@@ -162,7 +173,13 @@ function LoteDetalhe() {
                 Previsão de abate: {fmtData(previsao)}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <EditarLote
+                lote={lote}
+                onSalvar={(dados) =>
+                  setLotes((prev) => prev.map((l) => (l.id === id ? { ...l, ...dados } : l)))
+                }
+              />
               <Button
                 variant="outline"
                 disabled={gerandoPdf === lote.id}
@@ -443,6 +460,62 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/** Corrige os dados do lote (número, aves, linhagem...) sem perder os lançamentos. */
+function EditarLote({
+  lote,
+  onSalvar,
+}: {
+  lote: Lote;
+  onSalvar: (dados: ReturnType<typeof dadosDoForm>) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<FormLote>(() => formDoLote(lote));
+  const hoje = hojeISO();
+  const salvar = () => {
+    const erro = validarFormLote(form, hoje, lote);
+    if (erro) {
+      toast.error(erro);
+      return;
+    }
+    onSalvar(dadosDoForm(form));
+    setOpen(false);
+    toast.success("Dados do lote atualizados");
+  };
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (o) setForm(formDoLote(lote));
+        setOpen(o);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <Pencil className="h-4 w-4 mr-1" /> Editar
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Dados do lote {lote.numero}</DialogTitle>
+        </DialogHeader>
+        <CamposLote
+          form={form}
+          setForm={setForm}
+          hoje={hoje}
+          permitirFuturo={lote.dataEntrada > hoje && lote.entries.length === 0}
+        />
+        <p className="text-xs text-muted-foreground">
+          Os lançamentos do lote continuam como estão. Linhagem e sexo mudam as curvas de peso e
+          ração e as metas em todas as telas.
+        </p>
+        <DialogFooter>
+          <Button onClick={salvar}>Salvar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function ConfigRemuneracao({
   loteId,
   vivas,
@@ -502,28 +575,27 @@ function ConfigRemuneracao({
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <Field label="Preço/ave frigorífico (R$)">
-          <Input
-            type="number"
-            step="0.01"
-            value={precoAve || ""}
-            onChange={(e) => setPrecoAve(Number(e.target.value) || 0)}
-            placeholder="2.14"
+          <InputNumero
+            value={precoAve}
+            zeroVazio
+            onValor={(v) => setPrecoAve(Math.max(0, v ?? 0))}
+            placeholder="2,14"
           />
         </Field>
         <Field label="% do integrado">
-          <Input
-            type="number"
-            step="0.1"
-            value={pctIntegrado || ""}
-            onChange={(e) => setPctIntegrado(Number(e.target.value) || 0)}
+          <InputNumero
+            value={pctIntegrado}
+            zeroVazio
+            onValor={(v) => setPctIntegrado(Math.max(0, v ?? 0))}
             placeholder="14"
           />
         </Field>
         <Field label="Área útil (m²)">
-          <Input
-            type="number"
-            value={areaM2 || ""}
-            onChange={(e) => setAreaM2(Number(e.target.value) || 0)}
+          <InputNumero
+            value={areaM2}
+            zeroVazio
+            milhar
+            onValor={(v) => setAreaM2(Math.max(0, v ?? 0))}
             placeholder="1200"
           />
         </Field>
@@ -537,34 +609,38 @@ function ConfigRemuneracao({
       </p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <Field label="Energia elétrica">
-          <Input
-            type="number"
-            value={custoEnergia || ""}
-            onChange={(e) => setCustoEnergia(Number(e.target.value) || 0)}
+          <InputNumero
+            value={custoEnergia}
+            zeroVazio
+            milhar
+            onValor={(v) => setCustoEnergia(Math.max(0, v ?? 0))}
             placeholder="0"
           />
         </Field>
         <Field label="Cama / maravalha">
-          <Input
-            type="number"
-            value={custoCama || ""}
-            onChange={(e) => setCustoCama(Number(e.target.value) || 0)}
+          <InputNumero
+            value={custoCama}
+            zeroVazio
+            milhar
+            onValor={(v) => setCustoCama(Math.max(0, v ?? 0))}
             placeholder="0"
           />
         </Field>
         <Field label="Mão de obra">
-          <Input
-            type="number"
-            value={custoMaoObra || ""}
-            onChange={(e) => setCustoMaoObra(Number(e.target.value) || 0)}
+          <InputNumero
+            value={custoMaoObra}
+            zeroVazio
+            milhar
+            onValor={(v) => setCustoMaoObra(Math.max(0, v ?? 0))}
             placeholder="0"
           />
         </Field>
         <Field label="Outros">
-          <Input
-            type="number"
-            value={custoOutros || ""}
-            onChange={(e) => setCustoOutros(Number(e.target.value) || 0)}
+          <InputNumero
+            value={custoOutros}
+            zeroVazio
+            milhar
+            onValor={(v) => setCustoOutros(Math.max(0, v ?? 0))}
             placeholder="0"
           />
         </Field>

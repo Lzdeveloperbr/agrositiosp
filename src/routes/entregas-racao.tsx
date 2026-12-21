@@ -48,6 +48,7 @@ import { savePdf } from "@/lib/pdfHistory";
 import { fmtData, hojeISO, isoLocal } from "@/lib/data";
 import { numBR } from "@/lib/numeros";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({
@@ -484,11 +485,12 @@ function EntregaForm({
             </div>
             <div>
               <Label>Quantidade (kg)*</Label>
-              <Input
-                type="number"
-                inputMode="decimal"
-                value={f.quantidade_kg || ""}
-                onChange={(e) => setF({ ...f, quantidade_kg: Number(e.target.value) || 0 })}
+              <InputNumero
+                value={f.quantidade_kg}
+                onValor={(v) => setF((atual) => ({ ...atual, quantidade_kg: Math.max(0, v ?? 0) }))}
+                zeroVazio
+                milhar
+                placeholder="15000"
               />
             </div>
           </div>

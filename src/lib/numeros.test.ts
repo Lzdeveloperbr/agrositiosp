@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerDecimal, numBR, pctBR, reaisEixo } from "./numeros";
+import { lerCampoNumero, lerDecimal, numBR, numeroParaCampo, pctBR, reaisEixo } from "./numeros";
 
 describe("números no formato brasileiro", () => {
   it("reads typed decimals with comma or dot", () => {
@@ -10,6 +10,26 @@ describe("números no formato brasileiro", () => {
     expect(lerDecimal("2,")).toBe(2);
     expect(lerDecimal("")).toBe(0);
     expect(lerDecimal("abc")).toBe(0);
+  });
+
+  it("reads form fields, with dots as thousands only where values are large", () => {
+    expect(lerCampoNumero("")).toBeNull();
+    expect(lerCampoNumero("  ")).toBeNull();
+    expect(lerCampoNumero("27,5")).toBe(27.5);
+    expect(lerCampoNumero("0")).toBe(0);
+    // CA e preços: o ponto sozinho é decimal.
+    expect(lerCampoNumero("1.650")).toBe(1.65);
+    // kg, g, litros e reais: "3.250" é três mil duzentos e cinquenta.
+    expect(lerCampoNumero("3.250", true)).toBe(3250);
+    expect(lerCampoNumero("12.500", true)).toBe(12500);
+    expect(lerCampoNumero("1.234.567", true)).toBe(1234567);
+    expect(lerCampoNumero("3.250,5", true)).toBe(3250.5);
+    expect(lerCampoNumero("2.85", true)).toBe(2.85);
+    expect(lerCampoNumero("3250", true)).toBe(3250);
+    expect(numeroParaCampo(2.85)).toBe("2,85");
+    expect(numeroParaCampo(3250)).toBe("3250");
+    expect(numeroParaCampo(null)).toBe("");
+    expect(numeroParaCampo(Number.NaN)).toBe("");
   });
 
   it("formats chart axes and percentages", () => {

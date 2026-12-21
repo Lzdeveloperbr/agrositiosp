@@ -68,6 +68,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { SeletorLote } from "@/components/SeletorLote";
+import { InputNumero } from "@/components/InputNumero";
 import { fmtData, fmtDataHora, isoLocal } from "@/lib/data";
 import {
   calcularSilo,
@@ -1129,7 +1130,7 @@ function PesagemDialog({
     return `${isoLocal(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   };
   const [medidoEm, setMedidoEm] = useState(agoraLocal);
-  const [valor, setValor] = useState("");
+  const [valor, setValor] = useState<number | null>(null);
   const [metodo, setMetodo] = useState("balanca");
   const [obs, setObs] = useState("");
 
@@ -1166,13 +1167,7 @@ function PesagemDialog({
           </div>
           <div>
             <Label className="text-xs">Estoque medido (kg)</Label>
-            <Input
-              type="number"
-              inputMode="decimal"
-              value={valor}
-              onChange={(e) => setValor(e.target.value)}
-              placeholder="9500"
-            />
+            <InputNumero value={valor} onValor={setValor} milhar placeholder="9500" />
           </div>
           <div>
             <Label className="text-xs">Método</Label>
@@ -1196,10 +1191,10 @@ function PesagemDialog({
         <DialogFooter>
           <Button
             onClick={async () => {
-              const n = Number(valor);
-              if (!Number.isFinite(n) || n < 0) return toast.error("Informe o peso medido");
+              const n = valor;
+              if (n === null || n < 0) return toast.error("Informe o peso medido");
               await onSave({ medidoEm, kg: n, metodo, obs });
-              setValor("");
+              setValor(null);
               setObs("");
               setOpen(false);
             }}
@@ -1212,43 +1207,73 @@ function PesagemDialog({
   );
 }
 
+const CAMPOS_CFG: {
+  k: keyof SiloCfg;
+  rotulo: string;
+  dica?: string;
+  opcional?: boolean;
+  /** Em kg: "9.500" vale nove mil e quinhentos. */
+  kg?: boolean;
+}[] = [
+  { k: "capacidadeKg", rotulo: "Capacidade máxima (kg)", kg: true },
+  {
+    k: "capacidadeOperacionalKg",
+    rotulo: "Capacidade operacional (kg)",
+    dica: "Limite prático de recebimento (opcional)",
+    opcional: true,
+    kg: true,
+  },
+  {
+    k: "estoqueMinimoKg",
+    rotulo: "Estoque mínimo (kg)",
+    dica: "Dispara o alerta de pedido",
+    kg: true,
+  },
+  { k: "margemSegurancaKg", rotulo: "Margem de segurança (kg)", kg: true },
+  { k: "cargaPadraoKg", rotulo: "Carga padrão do caminhão (kg)", kg: true },
+  { k: "leadTimeHoras", rotulo: "Lead time da entrega (h)" },
+  {
+    k: "erroBalancaKg",
+    rotulo: "Erro da balança (kg)",
+    dica: "Usado no cálculo da faixa de incerteza",
+    kg: true,
+  },
+  { k: "perdaPct", rotulo: "Desperdício estimado (%)", dica: "Deixe 0 se não medido" },
+];
+
 function ConfigForm({ cfg, onSave }: { cfg: SiloCfg; onSave: (c: SiloCfg) => Promise<unknown> }) {
   const [f, setF] = useState<SiloCfg>(cfg);
   useEffect(() => setF(cfg), [cfg]);
-  const campo = (label: string, k: keyof SiloCfg, hint?: string) => (
-    <div key={k as string}>
-      <Label className="text-xs">{label}</Label>
-      <Input
-        type="number"
-        inputMode="decimal"
-        value={(f[k] as number) ?? ""}
-        onChange={(e) =>
-          setF({ ...f, [k]: e.target.value === "" ? null : Number(e.target.value) } as SiloCfg)
-        }
-      />
-      {hint ? <p className="text-[10px] text-muted-foreground mt-0.5">{hint}</p> : null}
-    </div>
-  );
+  function salvar() {
+    // Os campos obrigatórios não podem ir vazios para o banco (colunas NOT NULL).
+    const vazio = CAMPOS_CFG.find((c) => !c.opcional && (f[c.k] === null || f[c.k] === undefined));
+    if (vazio) return toast.error(`Preencha "${vazio.rotulo}" antes de salvar`);
+    const negativo = CAMPOS_CFG.find((c) => (f[c.k] ?? 0) < 0);
+    if (negativo) return toast.error(`"${negativo.rotulo}" não pode ser negativo`);
+    void onSave(f);
+  }
   return (
     <Card className="p-4 space-y-4">
       <h3 className="font-semibold text-sm flex items-center gap-2">
         <Settings2 className="h-4 w-4" /> Parâmetros do silo
       </h3>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {campo("Capacidade máxima (kg)", "capacidadeKg")}
-        {campo(
-          "Capacidade operacional (kg)",
-          "capacidadeOperacionalKg",
-          "Limite prático de recebimento",
-        )}
-        {campo("Estoque mínimo (kg)", "estoqueMinimoKg", "Dispara o alerta de pedido")}
-        {campo("Margem de segurança (kg)", "margemSegurancaKg")}
-        {campo("Carga padrão do caminhão (kg)", "cargaPadraoKg")}
-        {campo("Lead time da entrega (h)", "leadTimeHoras")}
-        {campo("Erro da balança (kg)", "erroBalancaKg", "Usado no cálculo da faixa de incerteza")}
-        {campo("Desperdício estimado (%)", "perdaPct", "Deixe 0 se não medido")}
+        {CAMPOS_CFG.map(({ k, rotulo, dica, kg }) => (
+          <div key={k}>
+            <Label className="text-xs" htmlFor={`silo-cfg-${k}`}>
+              {rotulo}
+            </Label>
+            <InputNumero
+              id={`silo-cfg-${k}`}
+              value={f[k]}
+              onValor={(v) => setF((atual) => ({ ...atual, [k]: v }) as SiloCfg)}
+              milhar={kg}
+            />
+            {dica ? <p className="text-[10px] text-muted-foreground mt-0.5">{dica}</p> : null}
+          </div>
+        ))}
       </div>
-      <Button onClick={() => onSave(f)}>Salvar parâmetros</Button>
+      <Button onClick={salvar}>Salvar parâmetros</Button>
     </Card>
   );
 }

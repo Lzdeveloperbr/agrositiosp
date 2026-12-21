@@ -28,6 +28,23 @@ export function lerDecimal(texto: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+const MILHAR_COM_PONTO = /^\s*-?\d{1,3}(\.\d{3})+\s*$/;
+
+/**
+ * Número de um campo digitado; vazio vira null. Com `milhar` (kg, g, litros, aves, reais),
+ * "3.250" é lido como três mil duzentos e cinquenta, como se escreve no Brasil; sem ele, o
+ * ponto sozinho é decimal ("1.650" de CA continua 1,65).
+ */
+export function lerCampoNumero(texto: string, milhar = false): number | null {
+  if (texto.trim() === "") return null;
+  return lerDecimal(milhar && MILHAR_COM_PONTO.test(texto) ? texto.replace(/\./g, "") : texto);
+}
+
+/** Texto de um campo para um número: decimal com vírgula e sem separador de milhar. */
+export function numeroParaCampo(v: number | null | undefined): string {
+  return v === null || v === undefined || !Number.isFinite(v) ? "" : String(v).replace(".", ",");
+}
+
 /** Número com casas decimais fixas no formato brasileiro: 1,65 e 3.200. */
 export function decBR(v: number, casas = 1): string {
   return v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });

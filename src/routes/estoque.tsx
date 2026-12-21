@@ -39,6 +39,7 @@ import {
 import { toast } from "sonner";
 import { LiveRacaoBanner } from "@/components/LiveRacaoBanner";
 import { fmtData, hojeISO } from "@/lib/data";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/estoque")({
   head: () => ({
@@ -122,7 +123,7 @@ function EstoquePage() {
   };
 
   const movimentar = () => {
-    if (!movItem || !movQtd) {
+    if (!movItem || !(movQtd > 0)) {
       toast.error("Informe a quantidade");
       return;
     }
@@ -205,19 +206,22 @@ function EstoquePage() {
                   />
                 </Field>
                 <Field label="Qtd. inicial">
-                  <Input
-                    type="number"
+                  <InputNumero
                     value={form.quantidade}
-                    onChange={(e) => setForm({ ...form, quantidade: +e.target.value })}
+                    onValor={(v) => setForm((f) => ({ ...f, quantidade: Math.max(0, v ?? 0) }))}
+                    zeroVazio
+                    milhar
+                    placeholder="0"
                   />
                 </Field>
                 <Field label="Mínimo (alerta)">
-                  <Input
-                    type="number"
-                    value={form.minimo ?? ""}
-                    onChange={(e) =>
-                      setForm({ ...form, minimo: e.target.value ? +e.target.value : undefined })
+                  <InputNumero
+                    value={form.minimo}
+                    onValor={(v) =>
+                      setForm((f) => ({ ...f, minimo: v === null ? undefined : Math.max(0, v) }))
                     }
+                    milhar
+                    placeholder="Opcional"
                   />
                 </Field>
               </div>
@@ -396,10 +400,11 @@ function EstoquePage() {
             </DialogHeader>
             <div className="space-y-3">
               <Field label="Quantidade">
-                <Input
-                  type="number"
-                  value={movQtd || ""}
-                  onChange={(e) => setMovQtd(+e.target.value)}
+                <InputNumero
+                  value={movQtd}
+                  onValor={(v) => setMovQtd(v ?? 0)}
+                  zeroVazio
+                  milhar
                   autoFocus
                 />
               </Field>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   Bar,
   CartesianGrid,
@@ -28,6 +28,7 @@ import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -282,24 +283,24 @@ function PlanejamentoAbate() {
             <TabsContent value="dia" className="mt-4 space-y-4">
               <Card className="p-4 md:p-5">
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-                  <Campo label="Área útil (m²)" v={cfg.areaM2} on={(v) => set("areaM2", v)} />
-                  <Campo label="Limite kg/m²" v={cfg.limiteKgM2} on={(v) => set("limiteKgM2", v)} />
                   <Campo
-                    label="R$/kg vivo"
-                    v={cfg.precoKgVivo}
-                    step={0.01}
-                    on={(v) => set("precoKgVivo", v)}
+                    label="Área útil (m²)"
+                    v={cfg.areaM2}
+                    on={(v) => set("areaM2", v)}
+                    milhar
                   />
+                  <Campo label="Limite kg/m²" v={cfg.limiteKgM2} on={(v) => set("limiteKgM2", v)} />
+                  <Campo label="R$/kg vivo" v={cfg.precoKgVivo} on={(v) => set("precoKgVivo", v)} />
                   <Campo
                     label="R$/kg ração"
                     v={cfg.precoRacaoKg}
-                    step={0.01}
                     on={(v) => set("precoRacaoKg", v)}
                   />
                   <Campo
                     label="Outros custos (R$)"
                     v={cfg.outrosCustos}
                     on={(v) => set("outrosCustos", v)}
+                    milhar
                   />
                   <Campo
                     label="Vazio sanitário (dias)"
@@ -464,13 +465,13 @@ function PlanejamentoAbate() {
                   <Campo
                     label="Viagem + espera (h)"
                     v={cfg.transporteEsperaH}
-                    step={0.5}
                     on={(v) => set("transporteEsperaH", v)}
                   />
                   <Campo
                     label="Aves/hora da equipe"
                     v={cfg.avesPorHora}
                     on={(v) => set("avesPorHora", v)}
+                    milhar
                   />
                   <Campo
                     label="Máx. aves/caixa"
@@ -486,6 +487,7 @@ function PlanejamentoAbate() {
                     label="Caixas/caminhão"
                     v={cfg.caixasPorCaminhao}
                     on={(v) => set("caixasPorCaminhao", v)}
+                    milhar
                   />
                 </div>
               </Card>
@@ -552,18 +554,30 @@ function PlanejamentoAbate() {
             <TabsContent value="dim" className="mt-4 space-y-4">
               <Card className="p-4 md:p-5">
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                  <Campo label="Área útil (m²)" v={cfg.areaM2} on={(v) => set("areaM2", v)} />
+                  <Campo
+                    label="Área útil (m²)"
+                    v={cfg.areaM2}
+                    on={(v) => set("areaM2", v)}
+                    milhar
+                  />
                   <Campo
                     label="Comedouros (pratos)"
                     v={cfg.comedouros}
                     on={(v) => set("comedouros", v)}
+                    milhar
                   />
-                  <Campo label="Nipples" v={cfg.bebedouros} on={(v) => set("bebedouros", v)} />
+                  <Campo
+                    label="Nipples"
+                    v={cfg.bebedouros}
+                    on={(v) => set("bebedouros", v)}
+                    milhar
+                  />
                   <Campo label="Exaustores" v={cfg.exaustores} on={(v) => set("exaustores", v)} />
                   <Campo
                     label="CFM por exaustor"
                     v={cfg.cfmExaustor}
                     on={(v) => set("cfmExaustor", v)}
+                    milhar
                   />
                 </div>
               </Card>
@@ -651,23 +665,27 @@ function Campo({
   label,
   v,
   on,
-  step = 1,
+  milhar,
 }: {
   label: string;
   v: number;
   on: (v: number) => void;
-  step?: number;
+  /** Contagens e áreas que passam de mil: "1.500" vale mil e quinhentos. */
+  milhar?: boolean;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs">{label}</Label>
-      <Input
-        type="number"
-        inputMode="decimal"
-        step={step}
-        min={0}
+      <Label className="text-xs" htmlFor={id}>
+        {label}
+      </Label>
+      <InputNumero
+        id={id}
         value={Number.isFinite(v) ? v : 0}
-        onChange={(e) => on(Math.max(0, Number(e.target.value) || 0))}
+        onValor={(n) => on(Math.max(0, n ?? 0))}
+        zeroVazio
+        milhar={milhar}
+        placeholder="0"
       />
     </div>
   );

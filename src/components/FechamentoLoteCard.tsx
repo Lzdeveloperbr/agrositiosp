@@ -1,7 +1,7 @@
 import { resolveLinhagem } from "@/lib/linhagens";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,12 +16,36 @@ interface Props {
   estoqueRacaoKg?: number;
 }
 
+// Mesmos preços do "Resultado do lote" (guardados só neste aparelho), para as duas telas baterem.
+const CHAVE_PRECOS = "agro:financeiro-lote:params";
+const PADRAO: Required<CustosLote> = { precoPintinho: 2.8, precoRacaoKg: 2.5, outrosCustos: 0 };
+
+function lerPrecos(): Required<CustosLote> {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_PRECOS) || "{}") as Partial<CustosLote>;
+    return {
+      precoPintinho: Number(salvo.precoPintinho ?? PADRAO.precoPintinho),
+      precoRacaoKg: Number(salvo.precoRacaoKg ?? PADRAO.precoRacaoKg),
+      outrosCustos: Number(salvo.outrosCustos ?? PADRAO.outrosCustos),
+    };
+  } catch {
+    return PADRAO;
+  }
+}
+
 export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
-  const [custos, setCustos] = useState<CustosLote>({
-    precoPintinho: 2.8,
-    precoRacaoKg: 2.5,
-    outrosCustos: 0,
-  });
+  const [custos, setCustos] = useState<Required<CustosLote>>(PADRAO);
+  useEffect(() => setCustos(lerPrecos()), []);
+  const mudar = (k: keyof CustosLote) => (v: number | null) => {
+    const novo = { ...custos, [k]: Math.max(0, v ?? 0) };
+    setCustos(novo);
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE_PRECOS) || "{}");
+      localStorage.setItem(CHAVE_PRECOS, JSON.stringify({ ...salvo, ...novo }));
+    } catch {
+      /* sem armazenamento: o cálculo segue só nesta tela */
+    }
+  };
   const f = fechamentoLote(lote, undefined, custos);
   const fases = curvaRacaoPorFase(resolveLinhagem(lote.linhagem));
   const fmt = (v: number) =>
@@ -46,27 +70,17 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
           <Field label="R$ por pintinho">
-            <Input
-              type="number"
-              step="0.01"
-              value={custos.precoPintinho}
-              onChange={(e) => setCustos({ ...custos, precoPintinho: Number(e.target.value) || 0 })}
-            />
+            <InputNumero value={custos.precoPintinho} onValor={mudar("precoPintinho")} zeroVazio />
           </Field>
           <Field label="R$ por kg de ração">
-            <Input
-              type="number"
-              step="0.01"
-              value={custos.precoRacaoKg}
-              onChange={(e) => setCustos({ ...custos, precoRacaoKg: Number(e.target.value) || 0 })}
-            />
+            <InputNumero value={custos.precoRacaoKg} onValor={mudar("precoRacaoKg")} zeroVazio />
           </Field>
           <Field label="Outros custos (R$)">
-            <Input
-              type="number"
-              step="0.01"
+            <InputNumero
               value={custos.outrosCustos}
-              onChange={(e) => setCustos({ ...custos, outrosCustos: Number(e.target.value) || 0 })}
+              onValor={mudar("outrosCustos")}
+              zeroVazio
+              milhar
             />
           </Field>
         </div>

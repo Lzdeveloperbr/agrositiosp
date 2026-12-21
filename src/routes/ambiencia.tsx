@@ -3,7 +3,6 @@ import { useMemo, useState, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
 import { numBR } from "@/lib/numeros";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +39,7 @@ import { calcularResumoLote } from "@/lib/granja";
 import { refCA, refConsumoAcumG, refPesoG } from "@/lib/silo";
 import { hojeISO } from "@/lib/data";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/ambiencia")({
   head: () => ({
@@ -231,55 +231,53 @@ function AmbienciaPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label className="text-xs">Largura (m)</Label>
-              <Input
-                type="number"
-                step="0.5"
+              <InputNumero
                 value={cfg.larguraM}
-                onChange={(e) => setCfg({ ...cfg, larguraM: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, larguraM: Math.max(0, v ?? 0) }))}
+                zeroVazio
               />
             </div>
             <div>
               <Label className="text-xs">Comprimento (m)</Label>
-              <Input
-                type="number"
-                step="1"
+              <InputNumero
                 value={cfg.comprimentoM}
-                onChange={(e) => setCfg({ ...cfg, comprimentoM: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, comprimentoM: Math.max(0, v ?? 0) }))}
+                zeroVazio
               />
             </div>
             <div>
               <Label className="text-xs">Pé direito (m)</Label>
-              <Input
-                type="number"
-                step="0.1"
+              <InputNumero
                 value={cfg.alturaM}
-                onChange={(e) => setCfg({ ...cfg, alturaM: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, alturaM: Math.max(0, v ?? 0) }))}
+                zeroVazio
               />
             </div>
             <div>
               <Label className="text-xs">Nº de exaustores</Label>
-              <Input
-                type="number"
+              <InputNumero
                 value={cfg.totalExaustores}
-                onChange={(e) => setCfg({ ...cfg, totalExaustores: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, totalExaustores: Math.max(0, v ?? 0) }))}
+                zeroVazio
+                inteiro
               />
             </div>
             <div>
               <Label className="text-xs">Capacidade exaustor (CFM)</Label>
-              <Input
-                type="number"
-                step="500"
+              <InputNumero
                 value={cfg.capExaustorCfm}
-                onChange={(e) => setCfg({ ...cfg, capExaustorCfm: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, capExaustorCfm: Math.max(0, v ?? 0) }))}
+                zeroVazio
+                milhar
               />
             </div>
             <div>
               <Label className="text-xs">Ciclo (segundos)</Label>
-              <Input
-                type="number"
-                step="30"
+              <InputNumero
                 value={cfg.cicloSegundos}
-                onChange={(e) => setCfg({ ...cfg, cicloSegundos: +e.target.value || 0 })}
+                onValor={(v) => setCfg((c) => ({ ...c, cicloSegundos: Math.max(0, v ?? 0) }))}
+                zeroVazio
+                inteiro
               />
             </div>
             <div className="col-span-2">
@@ -392,36 +390,29 @@ function AmbienciaPage() {
           <div className="grid grid-cols-3 gap-3 mb-3">
             <div>
               <Label className="text-xs">Temperatura (°C)</Label>
-              <Input
-                type="number"
-                step="0.1"
+              <InputNumero
                 value={temp}
-                onChange={(e) => {
-                  setTemp(+e.target.value || 0);
+                onValor={(v) => {
+                  setTemp(v ?? 0);
                   setOrigem({ tipo: "manual" });
                 }}
+                zeroVazio
               />
             </div>
             <div>
               <Label className="text-xs">Umidade (%)</Label>
-              <Input
-                type="number"
-                step="1"
+              <InputNumero
                 value={umid}
-                onChange={(e) => {
-                  setUmid(+e.target.value || 0);
+                onValor={(v) => {
+                  setUmid(Math.max(0, v ?? 0));
                   setOrigem({ tipo: "manual" });
                 }}
+                zeroVazio
               />
             </div>
             <div>
               <Label className="text-xs">Vento (m/s)</Label>
-              <Input
-                type="number"
-                step="0.1"
-                value={vento}
-                onChange={(e) => setVento(+e.target.value || 0)}
-              />
+              <InputNumero value={vento} onValor={(v) => setVento(Math.max(0, v ?? 0))} zeroVazio />
             </div>
           </div>
           {origem.tipo === "externo" ? (

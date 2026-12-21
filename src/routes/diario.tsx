@@ -42,6 +42,7 @@ import { gerarRelatorioDiario } from "@/lib/pdf";
 import { compressFile, uploadFotoBlob } from "@/lib/cloud/uploadFoto";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { fmtData, hojeISO } from "@/lib/data";
+import { InputNumero } from "@/components/InputNumero";
 
 export const Route = createFileRoute("/diario")({
   head: () => ({
@@ -282,27 +283,15 @@ function DiarioPage() {
                   </Field>
                   <div className="grid grid-cols-2 gap-2">
                     <Field label="Temp. (°C)">
-                      <Input
-                        type="number"
-                        value={form.temperatura ?? ""}
-                        onChange={(e) =>
-                          setForm({
-                            ...form,
-                            temperatura: e.target.value ? +e.target.value : undefined,
-                          })
-                        }
+                      <InputNumero
+                        value={form.temperatura}
+                        onValor={(v) => setForm({ ...form, temperatura: v ?? undefined })}
                       />
                     </Field>
                     <Field label="Chuva (mm)">
-                      <Input
-                        type="number"
-                        value={form.chuvaMm ?? ""}
-                        onChange={(e) =>
-                          setForm({
-                            ...form,
-                            chuvaMm: e.target.value ? +e.target.value : undefined,
-                          })
-                        }
+                      <InputNumero
+                        value={form.chuvaMm}
+                        onValor={(v) => setForm({ ...form, chuvaMm: v ?? undefined })}
                       />
                     </Field>
                   </div>

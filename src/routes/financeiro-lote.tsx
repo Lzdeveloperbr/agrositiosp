@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -31,7 +31,7 @@ import {
   CartesianGrid,
   Cell,
 } from "recharts";
-import { lerDecimal, pctBR, reaisEixo } from "@/lib/numeros";
+import { pctBR, reaisEixo } from "@/lib/numeros";
 
 export const Route = createFileRoute("/financeiro-lote")({
   head: () => ({
@@ -258,6 +258,7 @@ function FinanceiroLotePage() {
                   label="Outros custos (R$)"
                   value={p.outrosCustos}
                   onChange={set("outrosCustos")}
+                  milhar
                 />
                 <Campo
                   label="Sua participação (%)"
@@ -384,36 +385,31 @@ function FinanceiroLotePage() {
   );
 }
 
-const paraTexto = (n: number) => String(n).replace(".", ",");
-
 function Campo({
   label,
   value,
   onChange,
+  milhar,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
+  /** Valores em reais que passam de mil: "1.500" vale mil e quinhentos. */
+  milhar?: boolean;
 }) {
   const id = useId();
-  // O texto digitado fica como está ("2," no meio da digitação); só o número vai para o cálculo.
-  const [texto, setTexto] = useState(() => paraTexto(value));
-  useEffect(() => {
-    setTexto((t) => (lerDecimal(t) === value ? t : paraTexto(value)));
-  }, [value]);
   return (
     <div>
       <Label htmlFor={id} className="text-xs">
         {label}
       </Label>
-      <Input
+      <InputNumero
         id={id}
-        inputMode="decimal"
-        value={texto}
-        onChange={(e) => {
-          setTexto(e.target.value);
-          onChange(lerDecimal(e.target.value));
-        }}
+        value={value}
+        onValor={(v) => onChange(Math.max(0, v ?? 0))}
+        zeroVazio
+        milhar={milhar}
+        placeholder="0"
       />
     </div>
   );

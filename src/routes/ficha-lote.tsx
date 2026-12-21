@@ -27,7 +27,7 @@ import { WeeklyFlockReport } from "@/components/WeeklyFlockReport";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { ROSS_AP95_PHOTO_TARGETS, ROSS_AP95_SOURCE } from "@/lib/ross-ap95";
-import { decBR, pctBR } from "@/lib/numeros";
+import { decBR, lerCampoNumero, pctBR } from "@/lib/numeros";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
 
 export const Route = createFileRoute("/ficha-lote")({
@@ -69,6 +69,8 @@ type Ficha = {
   id: string;
   // cabeçalho
   integrado: string;
+  /** Empresa integradora citada na declaração; fichas antigas não têm (usa a do lote). */
+  integradora?: string;
   endereco: string;
   nAviario: string;
   nContrato: string;
@@ -100,12 +102,13 @@ type Ficha = {
 
 const KEY = "fichas-lote-v1";
 
-function novaFicha(): Ficha {
+function novaFicha(integradora = ""): Ficha {
   const hoje = new Date();
   const id = identidadeRelatorio();
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     integrado: id.proprietario,
+    integradora,
     endereco: [id.nome, id.local].filter(Boolean).join(" - "),
     nAviario: "",
     nContrato: "",
@@ -158,6 +161,19 @@ function salvar(fichas: Ficha[]) {
 function num(v: string): number {
   const n = Number(String(v).replace(",", "."));
   return Number.isFinite(n) ? n : 0;
+}
+
+/** Declaração da ficha com a integradora do lote, sem empresa fixa no texto. */
+function textoDeclaracao(integradora: string): string {
+  const empresa = integradora.trim();
+  const para = empresa ? `para ${empresa}` : "para a integradora";
+  const pela = empresa ? `pela ${empresa}` : "pela integradora";
+  return (
+    `Declaro para os devidos fins que todas as aves entregues por mim ${para} receberam apenas ` +
+    "rações e produtos veterinários fornecidos pela empresa. Declaro também que foram cumpridos " +
+    "os prazos de carência de medicação para o abate das aves, informações das quais tomei " +
+    `conhecimento através dos técnicos credenciados ${pela}.`
+  );
 }
 
 function FichaLotePage() {
@@ -282,13 +298,13 @@ function FichaLotePage() {
         <Button variant="outline" onClick={() => setManual(!manual)}>
           <ClipboardList /> {manual ? "Ocultar fichas manuais" : "Fichas manuais anteriores"}
         </Button>
-        {manual && <ManualFichaLotePage />}
+        {manual && <ManualFichaLotePage integradoraPadrao={lote?.integradora ?? ""} />}
       </div>
     </AppShell>
   );
 }
 
-function ManualFichaLotePage() {
+function ManualFichaLotePage({ integradoraPadrao }: { integradoraPadrao: string }) {
   const [fichas, setFichas] = useState<Ficha[]>([]);
   const [ativaId, setAtivaId] = useState<string | null>(null);
 
@@ -299,6 +315,8 @@ function ManualFichaLotePage() {
   }, []);
 
   const ativa = useMemo(() => fichas.find((f) => f.id === ativaId) ?? null, [fichas, ativaId]);
+  // Fichas antigas não guardavam a integradora: vale a do lote até alguém preencher.
+  const integradora = ativa?.integradora ?? integradoraPadrao;
 
   function atualizar(patch: Partial<Ficha>) {
     if (!ativa) return;
@@ -308,7 +326,7 @@ function ManualFichaLotePage() {
     salvar(novas);
   }
   function criar() {
-    const f = novaFicha();
+    const f = novaFicha(integradoraPadrao);
     const novas = [f, ...fichas];
     setFichas(novas);
     salvar(novas);
@@ -328,7 +346,8 @@ function ManualFichaLotePage() {
     if (!ativa) return [];
     let acumM = 0,
       acumE = 0;
-    const nAves = num(ativa.nAvesAlojadas);
+    // "28.000" aves é vinte e oito mil, não 28.
+    const nAves = lerCampoNumero(ativa.nAvesAlojadas, true) ?? 0;
     return ativa.semanas.map((s) => {
       const m = s.dias.reduce((a, d) => a + num(d.m), 0);
       const e = s.dias.reduce((a, d) => a + num(d.e), 0);
@@ -355,8 +374,8 @@ function ManualFichaLotePage() {
           <div>
             <h1 className="text-2xl md:text-3xl font-bold">Ficha de Acompanhamento do Lote</h1>
             <p className="text-sm text-muted-foreground">
-              Replica digital da ficha Bello Alimentos — preencha conforme os dias e gere o PDF
-              final.
+              Réplica digital da ficha de acompanhamento da integradora — preencha conforme os dias
+              e gere o PDF final.
             </p>
           </div>
         </div>
@@ -386,7 +405,7 @@ function ManualFichaLotePage() {
           <Button variant="outline" onClick={criar}>
             <Plus className="h-4 w-4 mr-2" /> Nova ficha
           </Button>
-          <Button onClick={() => gerarPdfFicha(ativa, totaisSemana)}>
+          <Button onClick={() => gerarPdfFicha({ ...ativa, integradora }, totaisSemana)}>
             <FileDown className="h-4 w-4 mr-2" /> Gerar PDF
           </Button>
         </div>
@@ -432,6 +451,13 @@ function ManualFichaLotePage() {
                   onChange={(e) => atualizar({ integrado: e.target.value })}
                 />
               </Field>
+              <Field label="Integradora">
+                <Input
+                  value={integradora}
+                  onChange={(e) => atualizar({ integradora: e.target.value })}
+                  placeholder="Empresa citada na declaração"
+                />
+              </Field>
               <Field label="Endereço">
                 <Input
                   value={ativa.endereco}
@@ -472,8 +498,8 @@ function ManualFichaLotePage() {
               </Field>
               <Field label="Temp. do aviário (°C)">
                 <Input
-                  type="number"
-                  step="0.1"
+                  inputMode="decimal"
+                  autoComplete="off"
                   value={ativa.tempAviario}
                   onChange={(e) => atualizar({ tempAviario: e.target.value })}
                 />
@@ -487,7 +513,8 @@ function ManualFichaLotePage() {
               </Field>
               <Field label="Nº de aves alojadas">
                 <Input
-                  type="number"
+                  inputMode="numeric"
+                  autoComplete="off"
                   value={ativa.nAvesAlojadas}
                   onChange={(e) => atualizar({ nAvesAlojadas: e.target.value })}
                 />
@@ -496,7 +523,7 @@ function ManualFichaLotePage() {
                 <Input
                   value={ativa.incubatorio}
                   onChange={(e) => atualizar({ incubatorio: e.target.value })}
-                  placeholder="Ex: Pluma Cassilândia"
+                  placeholder="Nome do incubatório"
                 />
               </Field>
               <Field label="Hora de chegada do pintinho">
@@ -508,7 +535,8 @@ function ManualFichaLotePage() {
               </Field>
               <Field label="Nº de pessoas para descarregar">
                 <Input
-                  type="number"
+                  inputMode="numeric"
+                  autoComplete="off"
                   value={ativa.pessoasDescarregar}
                   onChange={(e) => atualizar({ pessoasDescarregar: e.target.value })}
                 />
@@ -818,11 +846,7 @@ function ManualFichaLotePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-sm bg-muted/40 p-4 rounded border">
-                Declaro para os devidos fins que todas as aves entregues por mim para Bello
-                Alimentos receberam apenas rações e produtos veterinários fornecidos pela empresa.
-                Declaro também que foram cumpridos os prazos de carência de medicação para o abate
-                das aves, informações das quais tomei conhecimento através dos técnicos credenciados
-                pela Bello Alimentos.
+                {textoDeclaracao(integradora)}
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <Field label="Cidade">
@@ -858,7 +882,7 @@ function ManualFichaLotePage() {
         <Button variant="outline" className="text-destructive" onClick={() => excluir(ativa.id)}>
           <Trash2 className="h-4 w-4 mr-2" /> Excluir esta ficha
         </Button>
-        <Button size="lg" onClick={() => gerarPdfFicha(ativa, totaisSemana)}>
+        <Button size="lg" onClick={() => gerarPdfFicha({ ...ativa, integradora }, totaisSemana)}>
           <FileDown className="h-4 w-4 mr-2" /> Gerar PDF da Ficha
         </Button>
       </div>
@@ -1093,8 +1117,7 @@ function gerarPdfFicha(
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
-  const decl =
-    "Declaro para os devidos fins que todas as aves entregues por mim para Bello Alimentos receberam apenas rações e produtos veterinários fornecidos pela empresa. Declaro também que foram cumpridos os prazos de carência de medicação para o abate das aves, informações das quais tomei conhecimento através dos técnicos credenciados pela Bello Alimentos.";
+  const decl = textoDeclaracao(f.integradora ?? "");
   const linhasDecl = doc.splitTextToSize(decl, W - 28);
   doc.text(linhasDecl, 14, y);
   y += linhasDecl.length * 4 + 6;

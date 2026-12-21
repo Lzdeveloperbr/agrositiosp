@@ -5,8 +5,6 @@ import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -53,6 +51,8 @@ import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { decBR } from "@/lib/numeros";
+import { CamposLote } from "@/components/CamposLote";
+import { dadosDoForm, formNovoLote, validarFormLote, type FormLote } from "@/lib/lote-form";
 
 export const Route = createFileRoute("/granja/")({
   head: () => ({
@@ -78,39 +78,21 @@ function GranjaPage() {
   const [lotes, setLotes, estadoLotes] = useLotes();
   const { gerar: gerarPdf, gerando: gerandoPdf } = useRelatorioLote();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    numero: "",
-    dataEntrada: hojeISO(),
-    quantidadeInicial: 28000,
-    integradora: "Bello Alimentos",
-    previsaoAbateDias: 42,
-    percentualLucro: 10,
-  });
+  const [form, setForm] = useState<FormLote>(() => formNovoLote([], hojeISO()));
+  // Abre o cadastro já com a integradora, linhagem e sexo do último lote da granja.
+  const abrirNovo = () => {
+    setForm(formNovoLote(lotes, hojeISO()));
+    setOpen(true);
+  };
 
   const criar = () => {
-    if (!form.numero.trim()) {
-      toast.error("Informe o número do lote");
+    const erro = validarFormLote(form, hojeISO());
+    if (erro) {
+      toast.error(erro);
       return;
     }
-    if (form.dataEntrada > hojeISO()) {
-      toast.error("A entrada do lote não pode estar no futuro");
-      return;
-    }
-    if (!Number.isFinite(form.quantidadeInicial) || form.quantidadeInicial <= 0) {
-      toast.error("Informe uma quantidade de aves válida");
-      return;
-    }
-    if (form.previsaoAbateDias < 28 || form.previsaoAbateDias > 60) {
-      toast.error("A previsão de abate deve ficar entre 28 e 60 dias");
-      return;
-    }
-    if (form.percentualLucro < 0 || form.percentualLucro > 100) {
-      toast.error("O percentual deve ficar entre 0% e 100%");
-      return;
-    }
-    setLotes((prev) => [{ id: uid(), ...form, numero: form.numero.trim(), entries: [] }, ...prev]);
+    setLotes((prev) => [{ id: uid(), ...dadosDoForm(form), entries: [] }, ...prev]);
     setOpen(false);
-    setForm({ ...form, numero: "" });
     toast.success("Lote criado");
   };
 
@@ -228,7 +210,7 @@ function GranjaPage() {
             <h1 className="text-3xl md:text-4xl font-display font-bold">Granja</h1>
             <p className="text-muted-foreground mt-1">Manejo · Nutrição · Sanidade · Resultados</p>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog open={open} onOpenChange={(o) => (o ? abrirNovo() : setOpen(false))}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4 mr-1" /> Novo lote
@@ -238,49 +220,7 @@ function GranjaPage() {
               <DialogHeader>
                 <DialogTitle>Cadastrar novo lote</DialogTitle>
               </DialogHeader>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Número do lote">
-                  <Input
-                    value={form.numero}
-                    onChange={(e) => setForm({ ...form, numero: e.target.value })}
-                    placeholder="Ex: 045"
-                  />
-                </Field>
-                <Field label="Data de entrada">
-                  <Input
-                    type="date"
-                    value={form.dataEntrada}
-                    onChange={(e) => setForm({ ...form, dataEntrada: e.target.value })}
-                  />
-                </Field>
-                <Field label="Qtd. inicial (aves)">
-                  <Input
-                    type="number"
-                    value={form.quantidadeInicial}
-                    onChange={(e) => setForm({ ...form, quantidadeInicial: +e.target.value })}
-                  />
-                </Field>
-                <Field label="Integradora">
-                  <Input
-                    value={form.integradora}
-                    onChange={(e) => setForm({ ...form, integradora: e.target.value })}
-                  />
-                </Field>
-                <Field label="Previsão abate (dias)">
-                  <Input
-                    type="number"
-                    value={form.previsaoAbateDias}
-                    onChange={(e) => setForm({ ...form, previsaoAbateDias: +e.target.value })}
-                  />
-                </Field>
-                <Field label="% lucro granjeiro">
-                  <Input
-                    type="number"
-                    value={form.percentualLucro}
-                    onChange={(e) => setForm({ ...form, percentualLucro: +e.target.value })}
-                  />
-                </Field>
-              </div>
+              <CamposLote form={form} setForm={setForm} hoje={hojeISO()} />
               <DialogFooter>
                 <Button onClick={criar}>Criar lote</Button>
               </DialogFooter>
@@ -515,7 +455,7 @@ function GranjaPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Comece criando o primeiro lote da sua granja.
             </p>
-            <Button onClick={() => setOpen(true)}>
+            <Button onClick={abrirNovo}>
               <Plus className="h-4 w-4 mr-1" /> Criar primeiro lote
             </Button>
           </Card>
@@ -676,14 +616,6 @@ function GranjaPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs">{label}</Label>
-      {children}
-    </div>
-  );
-}
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-muted/40 rounded-md p-2.5">
