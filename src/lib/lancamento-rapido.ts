@@ -123,3 +123,7 @@ export function quedaAgua(
   const pct = ((ult.consumo_agua_l! - ant.consumo_agua_l!) / ant.consumo_agua_l!) * 100;
   return { data: ult.data, pct, litros: ult.consumo_agua_l!, anterior: ant.consumo_agua_l! };
 }
+
+/** Endereço que abre o painel de lançamento do dia (atalho do ícone do app e avisos). */
+export const enderecoLancamento = (loteId?: string) =>
+  loteId ? `/?lancar=${encodeURIComponent(loteId)}` : "/?lancar";

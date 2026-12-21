@@ -21,6 +21,7 @@ import { hojeISO } from "@/lib/data";
 import { calcularAutopilot, type Acao, type Prioridade } from "@/lib/lote-autopilot";
 import { calcularFases, CORTES_PADRAO } from "@/lib/racao-desempenho";
 import { abrirLancamentoRapido, EVENTO_SALVO } from "@/components/LancamentoRapido";
+import { enderecoLancamento } from "@/lib/lancamento-rapido";
 import { notificar } from "@/lib/notifications";
 import { benchmarkMesmaIdade } from "@/lib/benchmark";
 import { fetchWeather } from "@/lib/weather";
@@ -163,11 +164,12 @@ export function LoteAutopilotPanel() {
     if (!ativo || !data) return;
     for (const a of data.auto.acoes) {
       if (a.prioridade !== "critica" && a.prioridade !== "alta") continue;
+      // Tocar no aviso abre onde se resolve: o lançamento do dia ou a tela da ação.
       void notificar(
         `auto-${ativo.id}-${a.id}`,
         `${a.prioridade === "critica" ? "🚨" : "⚠️"} Lote ${ativo.numero}: ${a.titulo}`,
         a.detalhe,
-        "/",
+        LANCAVEIS.has(a.id) ? enderecoLancamento(ativo.id) : a.to,
       );
     }
   }, [ativo, data]);

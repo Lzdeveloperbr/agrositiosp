@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Droplets, Loader2, Minus, Plus, Save, Thermometer, Wheat } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -77,6 +78,19 @@ export function LancamentoRapido() {
     window.addEventListener(EVENTO_ABRIR, abrir);
     return () => window.removeEventListener(EVENTO_ABRIR, abrir);
   }, []);
+
+  // "?lancar" no endereço (atalho do ícone, aviso tocado) abre o painel e sai do endereço, para
+  // voltar ou recarregar não abrir de novo.
+  const router = useRouter();
+  const busca = useRouterState({ select: (s) => s.location.searchStr });
+  useEffect(() => {
+    const params = new URLSearchParams(busca);
+    if (!params.has("lancar")) return;
+    abrirLancamentoRapido(params.get("lancar") || undefined);
+    params.delete("lancar");
+    const resto = params.toString();
+    router.history.replace(`${window.location.pathname}${resto ? `?${resto}` : ""}`);
+  }, [busca, router]);
 
   // Preenche com o que já existe na data (corrigir o mesmo dia sem duplicar).
   useEffect(() => {

@@ -50,7 +50,7 @@
     {
       "name": "Lançar dados de hoje",
       "short_name": "Lançar",
-      "url": "/",
+      "url": "/?lancar",
       "icons": [
         {
           "src": "/icon-192.png",
