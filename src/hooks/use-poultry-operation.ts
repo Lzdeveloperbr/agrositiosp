@@ -13,14 +13,30 @@ export function usePoultryOperation(lote: Lote | null, tick: number) {
     error: string | null;
     linhagem: Linhagem;
     sexo: Sexo;
-  }>({ silo: null, medicoes: [], error: null, linhagem: "ross_ap95", sexo: "misto" });
+    /** Leitura em andamento: silo nulo ainda não quer dizer lote sem entregas. */
+    carregando: boolean;
+  }>({
+    silo: null,
+    medicoes: [],
+    error: null,
+    linhagem: "ross_ap95",
+    sexo: "misto",
+    carregando: !!lote,
+  });
   useEffect(() => {
     let cancelled = false;
     if (!lote || !fazendaId) {
-      setState({ silo: null, medicoes: [], error: null, linhagem: "ross_ap95", sexo: "misto" });
+      setState({
+        silo: null,
+        medicoes: [],
+        error: null,
+        linhagem: "ross_ap95",
+        sexo: "misto",
+        carregando: !!lote,
+      });
       return;
     }
-    setState((prev) => ({ ...prev, silo: null, medicoes: [], error: null }));
+    setState((prev) => ({ ...prev, silo: null, medicoes: [], error: null, carregando: true }));
     void (async () => {
       const [ent, pes, conf, med] = await Promise.all([
         client
@@ -48,7 +64,11 @@ export function usePoultryOperation(lote: Lote | null, tick: number) {
       ]);
       if (cancelled) return;
       if ([ent, pes, conf, med].some((r) => r.error)) {
-        setState((prev) => ({ ...prev, error: "Não foi possível atualizar silo e medições." }));
+        setState((prev) => ({
+          ...prev,
+          error: "Não foi possível atualizar silo e medições.",
+          carregando: false,
+        }));
         return;
       }
       const linhagem: Linhagem = lote.linhagem ?? "ross_ap95";
@@ -89,9 +109,21 @@ export function usePoultryOperation(lote: Lote | null, tick: number) {
               cfg,
             })
           : null;
-      setState({ silo, medicoes: (med.data ?? []) as Medicao[], error: null, linhagem, sexo });
+      setState({
+        silo,
+        medicoes: (med.data ?? []) as Medicao[],
+        error: null,
+        linhagem,
+        sexo,
+        carregando: false,
+      });
     })().catch(() => {
-      if (!cancelled) setState((prev) => ({ ...prev, error: "Falha na atualização da granja." }));
+      if (!cancelled)
+        setState((prev) => ({
+          ...prev,
+          error: "Falha na atualização da granja.",
+          carregando: false,
+        }));
     });
     return () => {
       cancelled = true;

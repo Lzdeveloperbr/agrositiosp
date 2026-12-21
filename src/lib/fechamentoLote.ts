@@ -1,27 +1,9 @@
 import type { Lote } from "./types";
-import { CURVAS, resolveLinhagem, type Linhagem } from "./linhagens";
+import { resolveLinhagem, type Linhagem } from "./linhagens";
 import { diffDias, parseData } from "./data";
 import { calcularResumoLote } from "./granja";
 import { refCA, refConsumoAcumG, refPesoG } from "./silo";
 import { PRECOS_LOTE_PADRAO } from "./precos-lote";
-
-function interp(
-  curva: { dia: number; peso: number; consumoAcum: number; ca: number }[],
-  dia: number,
-  key: "peso" | "consumoAcum" | "ca",
-): number {
-  if (dia <= curva[0].dia) return curva[0][key];
-  if (dia >= curva[curva.length - 1].dia) return curva[curva.length - 1][key];
-  for (let i = 0; i < curva.length - 1; i++) {
-    const a = curva[i],
-      b = curva[i + 1];
-    if (dia >= a.dia && dia <= b.dia) {
-      const t = (dia - a.dia) / (b.dia - a.dia);
-      return a[key] + (b[key] - a[key]) * t;
-    }
-  }
-  return curva[curva.length - 1][key];
-}
 
 export type FechamentoLote = {
   loteId: string;
@@ -155,22 +137,4 @@ export function fechamentoLote(
     lucroPorAve,
     margemPct,
   };
-}
-
-// Curva de ração por fase (kg/ave) — padrão indústria
-export type FaseRacao = { nome: string; diaInicio: number; diaFim: number; gPorAve: number };
-
-export function curvaRacaoPorFase(linhagem: Linhagem = "ross_ap95"): FaseRacao[] {
-  const c = CURVAS[linhagem];
-  const fases = [
-    { nome: "Pré-inicial", diaInicio: 1, diaFim: 10 },
-    { nome: "Inicial", diaInicio: 11, diaFim: 21 },
-    { nome: "Crescimento", diaInicio: 22, diaFim: 35 },
-    { nome: "Final / abate", diaInicio: 36, diaFim: 42 },
-  ];
-  return fases.map((f) => {
-    const consumoIni = interp(c, f.diaInicio - 1, "consumoAcum");
-    const consumoFim = interp(c, f.diaFim, "consumoAcum");
-    return { ...f, gPorAve: Math.round(consumoFim - consumoIni) };
-  });
 }

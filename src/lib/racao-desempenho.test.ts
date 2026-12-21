@@ -1,5 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { calcularFases, CORTES_PADRAO, diagnosticarDesempenho } from "./racao-desempenho";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  calcularFases,
+  CORTES_PADRAO,
+  diagnosticarDesempenho,
+  lerCortes,
+  programaRacaoDoLote,
+  salvarCortes,
+} from "./racao-desempenho";
+import type { SiloCalc } from "./silo";
+import type { Lote } from "./types";
 
 // Consumo sintético: 1.000 kg por dia, uniforme.
 const porDia = 1000;
@@ -88,5 +97,86 @@ describe("diagnóstico de conversão", () => {
     expect(r.reaisPorCentesimo).toBe(1500);
     expect(r.custoDesvioCA).toBeCloseTo(7500);
     expect(r.causas[0].id).toBe("ok");
+  });
+});
+
+describe("programa de ração do lote (ficha do lote e PDF)", () => {
+  const lote = (extra: Partial<Lote> = {}): Lote => ({
+    id: "l1",
+    numero: "15",
+    dataEntrada: "2026-11-01",
+    quantidadeInicial: 20000,
+    integradora: "Integradora Modelo",
+    previsaoAbateDias: 42,
+    percentualLucro: 0,
+    entries: [],
+    ...extra,
+  });
+  // Silo com 5 t e consumo sintético de 1.000 kg por dia.
+  const silo = {
+    estoqueAtualKg: 5000,
+    tRuptura: null,
+    integrarConsumo: integrar,
+  } as unknown as SiloCalc;
+
+  it("usa os dias de troca do Silo e desconta o estoque estimado do silo", () => {
+    const agora = new Date(2026, 10, 19, 10); // D18
+    const r = programaRacaoDoLote(lote(), silo, CORTES_PADRAO, agora);
+    expect(r.fases.map((f) => [f.nome, f.inicioDia, f.fimDia, f.status])).toEqual([
+      ["Pré-inicial", 0, 7, "concluida"],
+      ["Inicial", 8, 21, "atual"],
+      ["Crescimento", 22, 35, "futura"],
+      ["Terminação", 36, 42, "futura"],
+    ]);
+    const restante = ((new Date(2026, 11, 14).getTime() - agora.getTime()) / 86400000) * porDia;
+    expect(r.restanteLoteKg).toBeCloseTo(restante);
+    expect(r.aComprarKg).toBeCloseTo(restante - 5000);
+  });
+
+  it("sem entregas no silo, estima pelo modelo das aves com o silo vazio", () => {
+    const r = programaRacaoDoLote(lote(), null, CORTES_PADRAO, new Date(2026, 10, 19, 10));
+    expect(r.fases.every((f) => f.kgTotal > 0)).toBe(true);
+    expect(r.aComprarKg).toBeCloseTo(r.restanteLoteKg);
+  });
+
+  it("lote encerrado para no último registro, com todas as fases concluídas", () => {
+    const encerrado = lote({
+      encerrado: true,
+      entries: [
+        { date: "2026-11-02", mortalidade: 30 },
+        { date: "2026-12-10", mortalidade: 4 }, // D39
+      ] as Lote["entries"],
+    });
+    const r = programaRacaoDoLote(encerrado, silo, CORTES_PADRAO, new Date(2027, 0, 20));
+    expect(r.fases.at(-1)?.fimDia).toBe(39);
+    expect(r.fases.every((f) => f.status === "concluida")).toBe(true);
+    expect(r.restanteLoteKg).toBe(0);
+    expect(r.aComprarKg).toBe(0);
+  });
+});
+
+describe("dias de troca guardados no aparelho", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("guarda por lote e completa o que faltar com o padrão", () => {
+    const dados = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => dados.get(k) ?? null,
+      setItem: (k: string, v: string) => void dados.set(k, v),
+    });
+    expect(lerCortes("l1")).toEqual(CORTES_PADRAO);
+    salvarCortes("l1", { pre: 10, ini: 22, cre: 34 });
+    expect(lerCortes("l1")).toEqual({ pre: 10, ini: 22, cre: 34 });
+    expect(lerCortes("l2")).toEqual(CORTES_PADRAO);
+    dados.set("racao-fases:l3", JSON.stringify({ pre: 9 }));
+    expect(lerCortes("l3")).toEqual({ ...CORTES_PADRAO, pre: 9 });
+    dados.set("racao-fases:l4", "{quebrado");
+    expect(lerCortes("l4")).toEqual(CORTES_PADRAO);
+  });
+
+  it("sem armazenamento no aparelho, usa o padrão sem quebrar a tela", () => {
+    vi.stubGlobal("localStorage", undefined);
+    expect(lerCortes("l1")).toEqual(CORTES_PADRAO);
+    expect(() => salvarCortes("l1", CORTES_PADRAO)).not.toThrow();
   });
 });

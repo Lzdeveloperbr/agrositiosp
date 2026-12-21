@@ -1,25 +1,32 @@
-import { resolveLinhagem } from "@/lib/linhagens";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { InputNumero } from "@/components/InputNumero";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Wheat, Calculator, AlertTriangle, CheckCircle2, FileText } from "lucide-react";
-import { fechamentoLote, curvaRacaoPorFase } from "@/lib/fechamentoLote";
+import { Wheat, Calculator, CheckCircle2, FileText, ArrowRight } from "lucide-react";
+import { fechamentoLote } from "@/lib/fechamentoLote";
 import { custosDosLotes, salvarPrecosLote } from "@/lib/precos-lote";
+import { lerCortes, programaRacaoDoLote } from "@/lib/racao-desempenho";
 import { gerarFechamentoPDF } from "@/lib/pdf";
+import type { SiloCalc } from "@/lib/silo";
 import type { Lote } from "@/lib/types";
-import { decBR } from "@/lib/numeros";
+import { decBR, numBR } from "@/lib/numeros";
 
 interface Props {
   lote: Lote;
-  estoqueRacaoKg?: number;
+  /** Motor do silo do lote (usePoultryOperation); nulo sem entregas nem pesagens do silo. */
+  silo?: SiloCalc | null;
+  carregandoSilo?: boolean;
+  /** Abre o Silo ou as entregas com este lote em foco. */
+  abrir?: (rota: "/silo" | "/entregas-racao") => void;
 }
+
+const kg = (n: number) => `${numBR(Math.max(0, Math.round(n)))} kg`;
 
 type Custos = ReturnType<typeof custosDosLotes>;
 
-export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
+export function FechamentoLoteCard({ lote, silo = null, carregandoSilo = false, abrir }: Props) {
   // Mesmos preços do "Resultado do lote" (guardados só neste aparelho), para as telas baterem.
   // A ficha só monta no navegador, com o lote já carregado.
   const [custos, setCustos] = useState<Custos>(custosDosLotes);
@@ -29,15 +36,15 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
     salvarPrecosLote({ [k]: valor });
   };
   const f = fechamentoLote(lote, undefined, custos);
-  const fases = curvaRacaoPorFase(resolveLinhagem(lote.linhagem));
+  // Mesmo programa de ração do Silo: modelo de consumo e dias de troca guardados neste aparelho.
+  const programa = useMemo(() => programaRacaoDoLote(lote, silo, lerCortes(lote.id)), [lote, silo]);
   const fmt = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
   const fmtCentavos = (v: number) =>
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-  const racaoTotalLote =
-    (fases.reduce((s, fa) => s + fa.gPorAve, 0) / 1000) * lote.quantidadeInicial;
-  const faltaRacao = Math.max(0, f.racaoRestanteKg - estoqueRacaoKg);
+  const racaoTotalLote = programa.fases.reduce((s, fa) => s + fa.kgTotal, 0);
+  const comSilo = !lote.encerrado && !!silo;
 
   return (
     <div className="space-y-4">
@@ -47,7 +54,11 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
           <h2 className="font-display font-semibold text-lg flex items-center gap-2">
             <Calculator className="h-5 w-5 text-primary" /> Fechamento financeiro
           </h2>
-          <Button size="sm" variant="outline" onClick={() => gerarFechamentoPDF(lote, f, fases)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => gerarFechamentoPDF(lote, f, programa.fases)}
+          >
             <FileText className="h-4 w-4 mr-1" /> Exportar PDF
           </Button>
         </div>
@@ -124,73 +135,93 @@ export function FechamentoLoteCard({ lote, estoqueRacaoKg = 0 }: Props) {
         </div>
       </Card>
 
-      {/* Curva de ração */}
+      {/* Programa de ração */}
       <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <h2 className="font-display font-semibold text-lg flex items-center gap-2">
-            <Wheat className="h-5 w-5 text-primary" /> Curva de ração automática
+            <Wheat className="h-5 w-5 text-primary" /> Programa de ração
           </h2>
           <Badge variant="outline">Total ~{decBR(racaoTotalLote / 1000, 1)} t no lote</Badge>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          {fases.map((fa) => {
-            const totalKg = (fa.gPorAve / 1000) * lote.quantidadeInicial;
-            return (
-              <div key={fa.nome} className="rounded-lg p-3 border border-border/60 bg-card/40">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                  {fa.nome}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  D{fa.diaInicio}–D{fa.diaFim}
-                </p>
-                <p className="font-display font-bold text-lg mt-1">{fa.gPorAve} g/ave</p>
-                <p className="text-xs text-muted-foreground">
-                  {decBR(totalKg / 1000, 2)} t no lote
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="rounded-lg p-3 border border-border/60 bg-muted/30 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-          <div>
-            <p className="text-xs text-muted-foreground">Consumido até hoje</p>
-            <p className="font-semibold tabular-nums">
-              {f.racaoConsumidaKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Restante até abate</p>
-            <p className="font-semibold tabular-nums">
-              {f.racaoRestanteKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Em estoque</p>
-            <p className="font-semibold tabular-nums">
-              {estoqueRacaoKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg
-            </p>
-          </div>
-        </div>
-
-        {!lote.encerrado &&
-          (faltaRacao > 0 ? (
-            <div className="mt-3 rounded-lg p-3 bg-destructive/10 border border-destructive/40 flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-              <p className="text-sm">
-                <strong>
-                  Faltam {faltaRacao.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg
-                </strong>{" "}
-                de ração para chegar ao abate. Programe próxima entrega.
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          {programa.fases.map((fa) => (
+            <div
+              key={fa.id}
+              className={`rounded-lg p-3 border ${fa.status === "atual" ? "border-primary/40 bg-primary/5" : "border-border/60 bg-card/40"}`}
+            >
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{fa.nome}</p>
+              <p className="text-xs text-muted-foreground">
+                D{fa.inicioDia}–D{fa.fimDia}
+              </p>
+              <p className="font-display font-bold text-lg mt-1 tabular-nums">{kg(fa.kgTotal)}</p>
+              <p className="text-xs text-muted-foreground">
+                {fa.status === "concluida"
+                  ? "concluída"
+                  : fa.status === "atual"
+                    ? `em andamento · faltam ${kg(fa.kgRestante)}`
+                    : "próxima"}
               </p>
             </div>
-          ) : (
-            <div className="mt-3 rounded-lg p-3 bg-success/10 border border-success/30 flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
-              <p className="text-sm">Estoque suficiente para chegar ao abate.</p>
-            </div>
           ))}
+        </div>
+
+        {!lote.encerrado && (
+          <div className="rounded-lg p-3 border border-border/60 bg-muted/30 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <div>
+              <p className="text-xs text-muted-foreground">A consumir até o abate</p>
+              <p className="font-semibold tabular-nums">{kg(programa.restanteLoteKg)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">No silo agora (estimado)</p>
+              <p className="font-semibold tabular-nums">
+                {carregandoSilo ? "Carregando…" : silo ? kg(silo.estoqueAtualKg) : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Ainda a comprar até o abate</p>
+              <p className="font-semibold tabular-nums">
+                {carregandoSilo ? "Carregando…" : comSilo ? kg(programa.aComprarKg) : "—"}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!lote.encerrado &&
+          !carregandoSilo &&
+          (comSilo ? (
+            programa.aComprarKg <= 0 && (
+              <div className="mt-3 rounded-lg p-3 bg-success/10 border border-success/30 flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
+                <p className="text-sm">O silo tem ração para chegar ao abate.</p>
+              </div>
+            )
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Sem entregas de ração lançadas para este lote: o estoque do silo e o que falta comprar
+              aparecem depois da primeira entrega.
+              {abrir && (
+                <Button
+                  variant="link"
+                  className="h-auto p-0 pl-1 align-baseline"
+                  onClick={() => abrir("/entregas-racao")}
+                >
+                  Lançar entrega
+                </Button>
+              )}
+            </p>
+          ))}
+
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          {lote.encerrado
+            ? "Ração estimada por fase até o último registro do lote, pelo modelo de consumo do Silo."
+            : "Mesmo modelo de consumo e dias de troca de ração do Silo."}
+        </p>
+        {abrir && !lote.encerrado && (
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => abrir("/silo")}>
+            Abrir no Silo <ArrowRight className="h-4 w-4 ml-1" />
+          </Button>
+        )}
       </Card>
     </div>
   );

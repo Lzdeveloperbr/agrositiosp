@@ -2,7 +2,8 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Lote, Medidor, Animal, DiarioEntry, Lancamento } from "./types";
 import { savePdf } from "./pdfHistory";
-import { fechamentoLote, type FechamentoLote, type FaseRacao } from "./fechamentoLote";
+import { fechamentoLote, type FechamentoLote } from "./fechamentoLote";
+import type { FaseCalculada } from "./racao-desempenho";
 import { PRECOS_LOTE_PADRAO } from "./precos-lote";
 import { LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "./linhagens";
 import { addDias, fmtData, hojeISO } from "@/lib/data";
@@ -1546,7 +1547,7 @@ export function gerarLivroCaixa(lancamentos: Lancamento[], periodoLabel: string)
   });
 }
 
-export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseRacao[]) {
+export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseCalculada[]) {
   const doc = protegerTextoPdf(new jsPDF());
   // Mesma base do fechamento: ração consumida no encerrado, a do ciclo todo no em andamento.
   const racaoCustoKg = f.encerrado ? f.racaoConsumidaKg : f.racaoTotalKg;
@@ -1626,12 +1627,11 @@ export function gerarFechamentoPDF(lote: Lote, f: FechamentoLote, fases: FaseRac
     startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     theme: "striped",
     headStyles: { fillColor: [BRAND.r, BRAND.g, BRAND.b] },
-    head: [["Fase", "Período", "g/ave", "Total no lote"]],
+    head: [["Programa de ração (modelo do silo)", "Período", "Ração estimada"]],
     body: fases.map((fa) => [
       fa.nome,
-      `D${fa.diaInicio}–D${fa.diaFim}`,
-      `${numBR(fa.gPorAve)} g`,
-      `${numBR(Math.round((fa.gPorAve / 1000) * lote.quantidadeInicial))} kg`,
+      `D${fa.inicioDia}–D${fa.fimDia}`,
+      `${numBR(Math.round(fa.kgTotal))} kg`,
     ]),
   });
 

@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { CampoRotulado } from "@/components/CampoRotulado";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { useLotes, useEstoque } from "@/lib/state";
+import { useLotes } from "@/lib/state";
+import { useLoteEmFoco } from "@/lib/lote-foco";
+import { usePoultryOperation } from "@/hooks/use-poultry-operation";
 import { ArrowLeft, Plus, FileText, Pencil, Trash2 } from "lucide-react";
 import {
   Dialog,
@@ -80,11 +82,10 @@ function LoteDetalhe() {
   const { gerar: gerarPdf, gerando: gerandoPdf } = useRelatorioLote();
   const navigate = useNavigate();
   const [lotes, setLotes, estadoLotes] = useLotes();
-  const [estoque] = useEstoque();
+  const { escolher: focarLote } = useLoteEmFoco();
   const lote = lotes.find((l) => l.id === id);
-  const estoqueRacaoKg = estoque
-    .filter((i) => i.categoria === "racao" && i.loteId === id)
-    .reduce((s, i) => s + (i.quantidade || 0), 0);
+  // Estoque e programa de ração pelo mesmo motor do Silo (lote encerrado não consulta o silo).
+  const operacao = usePoultryOperation(lote && !lote.encerrado ? lote : null, 0);
 
   if (!lote && estadoLotes !== "pronto") {
     return (
@@ -413,7 +414,15 @@ function LoteDetalhe() {
 
         <ConfigRemuneracao loteId={lote.id} vivas={vivas} pesoVivoKg={pesoTotalKg} />
 
-        <FechamentoLoteCard lote={lote} estoqueRacaoKg={estoqueRacaoKg} />
+        <FechamentoLoteCard
+          lote={lote}
+          silo={operacao.silo}
+          carregandoSilo={operacao.carregando}
+          abrir={(rota) => {
+            focarLote(lote.id);
+            void navigate({ to: rota });
+          }}
+        />
 
         <Card className="p-5" style={{ background: "var(--gradient-surface)" }}>
           <h2 className="font-display font-semibold text-lg mb-3">Histórico</h2>
@@ -686,7 +695,7 @@ function ConfigRemuneracao({
         <MiniStat
           label="Lucro líquido"
           value={configurado ? reais(lucro) : "—"}
-          sub={`− ${reais(custos)} custos`}
+          sub={custos > 0 ? `− ${reais(custos)} de custos` : "sem custos informados"}
           tone={!configurado ? undefined : lucro >= 0 ? "ok" : "bad"}
         />
         <MiniStat

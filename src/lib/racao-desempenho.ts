@@ -1,4 +1,7 @@
 import { decBR } from "./numeros";
+import { calcularSilo, CFG_PADRAO, type SiloCalc } from "./silo";
+import { diffDias } from "./data";
+import type { Lote } from "./types";
 /**
  * Programa de ração por fase e diagnóstico de conversão/peso.
  * O consumo vem sempre do motor do silo (integrarConsumo), para que fases, pedido e
@@ -20,6 +23,26 @@ export function fasesDe(c: Cortes): FaseRacao[] {
     { id: "cre", nome: "Crescimento", ate: Math.max(c.ini + 1, c.cre) },
     { id: "ter", nome: "Terminação", ate: Number.POSITIVE_INFINITY },
   ];
+}
+
+const CHAVE_CORTES = "racao-fases:";
+
+/** Dias de troca de ração do lote, guardados no aparelho: os mesmos no Silo e na ficha do lote. */
+export function lerCortes(loteId: string): Cortes {
+  try {
+    const c = JSON.parse(localStorage.getItem(CHAVE_CORTES + loteId) || "null");
+    return c ? { ...CORTES_PADRAO, ...c } : CORTES_PADRAO;
+  } catch {
+    return CORTES_PADRAO;
+  }
+}
+
+export function salvarCortes(loteId: string, c: Cortes) {
+  try {
+    localStorage.setItem(CHAVE_CORTES + loteId, JSON.stringify(c));
+  } catch {
+    /* sem armazenamento: o corte vale só enquanto a tela estiver aberta */
+  }
 }
 
 export type FaseCalculada = {
@@ -102,6 +125,56 @@ export function calcularFases(inp: {
     /** Ração que ainda precisa chegar até o abate, descontando o silo. */
     aComprarKg: Math.max(0, restanteLoteKg - inp.estoqueAtualKg),
   };
+}
+
+/**
+ * Programa de ração de um lote pelo motor do silo, para telas e PDFs fora da página do Silo.
+ * Sem entregas nem pesagens do silo (`silo` nulo), o consumo sai do mesmo modelo (aves,
+ * mortalidade e pesagens das aves) com o silo vazio. Lote encerrado para no último registro: a
+ * última fase termina na idade do encerramento e todas ficam concluídas.
+ */
+export function programaRacaoDoLote(
+  lote: Lote,
+  silo: SiloCalc | null,
+  cortes: Cortes = CORTES_PADRAO,
+  agoraReal = new Date(),
+) {
+  let agora = agoraReal;
+  let abateDias = lote.previsaoAbateDias || 42;
+  if (lote.encerrado) {
+    let ultima: string | null = null;
+    for (const e of lote.entries ?? [])
+      if (e.date && e.date >= lote.dataEntrada && (!ultima || e.date > ultima)) ultima = e.date;
+    if (ultima) {
+      const [y, m, d] = ultima.split("-").map(Number);
+      agora = new Date(y, (m || 1) - 1, (d || 1) + 1); // fim do dia do último registro
+      abateDias = Math.max(1, diffDias(lote.dataEntrada, ultima));
+    }
+  }
+  const usarSilo = silo && !lote.encerrado ? silo : null;
+  const calc =
+    usarSilo ??
+    calcularSilo({
+      agora,
+      alojamento: lote.dataEntrada,
+      qtdInicial: lote.quantidadeInicial,
+      previsaoAbateDias: lote.previsaoAbateDias || 42,
+      linhagem: lote.linhagem ?? "ross_ap95",
+      sexo: lote.sexo ?? "misto",
+      entries: lote.entries ?? [],
+      entregas: [],
+      pesagens: [],
+      cfg: CFG_PADRAO,
+    });
+  return calcularFases({
+    alojamento: lote.dataEntrada,
+    agora,
+    abateDias,
+    cortes,
+    estoqueAtualKg: usarSilo?.estoqueAtualKg ?? 0,
+    tRuptura: usarSilo?.tRuptura ?? null,
+    integrarConsumo: (a, b) => calc.integrarConsumo(a, b),
+  });
 }
 
 // ── Diagnóstico de conversão e peso ─────────────────────────────

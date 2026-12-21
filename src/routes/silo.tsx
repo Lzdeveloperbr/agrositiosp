@@ -62,6 +62,8 @@ import {
   calcularFases,
   CORTES_PADRAO,
   diagnosticarDesempenho,
+  lerCortes,
+  salvarCortes,
   type Cortes,
 } from "@/lib/racao-desempenho";
 import { calcularResumoLote } from "@/lib/granja";
@@ -266,22 +268,11 @@ function SiloPage() {
   const [precoRacao, setPrecoRacao] = useState(PRECOS_LOTE_PADRAO.precoRacaoKg);
   useEffect(() => {
     setPrecoRacao(lerPrecosLote().precoRacaoKg);
-    if (!loteAtivo) return;
-    try {
-      const c = JSON.parse(localStorage.getItem(`racao-fases:${loteAtivo.id}`) || "null");
-      setCortes(c ? { ...CORTES_PADRAO, ...c } : CORTES_PADRAO);
-    } catch {
-      /* ignora */
-    }
+    if (loteAtivo) setCortes(lerCortes(loteAtivo.id));
   }, [loteAtivo?.id]);
-  const salvarCortes = (c: Cortes) => {
+  const mudarCortes = (c: Cortes) => {
     setCortes(c);
-    if (loteAtivo)
-      try {
-        localStorage.setItem(`racao-fases:${loteAtivo.id}`, JSON.stringify(c));
-      } catch {
-        /* ignora */
-      }
+    if (loteAtivo) salvarCortes(loteAtivo.id, c);
   };
   const salvarPreco = (v: number) => {
     setPrecoRacao(v);
@@ -569,7 +560,7 @@ function SiloPage() {
                   <FasesRacaoPanel
                     fases={extra.fases}
                     cortes={cortes}
-                    onCortes={salvarCortes}
+                    onCortes={mudarCortes}
                     estoqueKg={calc.estoqueAtualKg}
                   />
                 )}
