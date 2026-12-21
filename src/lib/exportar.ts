@@ -1,12 +1,29 @@
 import { hojeISO } from "@/lib/data";
+
+/**
+ * Arredonda um valor para a planilha. Passe números (nunca o texto de toFixed): o Excel em
+ * português lê "1.650" como mil seiscentos e cinquenta, e o CSV já escreve a vírgula decimal.
+ */
+export function arredondar(v: number, casas: number): number {
+  return Number.isFinite(v) ? Number(v.toFixed(casas)) : 0;
+}
+
+/** Número com vírgula decimal e sem ruído de ponto flutuante (0,1 + 0,2 → 0,3). */
+function celulaNumero(v: number): string {
+  return Number.isFinite(v) ? String(Number(v.toFixed(6))).replace(".", ",") : "";
+}
+
 // Exportação de dados em CSV/Excel (abre direto no Excel com separador ";").
 export function toCSV(rows: Record<string, unknown>[], headers?: string[]): string {
   if (!rows.length) return "";
   const cols = headers ?? Object.keys(rows[0]!);
   const esc = (v: unknown) => {
     if (v == null) return "";
-    const s = typeof v === "number" ? String(v).replace(".", ",") : String(v);
-    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    if (typeof v === "number") return celulaNumero(v);
+    // Texto digitado que começa como fórmula (=, +, -, @) não vira fórmula ao abrir no Excel.
+    const texto = String(v);
+    const s = /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
+    return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [cols.join(";"), ...rows.map((r) => cols.map((c) => esc(r[c])).join(";"))].join("\r\n");
 }

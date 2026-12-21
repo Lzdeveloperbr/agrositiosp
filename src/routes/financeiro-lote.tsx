@@ -24,8 +24,8 @@ import {
   type PrecosLote,
 } from "@/lib/precos-lote";
 import { resolveLinhagem } from "@/lib/linhagens";
-import { LINHAGEM_SILO_LABEL } from "@/lib/silo";
-import { baixarCSV } from "@/lib/exportar";
+import { LINHAGEM_SILO_LABEL, SEXO_LABEL } from "@/lib/silo";
+import { arredondar, baixarCSV } from "@/lib/exportar";
 import { Wallet, Download, TrendingUp, Bird, Percent, Scale, ArrowRight } from "lucide-react";
 import {
   BarChart,
@@ -137,21 +137,21 @@ function FinanceiroLotePage() {
         idade_dias: calc.f.idade,
         alojadas: calc.f.inicial,
         vivas: calc.f.vivas,
-        mortalidade_pct: calc.f.mortPct.toFixed(2),
+        mortalidade_pct: arredondar(calc.f.mortPct, 2),
         peso_medio_g: calc.f.pesoMedioG ?? "",
-        ca_referencia: calc.f.caEstimado.toFixed(3),
-        peso_vivo_hoje_kg: calc.f.pesoVivoKg.toFixed(1),
-        peso_vivo_abate_kg: calc.pesoFinalKg.toFixed(1),
-        custo_total: calc.f.custoTotal.toFixed(2),
-        custo_por_ave: calc.custoPorAve.toFixed(3),
-        custo_por_kg: calc.custoPorKg.toFixed(3),
-        receita_estimada: calc.f.receitaEstimada.toFixed(2),
+        ca_referencia: arredondar(calc.f.caEstimado, 3),
+        peso_vivo_hoje_kg: arredondar(calc.f.pesoVivoKg, 1),
+        peso_vivo_abate_kg: arredondar(calc.pesoFinalKg, 1),
+        custo_total: arredondar(calc.f.custoTotal, 2),
+        custo_por_ave: arredondar(calc.custoPorAve, 3),
+        custo_por_kg: arredondar(calc.custoPorKg, 3),
+        receita_estimada: arredondar(calc.f.receitaEstimada, 2),
         participacao_pct: p.participacaoPct,
-        ganho_produtor: calc.participacao.toFixed(2),
-        despesas_lancadas: calc.despesasReais.toFixed(2),
-        saldo_produtor: calc.saldoProdutor.toFixed(2),
-        lucro_liquido: calc.f.lucroLiquido.toFixed(2),
-        margem_pct: calc.f.margemPct.toFixed(2),
+        ganho_produtor: arredondar(calc.participacao, 2),
+        despesas_lancadas: arredondar(calc.despesasReais, 2),
+        saldo_produtor: arredondar(calc.saldoProdutor, 2),
+        lucro_liquido: arredondar(calc.f.lucroLiquido, 2),
+        margem_pct: arredondar(calc.f.margemPct, 2),
       },
     ]);
   };
@@ -215,7 +215,8 @@ function FinanceiroLotePage() {
                 <div>
                   <Label className="text-xs">Linhagem e sexo (do cadastro do lote)</Label>
                   <p className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
-                    {LINHAGEM_SILO_LABEL[resolveLinhagem(lote?.linhagem)]} · {lote?.sexo ?? "misto"}
+                    {LINHAGEM_SILO_LABEL[resolveLinhagem(lote?.linhagem)]} ·{" "}
+                    {SEXO_LABEL[lote?.sexo ?? "misto"]}
                   </p>
                 </div>
                 <Campo

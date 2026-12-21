@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLotes, useDiario, useFinanceiro, useEstoque } from "@/lib/state";
+import { useLotes, useDiario, useFinanceiro, useEstoque, type EstadoCarga } from "@/lib/state";
 import { gerarRelatorioDiario, gerarLivroCaixa } from "@/lib/pdf";
 import { useRelatorioLote } from "@/hooks/use-relatorio-lote";
 import {
@@ -16,7 +16,7 @@ import {
   clearPdfHistory,
   type PdfHistoryItem,
 } from "@/lib/pdfHistory";
-import { baixarCSV } from "@/lib/exportar";
+import { arredondar, baixarCSV } from "@/lib/exportar";
 import {
   FileText,
   Bird,
@@ -248,21 +248,32 @@ function Big({
 }
 
 function ExportacaoCSV() {
-  const [lotes] = useLotes();
-  const [fin] = useFinanceiro();
-  const [estoque] = useEstoque();
+  const [lotes, , estadoLotes] = useLotes();
+  const [fin, , estadoFin] = useFinanceiro();
+  const [estoque, , estadoEstoque] = useEstoque();
+  const totalLancamentos = lotes.reduce((s, l) => s + l.entries.length, 0);
 
-  const opcoes = [
+  const opcoes: {
+    titulo: string;
+    desc: string;
+    estado: EstadoCarga;
+    vazio: boolean;
+    run: () => void;
+  }[] = [
     {
       titulo: "Lotes da granja",
       desc: `${qtd(lotes.length, "lote", "lotes")} com desempenho consolidado`,
+      estado: estadoLotes,
+      vazio: lotes.length === 0,
       run: () =>
         baixarCSV(
           "lotes",
           lotes.map((l) => {
             const mort = l.entries.reduce((s, e) => s + (e.mortalidade || 0), 0);
             const elim = l.entries.reduce((s, e) => s + (e.eliminados || 0), 0);
-            const peso = [...l.entries].reverse().find((e) => e.pesoMedioG)?.pesoMedioG ?? "";
+            const peso =
+              [...l.entries].sort((a, b) => b.date.localeCompare(a.date)).find((e) => e.pesoMedioG)
+                ?.pesoMedioG ?? "";
             return {
               lote: l.numero,
               data_entrada: l.dataEntrada,
@@ -270,37 +281,44 @@ function ExportacaoCSV() {
               mortalidade: mort,
               eliminados: elim,
               vivas: l.quantidadeInicial - mort - elim,
-              mortalidade_pct: (((mort + elim) / Math.max(1, l.quantidadeInicial)) * 100).toFixed(
+              mortalidade_pct: arredondar(
+                ((mort + elim) / Math.max(1, l.quantidadeInicial)) * 100,
                 2,
               ),
               peso_medio_g: peso,
               integradora: l.integradora,
-              encerrado: l.encerrado ? "sim" : "nao",
+              encerrado: l.encerrado ? "sim" : "não",
             };
           }),
         ),
     },
     {
       titulo: "Lançamentos diários",
-      desc: "Mortalidade, eliminados e peso dia a dia",
+      desc: `${qtd(totalLancamentos, "dia lançado", "dias lançados")}: mortalidade, eliminados e peso`,
+      estado: estadoLotes,
+      vazio: totalLancamentos === 0,
       run: () =>
         baixarCSV(
           "lancamentos-diarios",
           lotes.flatMap((l) =>
-            l.entries.map((e) => ({
-              lote: l.numero,
-              data: e.date,
-              mortalidade: e.mortalidade,
-              eliminados: e.eliminados ?? 0,
-              peso_medio_g: e.pesoMedioG ?? "",
-              observacoes: e.observacoes ?? "",
-            })),
+            [...l.entries]
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map((e) => ({
+                lote: l.numero,
+                data: e.date,
+                mortalidade: e.mortalidade,
+                eliminados: e.eliminados ?? 0,
+                peso_medio_g: e.pesoMedioG ?? "",
+                observacoes: e.observacoes ?? "",
+              })),
           ),
         ),
     },
     {
       titulo: "Financeiro",
       desc: `${qtd(fin.length, "lançamento", "lançamentos")} — receitas e despesas`,
+      estado: estadoFin,
+      vazio: fin.length === 0,
       run: () =>
         baixarCSV(
           "financeiro",
@@ -318,7 +336,9 @@ function ExportacaoCSV() {
     },
     {
       titulo: "Estoque",
-      desc: `${estoque.length} item(ns) com saldo atual`,
+      desc: `${qtd(estoque.length, "item", "itens")} com saldo atual`,
+      estado: estadoEstoque,
+      vazio: estoque.length === 0,
       run: () =>
         baixarCSV(
           "estoque",
@@ -328,7 +348,8 @@ function ExportacaoCSV() {
             unidade: i.unidade,
             quantidade: i.quantidade,
             minimo: i.minimo ?? "",
-            lote: i.loteId ?? "",
+            // Número do lote, como nas outras planilhas (o id interno não diz nada no Excel).
+            lote: i.loteId ? (lotes.find((l) => l.id === i.loteId)?.numero ?? "") : "",
           })),
         ),
     },
@@ -351,9 +372,25 @@ function ExportacaoCSV() {
           >
             <div className="min-w-0">
               <p className="font-medium text-sm truncate">{o.titulo}</p>
-              <p className="text-xs text-muted-foreground truncate">{o.desc}</p>
+              <p className="text-xs text-muted-foreground truncate">
+                {o.estado === "carregando"
+                  ? "Carregando…"
+                  : o.estado === "erro" && o.vazio
+                    ? "Sem conexão: tentando de novo"
+                    : o.vazio
+                      ? "Nada para exportar ainda"
+                      : o.desc}
+              </p>
             </div>
-            <Button size="sm" variant="outline" onClick={o.run}>
+            {/* Só baixa com os dados lidos: antes disso a planilha sairia vazia. */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={o.run}
+              disabled={o.estado === "carregando" || o.vazio}
+              aria-label={`Baixar ${o.titulo.toLowerCase()} em planilha (CSV)`}
+              title={`Baixar ${o.titulo.toLowerCase()} em planilha (CSV)`}
+            >
               <Download className="h-4 w-4" />
             </Button>
           </div>

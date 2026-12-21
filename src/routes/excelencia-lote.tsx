@@ -19,7 +19,8 @@ import {
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { calcularResumoLote } from "@/lib/granja";
-import { LINHAGEM_SILO_LABEL, refCA, refPesoG } from "@/lib/silo";
+import { calcularIEP } from "@/lib/lote-autopilot";
+import { LINHAGEM_SILO_LABEL, SEXO_LABEL, refCA, refPesoG } from "@/lib/silo";
 import {
   LineChart,
   Line,
@@ -78,12 +79,6 @@ export const Route = createFileRoute("/excelencia-lote")({
 });
 
 // ===== Helpers =====
-// IEP (Índice de Eficiência Produtiva) = (Viab% × Peso(kg) × 100) / (Idade × CA)
-function calcIEP(viabPct: number, pesoKg: number, idade: number, ca: number): number {
-  if (idade <= 0 || ca <= 0) return 0;
-  return Math.round((viabPct * pesoKg * 100) / (idade * ca));
-}
-
 type Diagnostico = { tom: "ruim" | "atencao" | "bom"; texto: string };
 
 /** Alertas do lote com os mesmos limites da granja (peso em % da referência da linhagem). */
@@ -92,7 +87,7 @@ function diagnostico(p: {
   idadePesagem: number;
   ultPeso: number;
   viab: number;
-  iep: number;
+  iep: number | null;
   diffPct: number | null;
   situacao: string;
   diasSemPesar: number;
@@ -121,7 +116,7 @@ function diagnostico(p: {
         "Viabilidade abaixo de 95% — investigar causas de mortalidade (necropsia recomendada).",
     });
   // O IEP só é comparável perto do abate: em aves novas ele é naturalmente mais baixo.
-  if (p.idade >= 21 && p.iep > 0 && p.iep < 300)
+  if (p.idade >= 21 && p.iep !== null && p.iep > 0 && p.iep < 300)
     itens.push({
       tom: "ruim",
       texto: "IEP abaixo de 300 — revisar conjunto: peso, CA, mortalidade e idade de abate.",
@@ -273,9 +268,10 @@ function ExcelenciaLote() {
         7,
     );
     const caCurva = refCA(idade, linhagem, sexo);
-    // IEP de hoje com o peso previsto (ancorado na última pesagem) e a CA de referência.
+    // IEP de hoje com o peso previsto (ancorado na última pesagem) e a CA de referência,
+    // pela mesma fórmula do autopiloto e do relatório do lote (sem valor no D0).
     const pesoKg = r.pesoProjetadoHojeG / 1000;
-    const iep = calcIEP(viab, pesoKg, idade, caCurva);
+    const iep = calcularIEP(viab, pesoKg, idade, caCurva);
     const ate = Math.max(42, idade + 3);
     const chart = Array.from({ length: ate + 1 }, (_, d) => d)
       .filter((d) => d % 3 === 0 || r.pesagens.some((p) => p.idade === d))
@@ -337,7 +333,9 @@ function ExcelenciaLote() {
           <div className="flex-1">
             <Label>Linhagem e sexo</Label>
             <p className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
-              {lote ? `${LINHAGEM_SILO_LABEL[linhagem]} · ${lote.sexo ?? "misto"}` : "—"}
+              {lote
+                ? `${LINHAGEM_SILO_LABEL[linhagem]} · ${SEXO_LABEL[lote.sexo ?? "misto"]}`
+                : "—"}
             </p>
           </div>
           {lote && performance && (
@@ -383,10 +381,14 @@ function ExcelenciaLote() {
                     <div className="text-[10px] uppercase text-muted-foreground">
                       IEP hoje (peso previsto)
                     </div>
-                    <div className="text-2xl font-bold">{performance.iep}</div>
-                    <Badge className={classifIEP(performance.iep).cor + " text-white text-[10px]"}>
-                      {classifIEP(performance.iep).label}
-                    </Badge>
+                    <div className="text-2xl font-bold">{performance.iep ?? "—"}</div>
+                    {performance.iep !== null && (
+                      <Badge
+                        className={classifIEP(performance.iep).cor + " text-white text-[10px]"}
+                      >
+                        {classifIEP(performance.iep).label}
+                      </Badge>
+                    )}
                   </Card>
                   <Card className="p-3">
                     <div className="text-[10px] uppercase text-muted-foreground">
