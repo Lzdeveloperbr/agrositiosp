@@ -13,6 +13,9 @@ export type ProtocoloItem = {
   obrigatorio?: boolean;
 };
 
+/** Dias antes do abate em que começa a carência de medicamentos. */
+export const DIAS_CARENCIA = 7;
+
 export const PROTOCOLO_PADRAO: ProtocoloItem[] = [
   {
     codigo: "preparo",
@@ -99,22 +102,47 @@ export const PROTOCOLO_PADRAO: ProtocoloItem[] = [
   },
   {
     codigo: "carencia",
-    dia: 35,
+    dia: 42 - DIAS_CARENCIA,
     tipo: "manejo",
     nome: "Início do período de carência",
     via: "ambiente",
-    obs: "Suspender qualquer antibiótico/coccidiostático com carência ≥7d.",
+    obs: "7 dias antes do abate previsto. Suspender antibiótico/anticoccidiano com carência de 7 dias ou mais (confira a bula).",
     obrigatorio: true,
   },
   {
     codigo: "jejum",
-    dia: 41,
+    dia: 42 - 1,
     tipo: "manejo",
     nome: "Jejum pré-abate (8h antes da apanha)",
-    obs: "Manter água até a apanha. Reduzir luz.",
+    obs: "Véspera do abate previsto. Manter água até a apanha. Reduzir luz.",
     obrigatorio: true,
   },
 ];
+
+/**
+ * O protocolo padrão supõe abate aos 42 dias. A carência e o jejum acompanham a previsão de
+ * abate do lote: num lote de 35 dias a carência começa no D28, não no dia do abate.
+ */
+export function protocoloDoLote(abateDias?: number | null): ProtocoloItem[] {
+  const abate = abateDias && abateDias > DIAS_CARENCIA ? Math.round(abateDias) : 42;
+  return PROTOCOLO_PADRAO.map((p) =>
+    p.codigo === "carencia"
+      ? { ...p, dia: abate - DIAS_CARENCIA }
+      : p.codigo === "jejum"
+        ? { ...p, dia: abate - 1 }
+        : p,
+  );
+}
+
+/** Como cada via aparece na tela (o código é gravado sem acento). */
+export const VIA_LABEL: Record<NonNullable<ProtocoloItem["via"]>, string> = {
+  agua: "água",
+  spray: "spray",
+  ocular: "ocular",
+  injetavel: "injetável",
+  racao: "ração",
+  ambiente: "ambiente",
+};
 
 export type AplicacaoSanitaria = {
   codigo: string;
@@ -137,10 +165,12 @@ export type ItemCalendario = ProtocoloItem & {
 export function gerarCalendario(opts: {
   dataEntrada: string;
   aplicacoes: AplicacaoSanitaria[];
+  /** Previsão de abate do lote (dias); sem ela, 42. */
+  abateDias?: number | null;
   protocolo?: ProtocoloItem[];
   hoje?: Date;
 }): ItemCalendario[] {
-  const proto = opts.protocolo ?? PROTOCOLO_PADRAO;
+  const proto = opts.protocolo ?? protocoloDoLote(opts.abateDias);
   const hoje = opts.hoje ?? new Date();
   const idade = diffDias(opts.dataEntrada, hoje);
 

@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
@@ -21,6 +21,7 @@ import { useLoteEmFoco } from "@/lib/lote-foco";
 import { SeletorLote } from "@/components/SeletorLote";
 import {
   gerarCalendario,
+  VIA_LABEL,
   type ItemCalendario,
   type AplicacaoSanitaria,
 } from "@/lib/calendarioSanitario";
@@ -38,6 +39,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { fmtData, hojeISO } from "@/lib/data";
+import { qtd } from "@/lib/numeros";
 
 export const Route = createFileRoute("/calendario-sanitario")({
   head: () => ({
@@ -65,6 +67,7 @@ function CalendarioSanitario() {
   const [, setLotes] = useLotes();
   const { lote, estado: estadoLotes } = useLoteEmFoco();
   const [aplicar, setAplicar] = useState<ItemCalendario | null>(null);
+  const idCampo = useId();
   const [form, setForm] = useState<AplicacaoSanitaria>({
     codigo: "",
     data: hojeISO(),
@@ -96,7 +99,12 @@ function CalendarioSanitario() {
     );
   }
 
-  const cal = gerarCalendario({ dataEntrada: lote.dataEntrada, aplicacoes: lote.aplicacoes ?? [] });
+  // Carência e jejum seguem a previsão de abate do próprio lote.
+  const cal = gerarCalendario({
+    dataEntrada: lote.dataEntrada,
+    aplicacoes: lote.aplicacoes ?? [],
+    abateDias: lote.previsaoAbateDias,
+  });
   const idade = cal[0]?.diaAtual ?? 0;
 
   const totalObrig = cal.filter((c) => c.obrigatorio).length;
@@ -118,6 +126,14 @@ function CalendarioSanitario() {
 
   const salvar = () => {
     if (!aplicar) return;
+    if (!form.data) {
+      toast.error("Informe a data da aplicação");
+      return;
+    }
+    if (form.data > hojeISO()) {
+      toast.error("A data da aplicação não pode ser depois de hoje");
+      return;
+    }
     setLotes((prev) =>
       prev.map((l) => {
         if (l.id !== lote.id) return l;
@@ -159,15 +175,19 @@ function CalendarioSanitario() {
           <Kpi
             icon={Calendar}
             label="Idade do lote"
-            value={`D${idade}`}
-            hint={`Lote ${lote.numero}`}
+            value={idade < 0 ? "Programado" : `D${idade}`}
+            hint={
+              idade < 0
+                ? `Lote ${lote.numero} chega em ${qtd(-idade, "dia", "dias")}`
+                : `Lote ${lote.numero}`
+            }
             tone="primary"
           />
           <Kpi
             icon={ShieldCheck}
             label="Obrigatórios feitos"
             value={`${feitosObrig}/${totalObrig}`}
-            hint={`${Math.round((feitosObrig / totalObrig) * 100)}%`}
+            hint={totalObrig ? `${Math.round((feitosObrig / totalObrig) * 100)}%` : "—"}
             tone="accent"
           />
           <Kpi
@@ -255,7 +275,7 @@ function CalendarioSanitario() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {item.via && <span className="capitalize">via {item.via} · </span>}
+                    {item.via && <span>Via {VIA_LABEL[item.via]} · </span>}
                     {item.dose && <span>{item.dose} · </span>}
                     Previsto {fmtData(item.dataPrevista)}
                   </p>
@@ -309,16 +329,23 @@ function CalendarioSanitario() {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">Data</Label>
+                <Label htmlFor={`${idCampo}-data`} className="text-xs">
+                  Data
+                </Label>
                 <Input
+                  id={`${idCampo}-data`}
                   type="date"
+                  max={hojeISO()}
                   value={form.data}
                   onChange={(e) => setForm({ ...form, data: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Status</Label>
+                <Label htmlFor={`${idCampo}-status`} className="text-xs">
+                  Status
+                </Label>
                 <select
+                  id={`${idCampo}-status`}
                   value={form.status}
                   onChange={(e) =>
                     setForm({ ...form, status: e.target.value as typeof form.status })
@@ -331,24 +358,33 @@ function CalendarioSanitario() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Dose / quantidade</Label>
+              <Label htmlFor={`${idCampo}-dose`} className="text-xs">
+                Dose / quantidade
+              </Label>
               <Input
+                id={`${idCampo}-dose`}
                 value={form.dose ?? ""}
                 onChange={(e) => setForm({ ...form, dose: e.target.value })}
                 placeholder={aplicar?.dose ?? ""}
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Responsável</Label>
+              <Label htmlFor={`${idCampo}-resp`} className="text-xs">
+                Responsável
+              </Label>
               <Input
+                id={`${idCampo}-resp`}
                 value={form.responsavel ?? ""}
                 onChange={(e) => setForm({ ...form, responsavel: e.target.value })}
                 placeholder="Quem aplicou"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Observações</Label>
+              <Label htmlFor={`${idCampo}-obs`} className="text-xs">
+                Observações
+              </Label>
               <Textarea
+                id={`${idCampo}-obs`}
                 rows={2}
                 value={form.observacoes ?? ""}
                 onChange={(e) => setForm({ ...form, observacoes: e.target.value })}

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
@@ -40,10 +40,19 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { diffDias } from "@/lib/data";
+import { addDias, fmtData, hojeISO } from "@/lib/data";
+import { useDiario } from "@/lib/state";
+import { uid } from "@/lib/storage";
+import type { DiarioEntry } from "@/lib/types";
 import { decBR, numBR } from "@/lib/numeros";
 import { lerListaPesosG } from "@/lib/pesagem";
 import { estatisticaAmostra } from "@/lib/uniformidade";
+import {
+  DIAS_CARENCIA,
+  VIA_LABEL,
+  gerarCalendario,
+  type ItemCalendario,
+} from "@/lib/calendarioSanitario";
 
 export const Route = createFileRoute("/excelencia-lote")({
   head: () => ({
@@ -68,10 +77,6 @@ export const Route = createFileRoute("/excelencia-lote")({
 });
 
 // ===== Helpers =====
-function idadeDias(dataEntrada: string): number {
-  return Math.max(0, diffDias(dataEntrada));
-}
-
 // IEP (Índice de Eficiência Produtiva) = (Viab% × Peso(kg) × 100) / (Idade × CA)
 function calcIEP(viabPct: number, pesoKg: number, idade: number, ca: number): number {
   if (idade <= 0 || ca <= 0) return 0;
@@ -150,46 +155,6 @@ function classifCV(cv: number): { label: string; cor: string } {
   return { label: "Desuniforme", cor: "text-destructive" };
 }
 
-// ===== Plano Sanitário padrão (frango de corte) =====
-const PLANO_SANITARIO = [
-  {
-    dia: 1,
-    vacina: "Marek + Bronquite (incubatório)",
-    via: "Spray/SC",
-    obs: "Já aplicada no nascedouro.",
-  },
-  {
-    dia: 7,
-    vacina: "Newcastle + Bronquite (reforço)",
-    via: "Água/Spray",
-    obs: "Jejum hídrico 1h antes. Leite em pó 2g/L.",
-  },
-  {
-    dia: 10,
-    vacina: "Gumboro (1ª dose)",
-    via: "Água",
-    obs: "Cepa intermediária. Sem cloro na água.",
-  },
-  {
-    dia: 14,
-    vacina: "Newcastle (B1/La Sota)",
-    via: "Água/Spray",
-    obs: "Confirmar título sorológico anterior.",
-  },
-  {
-    dia: 18,
-    vacina: "Gumboro (2ª dose)",
-    via: "Água",
-    obs: "Janela Deventer. Conferir tempo de consumo (<2h).",
-  },
-  {
-    dia: 21,
-    vacina: "Coccidiose (reforço — se aplicável)",
-    via: "Água",
-    obs: "Conforme programa da integradora.",
-  },
-];
-
 const BIOSSEGURANCA = [
   { id: "cerca", txt: "Cerca perimetral íntegra e portão fechado" },
   { id: "arco", txt: "Arco de desinfecção de veículos funcionando" },
@@ -205,8 +170,12 @@ const BIOSSEGURANCA = [
   { id: "esterco", txt: "Cama anterior destinada corretamente" },
 ];
 
+// A carência começa no mesmo dia que no calendário sanitário (DIAS_CARENCIA antes do abate).
 const PRE_ABATE = [
-  { dia: -3, item: "Suspender qualquer medicação (carência)" },
+  {
+    dia: -DIAS_CARENCIA,
+    item: "Início da carência: suspender antibiótico/anticoccidiano com carência de 7 dias ou mais (confira a bula)",
+  },
   { dia: -2, item: "Conferir agendamento de carregamento com integradora" },
   { dia: -1, item: "Liberar comedouros (vazio ração 8-10h antes da apanha)" },
   { dia: -1, item: "Manter água até 2-3h antes da apanha" },
@@ -223,6 +192,37 @@ function ExcelenciaLote() {
   const loteId = lote?.id ?? "";
 
   const linhagem: Linhagem = resolveLinhagem(lote?.linhagem);
+  // Datas do pré-abate pela previsão de abate do lote em foco.
+  const dataAbate = lote ? addDias(lote.dataEntrada, lote.previsaoAbateDias || 42) : null;
+  // O botão do pré-abate grava de fato um registro no diário da granja.
+  const [, setDiario] = useDiario();
+  const registrarPreAbate = () => {
+    if (!lote) return;
+    if (
+      !confirm(`Registrar no diário que o protocolo de pré-abate do lote ${lote.numero} foi feito?`)
+    )
+      return;
+    const registro: DiarioEntry = {
+      id: uid(),
+      data: hojeISO(),
+      titulo: `Pré-abate do lote ${lote.numero} executado`,
+      categoria: "granja",
+      texto: PRE_ABATE.map((p) => `${p.dia === 0 ? "Dia do abate" : `D${p.dia}`}: ${p.item}`).join(
+        "\n",
+      ),
+      fotos: [],
+    };
+    setDiario((prev) => [registro, ...prev]);
+    toast.success("Registrado no diário da granja");
+  };
+  // Plano sanitário: o mesmo calendário da tela própria, com as aplicações registradas.
+  const calendario = lote
+    ? gerarCalendario({
+        dataEntrada: lote.dataEntrada,
+        aplicacoes: lote.aplicacoes ?? [],
+        abateDias: lote.previsaoAbateDias,
+      })
+    : null;
 
   // Pesagem amostral
   const [pesos, setPesos] = useState<string>("");
@@ -626,47 +626,63 @@ function ExcelenciaLote() {
           {/* ===== Plano Sanitário ===== */}
           <TabsContent value="san" className="space-y-4">
             <Card className="p-4">
-              <h3 className="font-semibold mb-2">Plano sanitário padrão — Frango de corte</h3>
+              <h3 className="font-semibold mb-2">Plano sanitário do lote</h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Programa típico; ajuste conforme orientação da integradora.
+                Mesmo protocolo do Calendário Sanitário, com o que já foi registrado no lote. Ajuste
+                conforme orientação da integradora ou do veterinário.
               </p>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-xs text-muted-foreground border-b">
-                    <tr>
-                      <th className="text-left py-2">Dia</th>
-                      <th className="text-left">Vacina/Manejo</th>
-                      <th className="text-left">Via</th>
-                      <th className="text-left">Observação</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {PLANO_SANITARIO.map((p) => {
-                      const idade = lote ? idadeDias(lote.dataEntrada) : -1;
-                      const status =
-                        idade < 0 ? "" : idade > p.dia ? "ok" : idade === p.dia ? "hoje" : "futuro";
-                      return (
+              {!calendario ? (
+                <p className="text-sm text-muted-foreground">Nenhum lote ativo.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-xs text-muted-foreground border-b">
+                      <tr>
+                        <th className="text-left py-2">Dia</th>
+                        <th className="text-left">Vacina/Manejo</th>
+                        <th className="text-left">Via</th>
+                        <th className="text-left">Situação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {calendario.map((item) => (
                         <tr
-                          key={p.dia}
-                          className={"border-b " + (status === "hoje" ? "bg-amber-500/10" : "")}
+                          key={item.codigo}
+                          className={
+                            "border-b " +
+                            (item.status === "hoje"
+                              ? "bg-amber-500/10"
+                              : item.status === "atraso"
+                                ? "bg-destructive/5"
+                                : "")
+                          }
                         >
-                          <td className="py-2 font-mono font-bold">D{p.dia}</td>
-                          <td className="py-2">{p.vacina}</td>
-                          <td className="py-2 text-xs">{p.via}</td>
-                          <td className="py-2 text-xs text-muted-foreground">{p.obs}</td>
-                          <td className="py-2">
-                            {status === "ok" && (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          <td className="py-2 pr-2 font-mono font-bold align-top">D{item.dia}</td>
+                          <td className="py-2 pr-2 align-top">
+                            {item.nome}
+                            {item.obs && (
+                              <span className="block text-xs text-muted-foreground">
+                                {item.obs}
+                              </span>
                             )}
-                            {status === "hoje" && <Badge className="bg-amber-500">HOJE</Badge>}
+                          </td>
+                          <td className="py-2 pr-2 text-xs align-top">
+                            {item.via ? VIA_LABEL[item.via] : "—"}
+                          </td>
+                          <td className="py-2 align-top">
+                            <SituacaoSanitaria item={item} />
                           </td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <Button asChild variant="outline" size="sm" className="mt-3">
+                <Link to="/calendario-sanitario">
+                  <Syringe className="h-4 w-4 mr-1" /> Registrar aplicações
+                </Link>
+              </Button>
             </Card>
 
             <Card className="p-4">
@@ -698,7 +714,14 @@ function ExcelenciaLote() {
                     <Badge variant="outline" className="font-mono shrink-0">
                       {p.dia === 0 ? "D ABATE" : `D${p.dia}`}
                     </Badge>
-                    <span className="text-sm">{p.item}</span>
+                    <span className="text-sm">
+                      {p.item}
+                      {dataAbate && (
+                        <span className="block text-xs text-muted-foreground">
+                          {fmtData(addDias(dataAbate, p.dia))}
+                        </span>
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -738,15 +761,32 @@ function ExcelenciaLote() {
               </p>
             </Card>
 
-            <Button
-              onClick={() => toast.success("Protocolo registrado no diário")}
-              className="w-full"
-            >
-              <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar protocolo executado
+            <Button onClick={registrarPreAbate} disabled={!lote} className="w-full">
+              <CheckCircle2 className="h-4 w-4 mr-2" /> Registrar pré-abate no diário
             </Button>
           </TabsContent>
         </Tabs>
       </div>
     </AppShell>
   );
+}
+
+/** Situação de um item do calendário: só aparece "feito" quando a aplicação foi registrada. */
+function SituacaoSanitaria({ item }: { item: ItemCalendario }) {
+  if (item.status === "feito")
+    return (
+      <span className="inline-flex items-center gap-1 text-xs text-emerald-600">
+        <CheckCircle2 className="h-4 w-4" /> {item.aplicado ? fmtData(item.aplicado.data) : "Feito"}
+      </span>
+    );
+  if (item.status === "ignorado")
+    return <span className="text-xs text-muted-foreground">Não se aplica</span>;
+  if (item.status === "hoje") return <Badge className="bg-amber-500">HOJE</Badge>;
+  if (item.status === "atraso")
+    return (
+      <Badge variant="destructive" className="whitespace-nowrap">
+        Atraso {item.diaAtual - item.dia}d
+      </Badge>
+    );
+  return <span className="text-xs text-muted-foreground">{fmtData(item.dataPrevista)}</span>;
 }

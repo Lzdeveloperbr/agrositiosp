@@ -356,6 +356,7 @@ function AutomacoesPage() {
           const evts = gerarCalendario({
             dataEntrada: loteAtivo.dataEntrada,
             aplicacoes: loteAtivo.aplicacoes ?? [],
+            abateDias: loteAtivo.previsaoAbateDias,
           });
           const atras = evts.filter((e) => e.status === "atraso");
           const prox = evts.filter(
