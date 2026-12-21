@@ -88,6 +88,7 @@ import {
 } from "@/lib/silo";
 import { numBR, qtd } from "@/lib/numeros";
 import { mensagemDeErro } from "@/lib/erros";
+import { esquecerLeituras } from "@/hooks/use-poultry-operation";
 
 export const Route = createFileRoute("/silo")({
   head: () => ({
@@ -364,6 +365,7 @@ function SiloPage() {
         return toast.error(mensagemDeErro(error, "Não foi possível salvar os parâmetros."));
       setCfgId(data.id);
     }
+    esquecerLeituras();
     toast.success("Parâmetros do silo salvos");
   }
 
@@ -385,6 +387,7 @@ function SiloPage() {
       .select()
       .single();
     if (error) return toast.error(mensagemDeErro(error, "Não foi possível registrar a pesagem."));
+    esquecerLeituras();
     setPesagens((prev) => [...prev, data].sort((a, b) => a.medido_em.localeCompare(b.medido_em)));
     toast.success("Pesagem registrada — modelo recalibrado");
   }
@@ -393,6 +396,7 @@ function SiloPage() {
     if (!confirm("Excluir esta pesagem do silo?")) return;
     const { error } = await client.from("silo_pesagens").delete().eq("id", id);
     if (error) return toast.error(mensagemDeErro(error, "Não foi possível excluir a pesagem."));
+    esquecerLeituras();
     setPesagens((prev) => prev.filter((p) => p.id !== id));
   }
 

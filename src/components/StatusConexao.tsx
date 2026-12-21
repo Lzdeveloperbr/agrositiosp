@@ -3,7 +3,7 @@ import { CloudOff, CloudUpload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { EVENTO_FILA, lerFila, sincronizarFila } from "@/lib/fila-lancamentos";
-import { EVENTO_SALVO } from "@/components/LancamentoRapido";
+import { EVENTO_SALVO } from "@/lib/lancamento-rapido";
 import { qtd } from "@/lib/numeros";
 
 /**

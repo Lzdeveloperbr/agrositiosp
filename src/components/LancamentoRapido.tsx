@@ -29,11 +29,11 @@ import {
   patchMedicao,
   validarLancamento,
   CAMPOS_MEDICAO,
+  EVENTO_SALVO,
   type FormLancamento,
 } from "@/lib/lancamento-rapido";
 
 const EVENTO_ABRIR = "lancamento-rapido:abrir";
-export const EVENTO_SALVO = "lancamento-rapido:salvo";
 /** Abre o painel; com `loteId`, já seleciona esse lote. */
 export const abrirLancamentoRapido = (loteId?: string) =>
   window.dispatchEvent(

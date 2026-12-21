@@ -6,6 +6,9 @@ import type { DailyEntry, Lote } from "@/lib/types";
  * (uma linha por lote e dia), enquanto baixas e peso ficam em `lotes.entries`.
  */
 
+/** Disparado depois que um lançamento é salvo (ou a fila do aparelho é enviada). */
+export const EVENTO_SALVO = "lancamento-rapido:salvo";
+
 export type FormLancamento = {
   data: string;
   mortalidade: number | null;

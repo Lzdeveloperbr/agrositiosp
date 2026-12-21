@@ -50,6 +50,7 @@ import { numBR, qtd } from "@/lib/numeros";
 import { protegerTextoPdf } from "@/lib/pdf-texto";
 import { InputNumero } from "@/components/InputNumero";
 import { mensagemDeErro } from "@/lib/erros";
+import { esquecerLeituras } from "@/hooks/use-poultry-operation";
 
 export const Route = createFileRoute("/entregas-racao")({
   head: () => ({
@@ -194,6 +195,7 @@ function EntregasRacaoPage() {
       toast.error(mensagemDeErro(error, "Não foi possível registrar a entrega."));
       return;
     }
+    esquecerLeituras();
     setEntregas((prev) => [data, ...prev]);
     toast.success("Entrega registrada");
   }
@@ -203,6 +205,7 @@ function EntregasRacaoPage() {
     if (!confirm(`Excluir a entrega${qual}? O estoque do silo é recalculado sem ela.`)) return;
     const { error } = await client.from("entregas_racao").delete().eq("id", id);
     if (error) return toast.error(mensagemDeErro(error, "Não foi possível excluir a entrega."));
+    esquecerLeituras();
     setEntregas((prev) => prev.filter((e) => e.id !== id));
   }
 

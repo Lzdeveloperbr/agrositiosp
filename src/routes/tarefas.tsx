@@ -147,7 +147,7 @@ function TarefasPage() {
               <ListChecks className="h-8 w-8 text-primary" /> Tarefas
             </h1>
             <p className="text-muted-foreground mt-1">
-              Lembretes, vacinas, manutenção e to-do da granja.
+              Lembretes, vacinas, manutenção e pendências da granja.
             </p>
           </div>
           <Dialog open={open} onOpenChange={abrirDialogo}>

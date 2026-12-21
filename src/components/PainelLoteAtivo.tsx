@@ -1,4 +1,4 @@
-import type { ElementType } from "react";
+import { useEffect, useMemo, useState, type ElementType } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,9 +34,12 @@ import { CarregandoDados } from "@/components/CarregandoDados";
 import { CURVAS, LINHAGEM_LABEL, resolveLinhagem, type Linhagem } from "@/lib/linhagens";
 import { diffDias, parseData, addDias } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
-import { refConsumoAcumG, refPesoG } from "@/lib/silo";
+import { refPesoG } from "@/lib/silo";
 import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
+import { EVENTO_SALVO } from "@/lib/lancamento-rapido";
+import { usePoultryOperation } from "@/hooks/use-poultry-operation";
+import { lerCortes, programaRacaoDoLote } from "@/lib/racao-desempenho";
 import { numBR } from "@/lib/numeros";
 import { precoKgVivoAtual } from "@/lib/precos-lote";
 
@@ -127,6 +130,19 @@ interface Props {
 
 export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
   const { lote: ativo, estado } = useLoteEmFoco();
+  // Ração até o abate pelo mesmo silo da ficha do lote; a leitura é a mesma do piloto automático
+  // da Central (lerOperacao junta as duas) e se renova quando um lançamento rápido é salvo.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const salvo = () => setTick((t) => t + 1);
+    window.addEventListener(EVENTO_SALVO, salvo);
+    return () => window.removeEventListener(EVENTO_SALVO, salvo);
+  }, []);
+  const operacao = usePoultryOperation(ativo ?? null, tick);
+  const programa = useMemo(
+    () => (ativo ? programaRacaoDoLote(ativo, operacao.silo, lerCortes(ativo.id)) : null),
+    [ativo, operacao.silo],
+  );
 
   if (!ativo && estado !== "pronto") {
     return <CarregandoDados estado={estado} texto="Carregando o lote da granja…" />;
@@ -184,12 +200,8 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
     : pesoMeta;
   const pesoVsMetaPct = resumo.diferencaPesoPct ?? 0;
 
-  // Ração de referência das aves vivas daqui até o abate previsto
-  const racaoRestanteKg = Math.max(
-    0,
-    ((refConsumoAcumG(previsao, linhagem, sexo) - refConsumoAcumG(idade, linhagem, sexo)) * vivas) /
-      1000,
-  );
+  // Ração das aves vivas daqui até o abate previsto: o "A consumir até o abate" da ficha do lote.
+  const racaoRestanteKg = programa?.restanteLoteKg ?? 0;
 
   // Receita estimada com o peso previsto ao abate (ancorado nas pesagens) e o preço do kg vivo
   // digitado em Resultado do lote, o mesmo das outras telas.
@@ -360,7 +372,7 @@ export function PainelLoteAtivo({ linhagem: linhagemOverride }: Props) {
           icon={Wheat}
           label="Ração até o abate"
           value={`${racaoRestanteKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg`}
-          hint="referência da linhagem · aves vivas"
+          hint="consumo previsto pelo Silo"
           tone="primary"
           compact
         />

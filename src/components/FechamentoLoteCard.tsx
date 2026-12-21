@@ -45,6 +45,8 @@ export function FechamentoLoteCard({ lote, silo = null, carregandoSilo = false, 
 
   const racaoTotalLote = programa.fases.reduce((s, fa) => s + fa.kgTotal, 0);
   const comSilo = !lote.encerrado && !!silo;
+  // Releitura do mesmo lote mantém o silo anterior na tela; só a primeira leitura espera.
+  const esperandoSilo = carregandoSilo && !silo;
 
   return (
     <div className="space-y-4">
@@ -175,20 +177,20 @@ export function FechamentoLoteCard({ lote, silo = null, carregandoSilo = false, 
             <div>
               <p className="text-xs text-muted-foreground">No silo agora (estimado)</p>
               <p className="font-semibold tabular-nums">
-                {carregandoSilo ? "Carregando…" : silo ? kg(silo.estoqueAtualKg) : "—"}
+                {esperandoSilo ? "Carregando…" : silo ? kg(silo.estoqueAtualKg) : "—"}
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Ainda a comprar até o abate</p>
               <p className="font-semibold tabular-nums">
-                {carregandoSilo ? "Carregando…" : comSilo ? kg(programa.aComprarKg) : "—"}
+                {esperandoSilo ? "Carregando…" : comSilo ? kg(programa.aComprarKg) : "—"}
               </p>
             </div>
           </div>
         )}
 
         {!lote.encerrado &&
-          !carregandoSilo &&
+          !esperandoSilo &&
           (comSilo ? (
             programa.aComprarKg <= 0 && (
               <div className="mt-3 rounded-lg p-3 bg-success/10 border border-success/30 flex items-start gap-2">
