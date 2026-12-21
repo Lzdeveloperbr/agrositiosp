@@ -2,7 +2,7 @@ import type { Tables } from "@/integrations/supabase/types";
 // Camada de sync: useLocalStorage virou useCloud — mesma assinatura [items, setItems],
 // mas guarda no Supabase com realtime e mapeia camelCase <-> snake_case.
 import { useCallback, useSyncExternalStore } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ClienteNuvem } from "@/lib/cloud/client";
 import { toast } from "sonner";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import type {
@@ -380,7 +380,7 @@ function avisar(loja: Loja) {
 
 function abrirLoja<T extends { id: string }, R>(
   chave: string,
-  client: SupabaseClient,
+  client: ClienteNuvem,
   fazendaId: string,
   table: string,
   mapper: Mapper<T, R>,

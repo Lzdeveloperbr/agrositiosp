@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { getCloudClient, publicClient } from "./client";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { getCloudClient, publicClient, type ClienteNuvem } from "./client";
 
 export type Coords = { lat: number; lon: number; cidade?: string };
 
@@ -19,7 +18,7 @@ type FazendaCtx = {
     confirmacao: string,
   ) => Promise<{ ok: boolean; erro?: string }>;
   sair: () => void;
-  client: SupabaseClient;
+  client: ClienteNuvem;
   /** true depois de ler a sessão salva no navegador (evita piscar a tela de entrada). */
   pronto: boolean;
 };

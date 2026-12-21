@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ClienteNuvem } from "@/lib/cloud/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { DailyEntry, Lote } from "@/lib/types";
 import { hojeISO } from "@/lib/data";
@@ -90,7 +90,7 @@ export type ResultadoEnvio =
 
 /** Envia um item com controle de concorrência (updated_at), como a API do bot. */
 export async function enviarItem(
-  client: SupabaseClient,
+  client: ClienteNuvem,
   item: ItemFila,
   autor: string | null,
 ): Promise<ResultadoEnvio> {
@@ -173,7 +173,7 @@ let sincronizando = false;
 
 /** Envia toda a fila. Itens com erro definitivo saem da fila; falhas de rede ficam. */
 export async function sincronizarFila(
-  client: SupabaseClient,
+  client: ClienteNuvem,
   fazendaId: string,
   autor: string | null,
 ) {

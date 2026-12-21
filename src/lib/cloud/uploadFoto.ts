@@ -1,4 +1,4 @@
-import { getCloudClient } from "./client";
+import { armazenamentoNuvem } from "./client";
 
 // Comprime e faz upload no bucket "fotos", retorna URL pública.
 export async function uploadFotoBlob(
@@ -6,18 +6,16 @@ export async function uploadFotoBlob(
   fazendaId: string,
   codigo: string,
 ): Promise<string> {
-  const client = getCloudClient(codigo);
+  const fotos = (await armazenamentoNuvem(codigo)).from("fotos");
   const ext = blob.type.includes("png") ? "png" : "jpg";
   // O bucket é público; 128 bits do Web Crypto tornam as URLs novas imprevisíveis.
   const nomeSeguro = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
   const path = `${fazendaId}/${nomeSeguro}.${ext}`;
-  const { error } = await client.storage
-    .from("fotos")
-    .upload(path, blob, { contentType: blob.type, upsert: false });
+  const { error } = await fotos.upload(path, blob, { contentType: blob.type, upsert: false });
   if (error) throw error;
-  const { data } = client.storage.from("fotos").getPublicUrl(path);
+  const { data } = fotos.getPublicUrl(path);
   return data.publicUrl;
 }
 

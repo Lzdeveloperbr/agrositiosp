@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { clienteRest } from "@/lib/cloud/client";
 import { TABELAS_IMPORTAVEIS } from "@/lib/importar-granja.functions";
 import { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
 export { BANCO_ANTIGO } from "@/lib/granja-antiga.config";
@@ -23,10 +23,7 @@ export async function copiarGranjaAntiga(
   aoAvancar?: (tabela: string) => void,
 ): Promise<string> {
   const cod = codigo.trim().toUpperCase();
-  const db = createClient(BANCO_ANTIGO.url, BANCO_ANTIGO.chavePublica, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { "x-fazenda-codigo": cod } },
-  });
+  const db = clienteRest(BANCO_ANTIGO.url, BANCO_ANTIGO.chavePublica, cod);
   const { data: granja, error } = await db.rpc("entrar_fazenda", { p_codigo: cod });
   const g = (granja as { id: string; nome: string }[] | null)?.[0];
   if (error || !g) throw new Error("Código não encontrado no app antigo.");

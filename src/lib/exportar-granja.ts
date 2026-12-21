@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ClienteNuvem } from "@/lib/cloud/client";
 import { hojeISO } from "@/lib/data";
 
 /**
@@ -49,7 +49,7 @@ export const TABELAS_GRANJA = [
 /** Lê todas as tabelas da granja (pelo RLS do código) e baixa um arquivo JSON. */
 export async function baixarCopiaGranja(
   // Cliente sem tipos de tabela: a lista acima inclui tabelas legadas.
-  client: SupabaseClient,
+  client: ClienteNuvem,
   granja: { id: string; nome: string | null; codigo: string | null },
 ) {
   const dump: Record<string, unknown> = {

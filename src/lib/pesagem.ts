@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ClienteNuvem } from "@/lib/cloud/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { DailyEntry } from "@/lib/types";
 import { lerCampoNumero } from "@/lib/numeros";
@@ -78,7 +78,7 @@ export function mesclarPesagem(
 
 /** Grava com controle de concorrência (updated_at): relê e mescla se outro aparelho salvou antes. */
 export async function salvarPesagemNuvem(
-  client: SupabaseClient,
+  client: ClienteNuvem,
   loteId: string,
   data: string,
   amostras: AmostraAve[],
