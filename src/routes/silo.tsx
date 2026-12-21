@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
@@ -74,6 +74,7 @@ import {
   calcularSilo,
   CFG_PADRAO,
   LINHAGEM_SILO_LABEL,
+  SEXO_LABEL,
   refConsumoDiaG,
   refPesoG,
   type Linhagem,
@@ -113,7 +114,6 @@ const num = (n: number, d = 1) =>
     minimumFractionDigits: d,
     maximumFractionDigits: d,
   });
-const CFG_LOCAL = (f: string) => `silo_pref_${f}`;
 
 type PesagemRow = {
   id: string;
@@ -132,8 +132,6 @@ function SiloPage() {
   const [pesagens, setPesagens] = useState<PesagemRow[]>([]);
   const [cfg, setCfg] = useState<SiloCfg>(CFG_PADRAO);
   const [cfgId, setCfgId] = useState<string | null>(null);
-  const [linhagem, setLinhagem] = useState<Linhagem>("ross_ap95");
-  const [sexo, setSexo] = useState<Sexo>("misto");
   const [agora, setAgora] = useState(() => new Date());
   const [loading, setLoading] = useState(true);
 
@@ -161,28 +159,10 @@ function SiloPage() {
   );
   const loteAtivoId = loteAtivo?.id ?? null;
 
-  // preferências locais (linhagem/sexo)
-  useEffect(() => {
-    if (!fazendaId) return;
-    try {
-      const raw = localStorage.getItem(CFG_LOCAL(fazendaId));
-      if (raw) {
-        const p = JSON.parse(raw);
-        setLinhagem("ross_ap95");
-        if (p.sexo) setSexo(p.sexo);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, [fazendaId]);
-  useEffect(() => {
-    setLinhagem(loteAtivo?.linhagem ?? "ross_ap95");
-    setSexo(loteAtivo?.sexo ?? "misto");
-  }, [loteAtivo?.id, loteAtivo?.linhagem, loteAtivo?.sexo]);
-  useEffect(() => {
-    if (!fazendaId) return;
-    localStorage.setItem(CFG_LOCAL(fazendaId), JSON.stringify({ linhagem, sexo }));
-  }, [linhagem, sexo, fazendaId]);
+  // Linhagem e sexo do próprio lote (corrigidos em Lotes → Editar), para o silo dar os mesmos
+  // números das outras telas; antes havia uma escolha só desta tela, que divergia do lote.
+  const linhagem: Linhagem = loteAtivo?.linhagem ?? "ross_ap95";
+  const sexo: Sexo = loteAtivo?.sexo ?? "misto";
 
   // carregar entregas + pesagens + config
   useEffect(() => {
@@ -428,34 +408,6 @@ function SiloPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            <Select value={linhagem} onValueChange={(v) => setLinhagem(v as Linhagem)}>
-              <SelectTrigger className="h-9 w-[150px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(LINHAGEM_SILO_LABEL) as Linhagem[]).map((k) => (
-                  <SelectItem key={k} value={k} className="text-xs">
-                    {LINHAGEM_SILO_LABEL[k]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={sexo} onValueChange={(v) => setSexo(v as Sexo)}>
-              <SelectTrigger className="h-9 w-[110px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="misto" className="text-xs">
-                  Misto
-                </SelectItem>
-                <SelectItem value="macho" className="text-xs">
-                  Macho
-                </SelectItem>
-                <SelectItem value="femea" className="text-xs">
-                  Fêmea
-                </SelectItem>
-              </SelectContent>
-            </Select>
             <PesagemDialog onSave={addPesagem} estimado={calc?.estoqueAtualKg ?? 0} />
           </div>
         </div>
@@ -479,9 +431,15 @@ function SiloPage() {
               <Badge variant="outline" className="text-[10px]">
                 D{calc.idade} · alojado {fmtData(loteAtivo.dataEntrada)}
               </Badge>
-              <Badge variant="secondary" className="text-[10px]">
-                {LINHAGEM_SILO_LABEL[linhagem]}
-              </Badge>
+              <Link
+                to="/granja/$id"
+                params={{ id: loteAtivo.id }}
+                title="Linhagem e sexo do lote: corrija em Editar, na página do lote"
+              >
+                <Badge variant="secondary" className="text-[10px]">
+                  {LINHAGEM_SILO_LABEL[linhagem]} · {SEXO_LABEL[sexo]}
+                </Badge>
+              </Link>
               <span className="ml-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" /> recalculado
                 às {agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}

@@ -2,13 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Wheat,
   TrendingDown,
   Activity,
@@ -194,26 +187,9 @@ function simularAutonomia(
   return { dias: Infinity, fim: null };
 }
 
-const LS_KEY = "racao:linhagem:";
-const getLinhagem = (loteId: string): Linhagem =>
-  resolveLinhagem(
-    typeof window !== "undefined"
-      ? (localStorage.getItem(LS_KEY + loteId) ?? undefined)
-      : undefined,
-  );
-
 export function LiveRacaoBanner({ itens }: { itens: ItemEstoque[] }) {
   const [lotes] = useLotes();
   const [now, setNow] = useState(() => new Date());
-  const [linhagens, setLinhagens] = useState<Record<string, Linhagem>>({});
-
-  useEffect(() => {
-    const map: Record<string, Linhagem> = {};
-    lotes.forEach((l) => {
-      map[l.id] = l.linhagem ? resolveLinhagem(l.linhagem) : getLinhagem(l.id);
-    });
-    setLinhagens(map);
-  }, [lotes]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -228,10 +204,11 @@ export function LiveRacaoBanner({ itens }: { itens: ItemEstoque[] }) {
     () =>
       lotes
         .filter((l) => !l.encerrado)
-        .map((l) => calcularLote(l, linhagens[l.id] || "ross_ap95", now)),
+        // Linhagem do próprio lote (corrigida em Lotes → Editar), igual às outras telas.
+        .map((l) => calcularLote(l, resolveLinhagem(l.linhagem), now)),
     // idade só muda quando o dia muda
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lotes, linhagens, diaAtual],
+    [lotes, diaAtual],
   );
 
   const totalKgBase = useMemo(() => estoqueKg(itens), [itens]);
@@ -287,11 +264,6 @@ export function LiveRacaoBanner({ itens }: { itens: ItemEstoque[] }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itens, lotesAtivos, estoqueAgora, now.getMinutes(), diaAtual]);
-
-  const setLinhagemFor = (id: string, v: Linhagem) => {
-    localStorage.setItem(LS_KEY + id, v);
-    setLinhagens((p) => ({ ...p, [id]: v }));
-  };
 
   if (itens.filter((i) => i.categoria === "racao").length === 0) return null;
 
@@ -397,21 +369,9 @@ export function LiveRacaoBanner({ itens }: { itens: ItemEstoque[] }) {
                         D{la.idadeDias}
                       </Badge>
                     </div>
-                    <Select
-                      value={la.linhagem}
-                      onValueChange={(v) => setLinhagemFor(la.lote.id, v as Linhagem)}
-                    >
-                      <SelectTrigger className="h-7 w-[120px] text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(Object.keys(LINHAGEM_LABEL) as Linhagem[]).map((k) => (
-                          <SelectItem key={k} value={k} className="text-xs">
-                            {LINHAGEM_LABEL[k]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Badge variant="secondary" className="text-[10px]">
+                      {LINHAGEM_LABEL[la.linhagem]}
+                    </Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
