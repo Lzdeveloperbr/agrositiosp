@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
@@ -22,6 +23,9 @@ export const Route = createFileRoute("/curso-avicultura")({
 });
 
 function CursoAviculturaPage() {
+  // O player do YouTube pesa cerca de 1 MB: só carrega quando a pessoa toca para assistir,
+  // para não gastar dados móveis de quem só abriu a página.
+  const [assistir, setAssistir] = useState(false);
   return (
     <AppShell>
       <div className="mx-auto w-full max-w-5xl space-y-4 p-1 sm:p-3">
@@ -41,15 +45,28 @@ function CursoAviculturaPage() {
 
         <Card className="overflow-hidden">
           <div className="aspect-video w-full bg-black">
-            <iframe
-              className="h-full w-full"
-              src={EMBED_URL}
-              title="Playlist completa — Curso Avicultura na Prática"
-              loading="eager"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
+            {assistir ? (
+              <iframe
+                className="h-full w-full"
+                src={`${EMBED_URL}&autoplay=1`}
+                title="Playlist completa — Curso Avicultura na Prática"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAssistir(true)}
+                className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-950 via-black to-emerald-900 px-4 text-center text-white transition-colors hover:from-emerald-900"
+              >
+                <PlayCircle className="h-16 w-16 text-white/90" aria-hidden="true" />
+                <span className="text-base font-semibold">Assistir às aulas</span>
+                <span className="text-xs text-white/70">
+                  O player do YouTube carrega ao tocar, para economizar dados móveis.
+                </span>
+              </button>
+            )}
           </div>
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>

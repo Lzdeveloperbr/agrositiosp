@@ -42,7 +42,7 @@ import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
 import { useRelatorioLote } from "@/hooks/use-relatorio-lote";
 import { FechamentoLoteCard } from "@/components/FechamentoLoteCard";
 import { toast } from "sonner";
-import { addDias, diffDias, fmtData, hojeISO, parseData } from "@/lib/data";
+import { addDias, fmtData, hojeISO, parseData } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, SEXO_LABEL, refPesoG } from "@/lib/silo";
 import { InputNumero } from "@/components/InputNumero";
@@ -109,8 +109,8 @@ function LoteDetalhe() {
   const totalMort = resumo.mortalidade;
   const totalElim = resumo.eliminados;
   const vivas = resumo.vivas;
-  // Idade começa em D0 (dia do alojamento)
-  const dias = Math.max(0, diffDias(lote.dataEntrada));
+  // Idade começa em D0 (dia do alojamento); lote encerrado fica no dia do último registro.
+  const dias = resumo.idade;
   const ultPeso = resumo.ultimaPesagem?.pesoG ?? 0;
   const pesoTotalKg = (vivas * ultPeso) / 1000;
   const previsao = addDias(lote.dataEntrada, lote.previsaoAbateDias);
@@ -177,7 +177,8 @@ function LoteDetalhe() {
                 )}
               </div>
               <p className="text-muted-foreground mt-1">
-                Entrada {fmtData(lote.dataEntrada)} · D{dias}
+                Entrada {fmtData(lote.dataEntrada)} ·{" "}
+                {lote.encerrado ? `encerrado no D${dias}` : `D${dias}`}
                 {lote.integradora ? ` · ${lote.integradora}` : ""}
               </p>
               <p className="text-xs text-muted-foreground">
@@ -255,35 +256,38 @@ function LoteDetalhe() {
           />
         </div>
 
-        <section aria-label="Previsão de peso dos próximos dias" className="space-y-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display font-semibold text-lg">Peso previsto · próximos dias</h2>
-            <p className="text-xs text-muted-foreground">
-              {resumo.ultimaPesagem
-                ? `Atualizado pela pesagem de ${fmtData(resumo.ultimaPesagem.data)}`
-                : "Padrão da linhagem até registrar uma pesagem"}
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {[1, 3, 7].map((avanco) => (
-              <div key={avanco} className="border border-border p-3 rounded-md min-w-0">
-                <p className="text-xs text-muted-foreground">
-                  D{dias + avanco} · +{avanco} {avanco === 1 ? "dia" : "dias"}
-                </p>
-                <p className="font-display font-bold text-lg tabular-nums">
-                  {Math.round(resumo.projetarPesoG(dias + avanco)).toLocaleString("pt-BR")} g
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Padrão{" "}
-                  {Math.round(
-                    refPesoG(dias + avanco, lote.linhagem ?? "ross_ap95", lote.sexo ?? "misto"),
-                  ).toLocaleString("pt-BR")}{" "}
-                  g
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* Lote encerrado não tem próximos dias: a previsão só vale para o lote em andamento. */}
+        {!lote.encerrado && (
+          <section aria-label="Previsão de peso dos próximos dias" className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display font-semibold text-lg">Peso previsto · próximos dias</h2>
+              <p className="text-xs text-muted-foreground">
+                {resumo.ultimaPesagem
+                  ? `Atualizado pela pesagem de ${fmtData(resumo.ultimaPesagem.data)}`
+                  : "Padrão da linhagem até registrar uma pesagem"}
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[1, 3, 7].map((avanco) => (
+                <div key={avanco} className="border border-border p-3 rounded-md min-w-0">
+                  <p className="text-xs text-muted-foreground">
+                    D{dias + avanco} · +{avanco} {avanco === 1 ? "dia" : "dias"}
+                  </p>
+                  <p className="font-display font-bold text-lg tabular-nums">
+                    {Math.round(resumo.projetarPesoG(dias + avanco)).toLocaleString("pt-BR")} g
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Padrão{" "}
+                    {Math.round(
+                      refPesoG(dias + avanco, lote.linhagem ?? "ross_ap95", lote.sexo ?? "misto"),
+                    ).toLocaleString("pt-BR")}{" "}
+                    g
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {!lote.encerrado && (resumo.diasSemPesar > 3 || resumo.situacao === "critico") && (
           <Card className="p-4 border-warning/40 bg-warning/10">
@@ -404,7 +408,7 @@ function LoteDetalhe() {
             )}
           </Card>
 
-          <HojeCard lote={lote} />
+          <HojeCard lote={lote} idade={dias} />
         </div>
 
         <ConfigRemuneracao loteId={lote.id} vivas={vivas} pesoVivoKg={pesoTotalKg} />
@@ -738,15 +742,34 @@ function MiniStat({
 }
 
 /** Resumo do dia do lote com acesso ao lançamento rápido (corrige o mesmo dia sem duplicar). */
-function HojeCard({ lote }: { lote: import("@/lib/types").Lote }) {
+function HojeCard({ lote, idade }: { lote: import("@/lib/types").Lote; idade: number }) {
   const hoje = hojeISO();
   const e = lote.entries.find((x) => x.date === hoje);
   const fechado = !!lote.encerrado;
+  if (fechado) {
+    const ultimo = lote.entries.reduce<string | null>(
+      (m, x) => (x.date && (!m || x.date > m) ? x.date : m),
+      null,
+    );
+    return (
+      <Card className="flex flex-col p-5" style={{ background: "var(--gradient-surface)" }}>
+        <h2 className="font-display font-semibold text-lg">Lote encerrado</h2>
+        <p className="text-xs text-muted-foreground">
+          D{idade}
+          {ultimo ? ` · último registro em ${fmtData(ultimo)}` : ""}
+        </p>
+        <p className="mt-4 rounded-lg border border-dashed border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          Os lançamentos ficam guardados como estão. Para lançar de novo, use Reabrir no topo da
+          página.
+        </p>
+      </Card>
+    );
+  }
   return (
     <Card className="flex flex-col p-5" style={{ background: "var(--gradient-surface)" }}>
       <h2 className="font-display font-semibold text-lg">Lançamento de hoje</h2>
       <p className="text-xs text-muted-foreground">
-        D{Math.max(0, diffDias(lote.dataEntrada))} · {fmtData(hoje)}
+        D{idade} · {fmtData(hoje)}
       </p>
       {e ? (
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -772,11 +795,7 @@ function HojeCard({ lote }: { lote: import("@/lib/types").Lote }) {
           Ainda não há lançamento hoje.
         </p>
       )}
-      <Button
-        className="mt-4 h-12 w-full text-base"
-        disabled={fechado}
-        onClick={() => abrirLancamentoRapido(lote.id)}
-      >
+      <Button className="mt-4 h-12 w-full text-base" onClick={() => abrirLancamentoRapido(lote.id)}>
         <Plus className="h-5 w-5" /> {e ? "Corrigir ou completar hoje" : "Lançar dados de hoje"}
       </Button>
       <p className="mt-2 text-[11px] text-muted-foreground">
