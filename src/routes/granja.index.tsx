@@ -52,7 +52,13 @@ import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { decBR } from "@/lib/numeros";
 import { CamposLote } from "@/components/CamposLote";
-import { dadosDoForm, formNovoLote, validarFormLote, type FormLote } from "@/lib/lote-form";
+import {
+  confirmacaoExcluirLote,
+  dadosDoForm,
+  formNovoLote,
+  validarFormLote,
+  type FormLote,
+} from "@/lib/lote-form";
 
 export const Route = createFileRoute("/granja/")({
   head: () => ({
@@ -97,7 +103,8 @@ function GranjaPage() {
   };
 
   const remover = (id: string) => {
-    if (!confirm("Remover este lote?")) return;
+    const alvo = lotes.find((l) => l.id === id);
+    if (!alvo || !confirm(confirmacaoExcluirLote(alvo))) return;
     setLotes((prev) => prev.filter((l) => l.id !== id));
   };
 

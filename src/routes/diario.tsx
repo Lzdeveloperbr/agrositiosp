@@ -174,7 +174,8 @@ function DiarioPage() {
   };
 
   const remover = (id: string) => {
-    if (!confirm("Apagar registro?")) return;
+    const r = entries.find((e) => e.id === id);
+    if (!confirm(r ? `Apagar "${r.titulo}" de ${fmtData(r.data)}?` : "Apagar registro?")) return;
     setEntries((p) => p.filter((e) => e.id !== id));
   };
 

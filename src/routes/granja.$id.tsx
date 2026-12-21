@@ -20,7 +20,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CamposLote } from "@/components/CamposLote";
-import { dadosDoForm, formDoLote, validarFormLote, type FormLote } from "@/lib/lote-form";
+import {
+  confirmacaoExcluirLote,
+  dadosDoForm,
+  formDoLote,
+  validarFormLote,
+  type FormLote,
+} from "@/lib/lote-form";
 import {
   ComposedChart,
   Bar,
@@ -122,12 +128,15 @@ function LoteDetalhe() {
   };
 
   const encerrar = () => {
-    if (!confirm("Encerrar este lote?")) return;
+    const pergunta = lote.encerrado
+      ? `Reabrir o lote ${lote.numero}? Ele volta para as telas do dia a dia.`
+      : `Encerrar o lote ${lote.numero}? Ele sai das telas do dia a dia e os números ficam no último dia registrado. Dá para reabrir depois.`;
+    if (!confirm(pergunta)) return;
     setLotes((prev) => prev.map((l) => (l.id === id ? { ...l, encerrado: !l.encerrado } : l)));
   };
 
   const removerLote = () => {
-    if (!confirm("Excluir este lote?")) return;
+    if (!confirm(confirmacaoExcluirLote(lote))) return;
     setLotes((prev) => prev.filter((l) => l.id !== id));
     navigate({ to: "/granja" });
   };

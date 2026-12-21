@@ -197,7 +197,9 @@ function EntregasRacaoPage() {
     toast.success("Entrega registrada");
   }
   async function delEntrega(id: string) {
-    if (!confirm("Excluir entrega?")) return;
+    const e = entregas.find((x) => x.id === id);
+    const qual = e ? ` de ${fmtData(e.data)} (${fmtKg(Number(e.quantidade_kg) || 0)})` : "";
+    if (!confirm(`Excluir a entrega${qual}? O estoque do silo é recalculado sem ela.`)) return;
     const { error } = await client.from("entregas_racao").delete().eq("id", id);
     if (error) return toast.error(error.message);
     setEntregas((prev) => prev.filter((e) => e.id !== id));

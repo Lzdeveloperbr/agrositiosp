@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dadosDoForm, formDoLote, formNovoLote, validarFormLote } from "./lote-form";
+import {
+  confirmacaoExcluirLote,
+  dadosDoForm,
+  formDoLote,
+  formNovoLote,
+  validarFormLote,
+} from "./lote-form";
 import type { Lote } from "./types";
 
 const lote = (over: Partial<Lote> = {}): Lote => ({
@@ -79,5 +85,12 @@ describe("formulário do lote", () => {
     });
     expect(dadosDoForm({ ...f, galpao: " 2 " }).galpao).toBe("Galpão 2");
     expect(dadosDoForm({ ...f, galpao: "Aviário B" }).galpao).toBe("Aviário B");
+  });
+
+  it("says what goes with a deleted lot and suggests closing it instead", () => {
+    const l = lote({ entries: [{ date: "2026-11-21", mortalidade: 3 }] });
+    expect(confirmacaoExcluirLote(l)).toMatch(/lote 44 com 1 lançamento diário e as medições/);
+    expect(confirmacaoExcluirLote(l)).toMatch(/Encerrar/);
+    expect(confirmacaoExcluirLote(lote())).toMatch(/^Excluir o lote 44\? /);
   });
 });

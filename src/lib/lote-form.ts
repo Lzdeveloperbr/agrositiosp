@@ -1,5 +1,6 @@
 // Formulário de dados do lote (cadastro e edição): mesmos campos, mesmas regras.
 import { fmtData } from "./data";
+import { qtd } from "./numeros";
 import type { Linhagem, Sexo } from "./silo";
 import type { Lote } from "./types";
 
@@ -100,4 +101,19 @@ export function dadosDoForm(f: FormLote) {
     previsaoAbateDias: Math.round(f.previsaoAbateDias),
     percentualLucro: f.percentualLucro,
   } satisfies Partial<Lote>;
+}
+
+/**
+ * Pergunta antes de excluir um lote: diz o que vai junto (lançamentos e, pelo banco, as medições
+ * de ração, água e ambiente) e lembra que encerrar tira o lote do dia a dia sem apagar nada.
+ */
+export function confirmacaoExcluirLote(l: Lote): string {
+  const n = l.entries.length;
+  const junto = n
+    ? ` com ${qtd(n, "lançamento diário", "lançamentos diários")} e as medições de ração, água e ambiente`
+    : "";
+  return (
+    `Excluir o lote ${l.numero}${junto}? Isso não pode ser desfeito.\n\n` +
+    'Para tirar o lote do dia a dia e guardar o histórico, use "Encerrar".'
+  );
 }
