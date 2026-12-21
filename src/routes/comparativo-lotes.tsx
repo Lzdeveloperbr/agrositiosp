@@ -286,7 +286,12 @@ function Comparativo() {
                         </td>
                         <td className="py-3 pr-3 text-right">
                           <Button asChild size="icon" variant="ghost" className="h-7 w-7">
-                            <Link to="/granja/$id" params={{ id: d.loteId }}>
+                            <Link
+                              to="/granja/$id"
+                              params={{ id: d.loteId }}
+                              aria-label={`Abrir o lote ${d.numero}`}
+                              title={`Abrir o lote ${d.numero}`}
+                            >
                               <ArrowRight className="h-3.5 w-3.5" />
                             </Link>
                           </Button>

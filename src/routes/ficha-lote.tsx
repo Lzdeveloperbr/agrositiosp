@@ -634,6 +634,8 @@ function ManualFichaLotePage({ integradoraPadrao }: { integradoraPadrao: string 
                         <Button
                           size="icon"
                           variant="ghost"
+                          aria-label={`Remover a linha ${i + 1}`}
+                          title="Remover linha"
                           onClick={() =>
                             atualizar({ matrizes: ativa.matrizes.filter((_, idx) => idx !== i) })
                           }

@@ -82,6 +82,8 @@ export const ConversationScrollButton = ({
         size="icon"
         type="button"
         variant="outline"
+        aria-label="Ir para a última mensagem"
+        title="Ir para a última mensagem"
         {...props}
       >
         <ArrowDownIcon className="size-4" />

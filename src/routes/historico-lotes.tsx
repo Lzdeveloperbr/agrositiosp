@@ -328,7 +328,12 @@ function HistoricoLotes() {
                     </td>
                     <td className="py-3 pr-3">
                       <Button asChild size="icon" variant="ghost" className="h-7 w-7">
-                        <Link to="/granja/$id" params={{ id: d.lote.id }}>
+                        <Link
+                          to="/granja/$id"
+                          params={{ id: d.lote.id }}
+                          aria-label={`Abrir o lote ${d.lote.numero}`}
+                          title={`Abrir o lote ${d.lote.numero}`}
+                        >
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </Button>

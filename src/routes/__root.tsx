@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Outlet,
   Link,
@@ -7,6 +7,7 @@ import {
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { FazendaProvider, useFazenda } from "@/lib/cloud/fazenda";
 import { EntrarFazenda } from "@/components/EntrarFazenda";
@@ -110,6 +111,21 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  // Depois de uma publicação, um pedaço do app aberto aqui (gerar PDF, por exemplo) pode não
+  // existir mais no servidor. Em vez de recarregar sozinho e perder o que está sendo digitado,
+  // avisa e deixa a pessoa recarregar; a tela que não abriu recarrega sozinha (router.tsx).
+  useEffect(() => {
+    const aoFalhar = () => {
+      toast("O Aviário Pro foi atualizado", {
+        id: "versao-nova",
+        description: "Recarregue para usar a versão nova.",
+        duration: Number.POSITIVE_INFINITY,
+        action: { label: "Recarregar", onClick: () => window.location.reload() },
+      });
+    };
+    window.addEventListener("vite:preloadError", aoFalhar);
+    return () => window.removeEventListener("vite:preloadError", aoFalhar);
+  }, []);
   return (
     <FazendaProvider>
       <Gate />

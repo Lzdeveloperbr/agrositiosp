@@ -408,7 +408,13 @@ function EntregasRacaoPage() {
                       {e.observacoes ? ` · ${e.observacoes}` : ""}
                     </div>
                   </div>
-                  <Button size="icon" variant="ghost" onClick={() => delEntrega(e.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => delEntrega(e.id)}
+                    aria-label={`Excluir a entrega de ${fmtData(e.data + "T00:00")}`}
+                    title="Excluir entrega"
+                  >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>

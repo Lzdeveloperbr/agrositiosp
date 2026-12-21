@@ -203,7 +203,13 @@ function LoteDetalhe() {
               <Button variant="outline" onClick={encerrar}>
                 {lote.encerrado ? "Reabrir" : "Encerrar"}
               </Button>
-              <Button variant="ghost" size="icon" onClick={removerLote}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={removerLote}
+                aria-label={`Excluir o lote ${lote.numero}`}
+                title="Excluir lote"
+              >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>

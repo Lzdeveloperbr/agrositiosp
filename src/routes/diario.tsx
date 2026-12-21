@@ -368,6 +368,8 @@ function DiarioPage() {
                           size="icon"
                           variant="destructive"
                           className="absolute top-1 right-1 h-6 w-6"
+                          aria-label="Remover foto"
+                          title="Remover foto"
                           onClick={() => removerFoto(f.id)}
                         >
                           <X className="h-3 w-3" />
@@ -436,7 +438,13 @@ function DiarioPage() {
                     </div>
                     <h3 className="font-display font-bold text-lg mt-1">{e.titulo}</h3>
                   </div>
-                  <Button size="icon" variant="ghost" onClick={() => remover(e.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => remover(e.id)}
+                    aria-label={`Excluir o registro "${e.titulo}"`}
+                    title="Excluir registro"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

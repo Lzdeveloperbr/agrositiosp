@@ -447,7 +447,10 @@ function AnaliseAvesPage() {
                     className="w-full h-28 object-cover rounded border"
                   />
                   <button
+                    type="button"
                     onClick={() => removerFoto(f.id)}
+                    aria-label={`Remover a foto ${f.nome}`}
+                    title="Remover foto"
                     className="absolute top-1 right-1 bg-destructive/90 text-destructive-foreground rounded-full p-1 opacity-90 group-hover:opacity-100"
                   >
                     <X className="h-3 w-3" />

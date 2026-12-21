@@ -1,15 +1,33 @@
+import { useEffect, useState } from "react";
 import { createRouter, useRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { erroDeVersaoAntiga, recarregarParaVersaoNova } from "@/lib/versao-nova";
 
 function DefaultErrorComponent({
   error,
   reset,
 }: import("@tanstack/react-router").ErrorComponentProps) {
   const router = useRouter();
+  // Tela de uma versão já substituída por outra publicação: recarrega sozinho uma vez.
+  const versaoAntiga = erroDeVersaoAntiga(error);
+  const [atualizando, setAtualizando] = useState(false);
+  useEffect(() => {
+    if (versaoAntiga && recarregarParaVersaoNova()) setAtualizando(true);
+  }, [versaoAntiga]);
+
+  if (atualizando)
+    return (
+      <div
+        className="flex min-h-screen items-center justify-center bg-background px-4"
+        role="status"
+      >
+        <p className="text-sm text-muted-foreground">Abrindo a versão nova do Aviário Pro…</p>
+      </div>
+    );
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="w-full max-w-md text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -26,9 +44,13 @@ function DefaultErrorComponent({
             />
           </svg>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Something went wrong</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          {versaoAntiga ? "O app foi atualizado" : "Algo deu errado nesta tela"}
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          An unexpected error occurred. Please try again.
+          {versaoAntiga
+            ? "Esta tela é da versão anterior. Toque em Recarregar para abrir a versão nova."
+            : "Aconteceu um erro inesperado. Tente de novo; se continuar, volte ao início."}
         </p>
         {import.meta.env.DEV && error instanceof Error && error.message && (
           <pre className="mt-4 max-h-40 overflow-auto rounded-md bg-muted p-3 text-left font-mono text-xs text-destructive">
@@ -37,19 +59,24 @@ function DefaultErrorComponent({
         )}
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
+            type="button"
             onClick={() => {
-              router.invalidate();
+              if (versaoAntiga) {
+                window.location.reload();
+                return;
+              }
+              void router.invalidate();
               reset();
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {versaoAntiga ? "Recarregar" : "Tentar de novo"}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Ir para o início
           </a>
         </div>
       </div>
