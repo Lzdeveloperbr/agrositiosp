@@ -128,7 +128,7 @@ function LembretesPage() {
               <BellRing className="h-7 w-7 text-primary" /> Lembretes
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Contas mensais e tarefas recorrentes — com notificação no dia.
+              Contas mensais e tarefas recorrentes, com aviso no celular ao abrir o app no dia.
             </p>
           </div>
           <div className="flex gap-2">

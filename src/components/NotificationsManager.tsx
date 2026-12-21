@@ -69,7 +69,7 @@ export function NotificationsManager() {
         <p className="text-xs text-muted-foreground">
           {perm === "denied"
             ? "Libere as notificações nas configurações do navegador para receber alertas críticos."
-            : "Receba no celular as ações críticas do plano do dia: baixas, peso, calor, água, ração e abate."}
+            : "Com o Aviário Pro aberto, o celular avisa as ações críticas do plano do dia: baixas, peso, calor, água, ração e abate."}
         </p>
       </div>
       {perm !== "denied" && (

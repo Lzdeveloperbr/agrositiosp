@@ -51,6 +51,8 @@ import { diffDias, fmtData, hojeISO } from "@/lib/data";
 import { calcularResumoLote } from "@/lib/granja";
 import { LINHAGEM_SILO_LABEL, refPesoG } from "@/lib/silo";
 import { decBR } from "@/lib/numeros";
+import { fasesDe, lerCortes } from "@/lib/racao-desempenho";
+import { abrirLancamentoRapido } from "@/components/LancamentoRapido";
 import { CamposLote } from "@/components/CamposLote";
 import {
   confirmacaoExcluirLote,
@@ -151,16 +153,10 @@ function GranjaPage() {
   const operacaoHoje = useMemo(() => {
     if (!lotePrincipal || !resumoPrincipal) return null;
     const lancouHoje = lotePrincipal.entries.some((entry) => entry.date === hojeISO());
+    // Fase pelos mesmos dias de troca do Silo e do Manejo (guardados no aparelho, por lote).
     const fase =
-      resumoPrincipal.idade <= 7
-        ? "Pré-inicial"
-        : resumoPrincipal.idade <= 14
-          ? "Inicial"
-          : resumoPrincipal.idade <= 25
-            ? "Crescimento"
-            : resumoPrincipal.idade <= 35
-              ? "Final"
-              : "Retirada";
+      fasesDe(lerCortes(lotePrincipal.id)).find((f) => resumoPrincipal.idade <= f.ate)?.nome ??
+      "Terminação";
     const diasParaAbate = Math.max(0, lotePrincipal.previsaoAbateDias - resumoPrincipal.idade);
     const tarefas = [
       !lancouHoje
@@ -168,6 +164,8 @@ function GranjaPage() {
             label: "Fazer lançamento diário",
             detalhe: "Mortalidade, eliminados e observações",
             to: `/granja/${lotePrincipal.id}`,
+            // Abre o painel de lançamento do dia aqui mesmo, no lote desta lista.
+            abrir: () => abrirLancamentoRapido(lotePrincipal.id),
             tone: "warn" as const,
           }
         : null,
@@ -321,6 +319,11 @@ function GranjaPage() {
                       <Link
                         key={tarefa.label}
                         to={tarefa.to}
+                        onClick={(e) => {
+                          if (!("abrir" in tarefa) || !tarefa.abrir) return;
+                          e.preventDefault();
+                          tarefa.abrir();
+                        }}
                         className="flex min-h-14 items-center gap-3 rounded-md border border-border/70 bg-secondary/25 px-3 py-2.5 transition-colors hover:border-primary/45 hover:bg-secondary/45"
                       >
                         <AlertTriangle

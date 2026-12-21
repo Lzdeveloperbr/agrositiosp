@@ -50,9 +50,11 @@ import {
   LINHAGEM_SILO_LABEL,
   type EntregaSilo,
   type Linhagem,
+  type PesagemSilo,
   type Sexo,
   type SiloCfg,
 } from "@/lib/silo";
+import { calcularFases, CORTES_PADRAO, fasesDe, lerCortes } from "@/lib/racao-desempenho";
 import { calcularResumoLote } from "@/lib/granja";
 import { useFazenda } from "@/lib/cloud/fazenda";
 import { fmtDataHora } from "@/lib/data";
@@ -880,21 +882,6 @@ function deveBaterCama(d: number): boolean {
 const DIAS_LOTE = Array.from({ length: 43 }, (_, dia) => dia);
 const CFG_LOCAL = (fazendaId: string) => `silo_pref_${fazendaId}`;
 
-const FASES_RACAO = [
-  { nome: "Pré-inicial", inicio: 0, fim: 7 },
-  { nome: "Inicial", inicio: 8, fim: 14 },
-  { nome: "Crescimento", inicio: 15, fim: 25 },
-  { nome: "Final", inicio: 26, fim: 35 },
-  { nome: "Retirada", inicio: 36, fim: 42 },
-] as const;
-
-function faseRacaoParaIdade(idade: number) {
-  return (
-    FASES_RACAO.find((fase) => idade >= fase.inicio && idade <= fase.fim) ??
-    FASES_RACAO[FASES_RACAO.length - 1]
-  );
-}
-
 function protocoloDoDia(d: number): DiaProtocolo {
   if (d <= 0) {
     return {
@@ -932,6 +919,7 @@ function ManejoPage() {
   const sexo: Sexo = lote?.sexo ?? "misto";
   const ehRossAp95 = linhagem === "ross_ap95";
   const [entregas, setEntregas] = useState<EntregaSilo[]>([]);
+  const [pesagensSilo, setPesagensSilo] = useState<PesagemSilo[]>([]);
   const [cfgSilo, setCfgSilo] = useState<SiloCfg>(CFG_PADRAO);
   const [agora, setAgora] = useState(() => new Date());
   const [carregandoSilo, setCarregandoSilo] = useState(false);
@@ -955,18 +943,25 @@ function ManejoPage() {
   useEffect(() => {
     if (!fazendaId || !lote) {
       setEntregas([]);
+      setPesagensSilo([]);
       setCfgSilo(CFG_PADRAO);
       return;
     }
     let cancelado = false;
     const carregar = async () => {
       setCarregandoSilo(true);
-      const [ent, conf] = await Promise.all([
+      // Mesmas leituras do Silo: entregas, pesagens físicas do silo e configuração.
+      const [ent, pes, conf] = await Promise.all([
         client
           .from("entregas_racao")
           .select("id,data,quantidade_kg,lote_id")
           .eq("lote_id", lote.id)
           .order("data", { ascending: true }),
+        client
+          .from("silo_pesagens")
+          .select("id,medido_em,estoque_kg")
+          .eq("lote_id", lote.id)
+          .order("medido_em"),
         client
           .from("silo_config")
           .select("*")
@@ -980,6 +975,13 @@ function ManejoPage() {
           id: item.id,
           data: item.data,
           kg: Number(item.quantidade_kg) || 0,
+        })),
+      );
+      setPesagensSilo(
+        (pes.data || []).map((p) => ({
+          id: p.id,
+          medidoEm: p.medido_em,
+          kg: Number(p.estoque_kg),
         })),
       );
       const c = conf.data?.[0];
@@ -1036,11 +1038,11 @@ function ManejoPage() {
             sexo: lote.sexo ?? "misto",
             entries: lote.entries || [],
             entregas,
-            pesagens: [],
+            pesagens: pesagensSilo,
             cfg: cfgSilo,
           })
         : null,
-    [agora, cfgSilo, entregas, linhagem, lote],
+    [agora, cfgSilo, entregas, pesagensSilo, linhagem, lote],
   );
 
   const resumoLote = useMemo(
@@ -1048,30 +1050,36 @@ function ManejoPage() {
     [lote, linhagem],
   );
 
+  // Dias de troca do lote, os mesmos do Silo e da ficha do lote (guardados no aparelho).
+  const cortes = useMemo(() => (loteId ? lerCortes(loteId) : CORTES_PADRAO), [loteId]);
+
   const planoFase = useMemo(() => {
     if (!lote || !silo) return null;
-    const fase = faseRacaoParaIdade(silo.idade);
-    const proxima = FASES_RACAO.find((item) => item.inicio > fase.inicio) ?? null;
-    const alojamento = parseData(lote.dataEntrada);
-    if (!alojamento) return null;
-    const fimFase = new Date(
-      alojamento.getFullYear(),
-      alojamento.getMonth(),
-      alojamento.getDate() + fase.fim + 1,
-    );
-    const necessidadeKg = Math.max(0, silo.integrarConsumo(agora, fimFase));
+    const programa = calcularFases({
+      alojamento: lote.dataEntrada,
+      agora,
+      abateDias: lote.previsaoAbateDias || 42,
+      cortes,
+      estoqueAtualKg: silo.estoqueAtualKg,
+      tRuptura: silo.tRuptura,
+      integrarConsumo: (a, b) => silo.integrarConsumo(a, b),
+    });
+    const fase = programa.atual ?? programa.fases.at(-1);
+    if (!fase) return null;
+    const necessidadeKg = fase.kgRestante;
     const margemKg = silo.estoqueAtualKg - necessidadeKg;
     const margemSeguraKg = cfgSilo.margemSegurancaKg;
     const situacao = margemKg < 0 ? "falta" : margemKg < margemSeguraKg ? "atencao" : "seguro";
     return {
-      fase,
-      proxima,
-      diasRestantes: Math.max(0, fase.fim - silo.idade),
+      fase: { nome: fase.nome, inicio: fase.inicioDia, fim: fase.fimDia },
+      proxima: programa.proxima,
+      diasParaTroca: programa.diasParaTroca,
+      diasRestantes: Math.max(0, fase.fimDia - silo.idade),
       necessidadeKg,
       margemKg,
       situacao,
     };
-  }, [agora, cfgSilo.margemSegurancaKg, lote, silo]);
+  }, [agora, cfgSilo.margemSegurancaKg, cortes, lote, silo]);
 
   return (
     <AppShell>
@@ -1240,9 +1248,9 @@ function ManejoPage() {
                       {planoFase.fase.nome} · D{planoFase.fase.inicio}–D{planoFase.fase.fim}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {planoFase.proxima
-                        ? `${planoFase.diasRestantes === 0 ? "Troca amanhã" : `${qtd(planoFase.diasRestantes, "dia", "dias")} até a troca`} para ${planoFase.proxima.nome}.`
-                        : `${qtd(planoFase.diasRestantes, "dia", "dias")} até o fim do protocolo.`}
+                      {planoFase.proxima && planoFase.diasParaTroca !== null
+                        ? `${planoFase.diasParaTroca <= 1 ? "Troca amanhã" : `${qtd(planoFase.diasParaTroca, "dia", "dias")} até a troca`} para ${planoFase.proxima.nome}.`
+                        : `${qtd(planoFase.diasRestantes, "dia", "dias")} até o abate previsto.`}
                     </p>
                   </div>
                   <div className="p-4 border-b lg:border-b-0 lg:border-r border-border">
@@ -1463,7 +1471,7 @@ function ManejoPage() {
           <ParamCard
             icon={<Utensils className="h-5 w-5" />}
             label="Ração"
-            value={dia.racao}
+            value={fasesDe(cortes).find((f) => diaDisplay <= f.ate)?.nome ?? dia.racao}
             hint={`${decBR(refConsumoDiaG(diaDisplay, linhagem, sexo), 0)} g/ave/dia · peso ${decBR(refPesoG(diaDisplay, linhagem, sexo), 0)} g`}
           />
         </div>
