@@ -10,8 +10,7 @@ import {
   Wheat,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CampoRotulado } from "@/components/CampoRotulado";
 import type { Cortes, calcularFases, diagnosticarDesempenho } from "@/lib/racao-desempenho";
 import { InputNumero } from "@/components/InputNumero";
 import { qtd } from "@/lib/numeros";
@@ -152,17 +151,16 @@ export function FasesRacaoPanel({
               ["cre", "Crescimento até"],
             ] as const
           ).map(([k, l]) => (
-            <div key={k} className="space-y-1.5">
-              <Label className="text-xs">{l}</Label>
-              <Input
-                type="number"
-                min={1}
+            <CampoRotulado key={k} label={l} className="space-y-1.5">
+              {/* Campo vazio no meio da digitação não vira 1: só um dia válido muda o corte. */}
+              <InputNumero
+                inteiro
                 value={cortes[k]}
-                onChange={(e) =>
-                  onCortes({ ...cortes, [k]: Math.max(1, Number(e.target.value) || 1) })
-                }
+                onValor={(v) => {
+                  if (v !== null && v >= 1) onCortes({ ...cortes, [k]: Math.round(v) });
+                }}
               />
-            </div>
+            </CampoRotulado>
           ))}
         </div>
         <p className="mt-3 text-[11px] text-muted-foreground">
@@ -260,14 +258,13 @@ export function ConversaoPesoPanel({
       </div>
 
       <Card className="grid gap-3 p-4 sm:grid-cols-[200px_1fr] sm:items-end">
-        <div className="space-y-1.5">
-          <Label className="text-xs">Preço da ração (R$/kg)</Label>
+        <CampoRotulado label="Preço da ração (R$/kg)" className="space-y-1.5">
           <InputNumero
             value={precoRacaoKg}
             onValor={(v) => onPreco(Math.max(0, v ?? 0))}
             zeroVazio
           />
-        </div>
+        </CampoRotulado>
         <div className="flex flex-wrap gap-3 text-sm">
           <Link
             to="/pesagem-pro"
@@ -286,7 +283,7 @@ export function ConversaoPesoPanel({
       <p className="text-[11px] text-muted-foreground">
         A CA só é tratada como real quando o silo tem pesagens físicas calibrando o consumo. Sem
         isso, o diagnóstico usa o peso medido das aves e pede a pesagem do silo antes de concluir
-        sobre consumo. O preço é compartilhado com o Planejamento de abate.
+        sobre consumo. O preço é o mesmo de Resultado do lote e do Planejamento de abate.
       </p>
     </div>
   );

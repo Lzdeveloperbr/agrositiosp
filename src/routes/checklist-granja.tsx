@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CampoRotulado } from "@/components/CampoRotulado";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -753,10 +753,12 @@ function ChecklistGranjaPage() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1">
-      <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</Label>
+    <CampoRotulado
+      label={label}
+      labelClassName="text-[11px] uppercase tracking-wider text-muted-foreground"
+    >
       {children}
-    </div>
+    </CampoRotulado>
   );
 }
 

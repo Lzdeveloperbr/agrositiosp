@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
@@ -428,6 +428,7 @@ function EntregaForm({
   onSave: (e: Omit<Entrega, "id">) => Promise<void> | void;
   lote: { numero: string; galpao?: string } | null;
 }) {
+  const idCampo = useId();
   const { fazendaId, codigo } = useFazenda();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState<Omit<Entrega, "id">>({ data: todayISO(), quantidade_kg: 0 });
@@ -482,16 +483,18 @@ function EntregaForm({
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Data*</Label>
+              <Label htmlFor={`${idCampo}-data`}>Data*</Label>
               <Input
+                id={`${idCampo}-data`}
                 type="date"
                 value={f.data}
                 onChange={(e) => setF({ ...f, data: e.target.value })}
               />
             </div>
             <div>
-              <Label>Quantidade (kg)*</Label>
+              <Label htmlFor={`${idCampo}-quantidade`}>Quantidade (kg)*</Label>
               <InputNumero
+                id={`${idCampo}-quantidade`}
                 value={f.quantidade_kg}
                 onValor={(v) => setF((atual) => ({ ...atual, quantidade_kg: Math.max(0, v ?? 0) }))}
                 zeroVazio
@@ -501,18 +504,23 @@ function EntregaForm({
             </div>
           </div>
           <div>
-            <Label>Motorista</Label>
+            <Label htmlFor={`${idCampo}-motorista`}>Motorista</Label>
             <Input
+              id={`${idCampo}-motorista`}
               value={f.motorista || ""}
               onChange={(e) => setF({ ...f, motorista: e.target.value })}
               placeholder="Nome do caminhoneiro"
             />
           </div>
           <div>
-            <Label>Placa do caminhão</Label>
+            <Label htmlFor={`${idCampo}-placa`}>Placa do caminhão</Label>
             <Input
+              id={`${idCampo}-placa`}
               value={f.placa || ""}
               onChange={(e) => setF({ ...f, placa: e.target.value.toUpperCase() })}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="ABC1D23"
             />
           </div>
@@ -598,8 +606,9 @@ function EntregaForm({
           </div>
 
           <div>
-            <Label>Observações</Label>
+            <Label htmlFor={`${idCampo}-obs`}>Observações</Label>
             <Textarea
+              id={`${idCampo}-obs`}
               rows={2}
               value={f.observacoes || ""}
               onChange={(e) => setF({ ...f, observacoes: e.target.value })}

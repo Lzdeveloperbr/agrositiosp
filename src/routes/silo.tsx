@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { StatCard } from "@/components/StatCard";
@@ -69,6 +69,7 @@ import { refMortalidadeAcumPct } from "@/lib/lote-autopilot";
 import { useLoteEmFoco } from "@/lib/lote-foco";
 import { SeletorLote } from "@/components/SeletorLote";
 import { InputNumero } from "@/components/InputNumero";
+import { PRECOS_LOTE_PADRAO, lerPrecosLote, salvarPrecosLote } from "@/lib/precos-lote";
 import { fmtData, fmtDataHora, isoLocal } from "@/lib/data";
 import {
   calcularSilo,
@@ -258,16 +259,16 @@ function SiloPage() {
     // recalcula a cada segundo (barato) — memo pelo relógio
   }, [loteAtivo, entregas, pesagens, cfg, linhagem, sexo, agora]);
 
-  // Cortes das fases e preço da ração ficam no aparelho, por lote.
+  // Cortes das fases ficam no aparelho, por lote; o preço da ração é o mesmo de Resultado do
+  // lote e do Planejamento de abate (precos-lote, também só no aparelho).
   const [cortes, setCortes] = useState<Cortes>(CORTES_PADRAO);
-  const [precoRacao, setPrecoRacao] = useState(2.4);
+  const [precoRacao, setPrecoRacao] = useState(PRECOS_LOTE_PADRAO.precoRacaoKg);
   useEffect(() => {
+    setPrecoRacao(lerPrecosLote().precoRacaoKg);
     if (!loteAtivo) return;
     try {
       const c = JSON.parse(localStorage.getItem(`racao-fases:${loteAtivo.id}`) || "null");
       setCortes(c ? { ...CORTES_PADRAO, ...c } : CORTES_PADRAO);
-      const pa = JSON.parse(localStorage.getItem(`planejamento-abate:${loteAtivo.id}`) || "{}");
-      setPrecoRacao(Number(pa.precoRacaoKg) > 0 ? Number(pa.precoRacaoKg) : 2.4);
     } catch {
       /* ignora */
     }
@@ -283,16 +284,7 @@ function SiloPage() {
   };
   const salvarPreco = (v: number) => {
     setPrecoRacao(v);
-    if (!loteAtivo) return;
-    try {
-      const k = `planejamento-abate:${loteAtivo.id}`;
-      localStorage.setItem(
-        k,
-        JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || "{}"), precoRacaoKg: v }),
-      );
-    } catch {
-      /* ignora */
-    }
+    salvarPrecosLote({ precoRacaoKg: v });
   };
 
   const extra = useMemo(() => {
@@ -1082,6 +1074,7 @@ function PesagemDialog({
   onSave: (p: { medidoEm: string; kg: number; metodo: string; obs: string }) => Promise<unknown>;
   estimado: number;
 }) {
+  const idCampo = useId();
   const [open, setOpen] = useState(false);
   const agoraLocal = () => {
     const d = new Date();
@@ -1116,21 +1109,34 @@ function PesagemDialog({
             atual: <strong>{kg(estimado)}</strong>.
           </div>
           <div>
-            <Label className="text-xs">Data e hora</Label>
+            <Label htmlFor={`${idCampo}-data`} className="text-xs">
+              Data e hora
+            </Label>
             <Input
+              id={`${idCampo}-data`}
               type="datetime-local"
               value={medidoEm}
               onChange={(e) => setMedidoEm(e.target.value)}
             />
           </div>
           <div>
-            <Label className="text-xs">Estoque medido (kg)</Label>
-            <InputNumero value={valor} onValor={setValor} milhar placeholder="9500" />
+            <Label htmlFor={`${idCampo}-kg`} className="text-xs">
+              Estoque medido (kg)
+            </Label>
+            <InputNumero
+              id={`${idCampo}-kg`}
+              value={valor}
+              onValor={setValor}
+              milhar
+              placeholder="9500"
+            />
           </div>
           <div>
-            <Label className="text-xs">Método</Label>
+            <Label htmlFor={`${idCampo}-metodo`} className="text-xs">
+              Método
+            </Label>
             <Select value={metodo} onValueChange={setMetodo}>
-              <SelectTrigger>
+              <SelectTrigger id={`${idCampo}-metodo`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1142,8 +1148,15 @@ function PesagemDialog({
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Observações</Label>
-            <Textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={2} />
+            <Label htmlFor={`${idCampo}-obs`} className="text-xs">
+              Observações
+            </Label>
+            <Textarea
+              id={`${idCampo}-obs`}
+              value={obs}
+              onChange={(e) => setObs(e.target.value)}
+              rows={2}
+            />
           </div>
         </div>
         <DialogFooter>

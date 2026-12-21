@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { Card } from "@/components/ui/card";
@@ -187,6 +187,7 @@ const PRE_ABATE = [
 ];
 
 function ExcelenciaLote() {
+  const idCampo = useId();
   // Lote em foco, compartilhado com as outras telas (já vem escolhido ao abrir).
   const { lote: loteFoco, ativos, escolher: setLoteId, estado: estadoLotes } = useLoteEmFoco();
   const lote = loteFoco ?? undefined;
@@ -319,9 +320,9 @@ function ExcelenciaLote() {
 
         <Card className="p-4 flex flex-col sm:flex-row sm:items-end gap-3">
           <div className="flex-1">
-            <Label>Lote</Label>
+            <Label htmlFor={`${idCampo}-lote`}>Lote</Label>
             <Select value={loteId} onValueChange={setLoteId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${idCampo}-lote`}>
                 <SelectValue placeholder="Selecionar lote" />
               </SelectTrigger>
               <SelectContent>
@@ -504,8 +505,9 @@ function ExcelenciaLote() {
                 Pese pelo menos 50 aves em 3-5 pontos do galpão. Cole os pesos em gramas separados
                 por espaço, vírgula ou enter.
               </p>
-              <Label>Pesos (g)</Label>
+              <Label htmlFor={`${idCampo}-pesos`}>Pesos (g)</Label>
               <textarea
+                id={`${idCampo}-pesos`}
                 value={pesos}
                 onChange={(e) => setPesos(e.target.value)}
                 placeholder="Ex: 1850 1920 1780 1900 1850 1810..."

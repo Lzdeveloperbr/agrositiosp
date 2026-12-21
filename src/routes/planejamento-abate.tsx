@@ -168,6 +168,7 @@ const hora = (d: Date) =>
   });
 
 function PlanejamentoAbate() {
+  const idCampo = useId();
   // Lote em foco, compartilhado com as outras telas.
   const { lote, ativos, escolher: setLoteId, estado: estadoLotes } = useLoteEmFoco();
   const [cfg, set] = useConfig(lote);
@@ -459,16 +460,22 @@ function PlanejamentoAbate() {
               <Card className="p-4 md:p-5">
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Data da apanha</Label>
+                    <Label htmlFor={`${idCampo}-data-apanha`} className="text-xs">
+                      Data da apanha
+                    </Label>
                     <Input
+                      id={`${idCampo}-data-apanha`}
                       type="date"
                       value={cfg.dataApanha}
                       onChange={(e) => set("dataApanha", e.target.value)}
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Início da apanha</Label>
+                    <Label htmlFor={`${idCampo}-hora-apanha`} className="text-xs">
+                      Início da apanha
+                    </Label>
                     <Input
+                      id={`${idCampo}-hora-apanha`}
                       type="time"
                       value={cfg.horaApanha}
                       onChange={(e) => set("horaApanha", e.target.value)}

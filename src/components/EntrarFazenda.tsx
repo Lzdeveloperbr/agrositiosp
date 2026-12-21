@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { importarGranja } from "@/lib/importar-granja.functions";
 import { copiarGranjaAntiga, ehBancoAntigo } from "@/lib/granja-antiga";
@@ -20,6 +20,7 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
   const [codigo, setCodigo] = useState("");
   const [nome, setNome] = useState("");
   const [operador, setOp] = useState("");
+  const idCampo = useId();
   const [loading, setLoading] = useState(false);
   const importar = useServerFn(importarGranja);
   const arquivo = useRef<HTMLInputElement>(null);
@@ -143,10 +144,15 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground">
+            <Label
+              htmlFor={`${idCampo}-nome`}
+              className="text-xs font-medium flex items-center gap-1.5 text-muted-foreground"
+            >
               <Users className="h-3.5 w-3.5" /> Seu nome
             </Label>
             <Input
+              id={`${idCampo}-nome`}
+              autoComplete="given-name"
               value={operador}
               onChange={(e) => setOp(e.target.value)}
               placeholder="Ex: João"
@@ -156,8 +162,15 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
 
           {modo === "criar" && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Nome da granja</Label>
+              <Label
+                htmlFor={`${idCampo}-granja`}
+                className="text-xs font-medium text-muted-foreground"
+              >
+                Nome da granja
+              </Label>
               <Input
+                id={`${idCampo}-granja`}
+                autoComplete="organization"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder="Ex: Granja Boa Vista"
@@ -167,10 +180,19 @@ export function EntrarFazenda({ onVoltar }: { onVoltar?: () => void } = {}) {
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-muted-foreground">
+            <Label
+              htmlFor={`${idCampo}-codigo`}
+              className="text-xs font-medium text-muted-foreground"
+            >
               {modo === "criar" ? "Código seguro da granja" : "Código da granja"}
             </Label>
             <Input
+              id={`${idCampo}-codigo`}
+              // O teclado do celular não deve corrigir nem completar o código.
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="characters"
+              spellCheck={false}
               value={codigo}
               onChange={(e) => setCodigo(e.target.value.toUpperCase())}
               readOnly={modo === "criar"}

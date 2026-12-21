@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,7 @@ type SexoOpt = "macho" | "femea" | "misto";
 type FotoLocal = { id: string; dataUrl: string; nome: string };
 
 function AnaliseAvesPage() {
+  const idCampo = useId();
   const fn = useServerFn(analisarAvesFoto);
   const { codigo } = useFazenda();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -284,16 +285,22 @@ function AnaliseAvesPage() {
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label className="text-xs">Alojamento (D0)</Label>
+              <Label htmlFor={`${idCampo}-alojamento`} className="text-xs">
+                Alojamento (D0)
+              </Label>
               <Input
+                id={`${idCampo}-alojamento`}
                 type="date"
                 value={ctx.dataAlojamento}
                 onChange={(e) => setCtx({ ...ctx, dataAlojamento: e.target.value })}
               />
             </div>
             <div>
-              <Label className="text-xs">Aves alojadas</Label>
+              <Label htmlFor={`${idCampo}-alojadas`} className="text-xs">
+                Aves alojadas
+              </Label>
               <InputNumero
+                id={`${idCampo}-alojadas`}
                 value={ctx.qtdInicial}
                 onValor={(v) =>
                   setCtx((c) => ({ ...c, qtdInicial: Math.max(0, Math.round(v ?? 0)) }))
@@ -303,8 +310,11 @@ function AnaliseAvesPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Mortalidade acum.</Label>
+              <Label htmlFor={`${idCampo}-mortalidade`} className="text-xs">
+                Mortalidade acum.
+              </Label>
               <InputNumero
+                id={`${idCampo}-mortalidade`}
                 value={ctx.mortalidadeAcum}
                 onValor={(v) =>
                   setCtx((c) => ({ ...c, mortalidadeAcum: Math.max(0, Math.round(v ?? 0)) }))
@@ -314,8 +324,11 @@ function AnaliseAvesPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Eliminados acum.</Label>
+              <Label htmlFor={`${idCampo}-eliminados`} className="text-xs">
+                Eliminados acum.
+              </Label>
               <InputNumero
+                id={`${idCampo}-eliminados`}
                 value={ctx.eliminadosAcum}
                 onValor={(v) =>
                   setCtx((c) => ({ ...c, eliminadosAcum: Math.max(0, Math.round(v ?? 0)) }))
@@ -325,8 +338,11 @@ function AnaliseAvesPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Linhagem</Label>
+              <Label htmlFor={`${idCampo}-linhagem`} className="text-xs">
+                Linhagem
+              </Label>
               <select
+                id={`${idCampo}-linhagem`}
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
                 value={ctx.linhagem}
                 onChange={(e) => setCtx({ ...ctx, linhagem: e.target.value as LinhagemOpt })}
@@ -337,8 +353,11 @@ function AnaliseAvesPage() {
               </select>
             </div>
             <div>
-              <Label className="text-xs">Sexagem</Label>
+              <Label htmlFor={`${idCampo}-sexo`} className="text-xs">
+                Sexagem
+              </Label>
               <select
+                id={`${idCampo}-sexo`}
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
                 value={ctx.sexo}
                 onChange={(e) => setCtx({ ...ctx, sexo: e.target.value as SexoOpt })}
@@ -349,8 +368,11 @@ function AnaliseAvesPage() {
               </select>
             </div>
             <div>
-              <Label className="text-xs">Peso médio real (g)</Label>
+              <Label htmlFor={`${idCampo}-peso`} className="text-xs">
+                Peso médio real (g)
+              </Label>
               <InputNumero
+                id={`${idCampo}-peso`}
                 value={ctx.pesoMedioRealG}
                 onValor={(v) =>
                   setCtx((c) => ({ ...c, pesoMedioRealG: v && v > 0 ? v : undefined }))
@@ -367,8 +389,11 @@ function AnaliseAvesPage() {
             </div>
           </div>
           <div>
-            <Label className="text-xs">Observações do granjeiro (opcional)</Label>
+            <Label htmlFor={`${idCampo}-obs`} className="text-xs">
+              Observações do granjeiro (opcional)
+            </Label>
             <Textarea
+              id={`${idCampo}-obs`}
               rows={2}
               value={ctx.observacoes}
               onChange={(e) => setCtx({ ...ctx, observacoes: e.target.value })}

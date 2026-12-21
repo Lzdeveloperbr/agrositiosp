@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { numBR } from "@/lib/numeros";
 import { Card } from "@/components/ui/card";
@@ -83,6 +83,7 @@ const DEFAULT_CFG: Cfg = {
 };
 
 function AmbienciaPage() {
+  const idCampo = useId();
   const { lote: ativo } = useLoteEmFoco();
   const { fazendaId, coords, client } = useFazenda();
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CFG);
@@ -230,32 +231,44 @@ function AmbienciaPage() {
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label className="text-xs">Largura (m)</Label>
+              <Label htmlFor={`${idCampo}-largura`} className="text-xs">
+                Largura (m)
+              </Label>
               <InputNumero
+                id={`${idCampo}-largura`}
                 value={cfg.larguraM}
                 onValor={(v) => setCfg((c) => ({ ...c, larguraM: Math.max(0, v ?? 0) }))}
                 zeroVazio
               />
             </div>
             <div>
-              <Label className="text-xs">Comprimento (m)</Label>
+              <Label htmlFor={`${idCampo}-comprimento`} className="text-xs">
+                Comprimento (m)
+              </Label>
               <InputNumero
+                id={`${idCampo}-comprimento`}
                 value={cfg.comprimentoM}
                 onValor={(v) => setCfg((c) => ({ ...c, comprimentoM: Math.max(0, v ?? 0) }))}
                 zeroVazio
               />
             </div>
             <div>
-              <Label className="text-xs">Pé direito (m)</Label>
+              <Label htmlFor={`${idCampo}-altura`} className="text-xs">
+                Pé direito (m)
+              </Label>
               <InputNumero
+                id={`${idCampo}-altura`}
                 value={cfg.alturaM}
                 onValor={(v) => setCfg((c) => ({ ...c, alturaM: Math.max(0, v ?? 0) }))}
                 zeroVazio
               />
             </div>
             <div>
-              <Label className="text-xs">Nº de exaustores</Label>
+              <Label htmlFor={`${idCampo}-exaustores`} className="text-xs">
+                Nº de exaustores
+              </Label>
               <InputNumero
+                id={`${idCampo}-exaustores`}
                 value={cfg.totalExaustores}
                 onValor={(v) => setCfg((c) => ({ ...c, totalExaustores: Math.max(0, v ?? 0) }))}
                 zeroVazio
@@ -263,8 +276,11 @@ function AmbienciaPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Capacidade exaustor (CFM)</Label>
+              <Label htmlFor={`${idCampo}-cfm`} className="text-xs">
+                Capacidade exaustor (CFM)
+              </Label>
               <InputNumero
+                id={`${idCampo}-cfm`}
                 value={cfg.capExaustorCfm}
                 onValor={(v) => setCfg((c) => ({ ...c, capExaustorCfm: Math.max(0, v ?? 0) }))}
                 zeroVazio
@@ -272,8 +288,11 @@ function AmbienciaPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Ciclo (segundos)</Label>
+              <Label htmlFor={`${idCampo}-ciclo`} className="text-xs">
+                Ciclo (segundos)
+              </Label>
               <InputNumero
+                id={`${idCampo}-ciclo`}
                 value={cfg.cicloSegundos}
                 onValor={(v) => setCfg((c) => ({ ...c, cicloSegundos: Math.max(0, v ?? 0) }))}
                 zeroVazio
@@ -281,13 +300,15 @@ function AmbienciaPage() {
               />
             </div>
             <div className="col-span-2">
-              <Label className="text-xs">Linhagem</Label>
+              <Label htmlFor={`${idCampo}-linhagem`} className="text-xs">
+                Linhagem
+              </Label>
               <Select
                 value={linhagemEf}
                 disabled={!!ativo}
                 onValueChange={(v) => setCfg({ ...cfg, linhagem: v as Linhagem })}
               >
-                <SelectTrigger>
+                <SelectTrigger id={`${idCampo}-linhagem`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -389,8 +410,11 @@ function AmbienciaPage() {
           </h3>
           <div className="grid grid-cols-3 gap-3 mb-3">
             <div>
-              <Label className="text-xs">Temperatura (°C)</Label>
+              <Label htmlFor={`${idCampo}-temp`} className="text-xs">
+                Temperatura (°C)
+              </Label>
               <InputNumero
+                id={`${idCampo}-temp`}
                 value={temp}
                 onValor={(v) => {
                   setTemp(v ?? 0);
@@ -400,8 +424,11 @@ function AmbienciaPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Umidade (%)</Label>
+              <Label htmlFor={`${idCampo}-umid`} className="text-xs">
+                Umidade (%)
+              </Label>
               <InputNumero
+                id={`${idCampo}-umid`}
                 value={umid}
                 onValor={(v) => {
                   setUmid(Math.max(0, v ?? 0));
@@ -411,8 +438,15 @@ function AmbienciaPage() {
               />
             </div>
             <div>
-              <Label className="text-xs">Vento (m/s)</Label>
-              <InputNumero value={vento} onValor={(v) => setVento(Math.max(0, v ?? 0))} zeroVazio />
+              <Label htmlFor={`${idCampo}-vento`} className="text-xs">
+                Vento (m/s)
+              </Label>
+              <InputNumero
+                id={`${idCampo}-vento`}
+                value={vento}
+                onValor={(v) => setVento(Math.max(0, v ?? 0))}
+                zeroVazio
+              />
             </div>
           </div>
           {origem.tipo === "externo" ? (

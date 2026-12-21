@@ -5,7 +5,7 @@ import autoTable, { type CellInput, type RowInput } from "jspdf-autotable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CampoRotulado } from "@/components/CampoRotulado";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -892,10 +892,9 @@ function ManualFichaLotePage({ integradoraPadrao }: { integradoraPadrao: string 
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+    <CampoRotulado label={label} labelClassName="text-xs text-muted-foreground">
       {children}
-    </div>
+    </CampoRotulado>
   );
 }
 

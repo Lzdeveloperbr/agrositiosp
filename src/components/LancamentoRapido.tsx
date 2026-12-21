@@ -54,6 +54,7 @@ const vazio = (data: string): FormLancamento => ({
 
 /** Painel de lançamento do dia: baixas, peso e medições do galpão em um só lugar. */
 export function LancamentoRapido() {
+  const idCampo = useId();
   // Abre no lote em foco; dentro do painel dá para trocar de lote sem mudar o foco das telas.
   const { lote: loteFoco, ativos } = useLoteEmFoco();
   const { client, fazendaId, operador } = useFazenda();
@@ -263,8 +264,11 @@ export function LancamentoRapido() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Observações</Label>
+              <Label htmlFor={`${idCampo}-obs`} className="text-xs">
+                Observações
+              </Label>
               <Textarea
+                id={`${idCampo}-obs`}
                 rows={2}
                 value={form.observacoes}
                 onChange={(e) => set("observacoes", e.target.value)}

@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CampoRotulado } from "@/components/CampoRotulado";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -427,10 +427,5 @@ function EstoquePage() {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
-      {children}
-    </div>
-  );
+  return <CampoRotulado label={label}>{children}</CampoRotulado>;
 }

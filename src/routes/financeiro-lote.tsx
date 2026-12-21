@@ -64,6 +64,7 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 const kg = (v: number) => `${Math.round(v).toLocaleString("pt-BR")} kg`;
 
 function FinanceiroLotePage() {
+  const idCampo = useId();
   const [lotes] = useLotes();
   const [fin] = useFinanceiro();
   const [loteId, setLoteId] = useState<string>("");
@@ -188,7 +189,9 @@ function FinanceiroLotePage() {
             <Card className="p-4 md:p-5" style={{ background: "var(--gradient-surface)" }}>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <Label className="text-xs">Lote</Label>
+                  <Label htmlFor={`${idCampo}-lote`} className="text-xs">
+                    Lote
+                  </Label>
                   <Select
                     value={lote?.id ?? ""}
                     onValueChange={(v) => {
@@ -196,7 +199,7 @@ function FinanceiroLotePage() {
                       if (ativos.some((l) => l.id === v)) escolher(v);
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id={`${idCampo}-lote`}>
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>

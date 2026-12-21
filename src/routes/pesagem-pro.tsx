@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CarregandoDados } from "@/components/CarregandoDados";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,7 @@ const fmt = (v: number, d = 0) =>
 const chaveRascunho = (loteId: string, data: string) => `pesagem-rascunho:${loteId}:${data}`;
 
 function PesagemPro() {
+  const idCampo = useId();
   const { lote: loteFoco, lotes, ativos, escolher, estado: estadoLotes } = useLoteEmFoco();
   const { client, operador } = useFazenda();
   const [loteId, setLoteId] = useState("");
@@ -249,9 +250,9 @@ function PesagemPro() {
 
                   <div className="grid grid-cols-[100px_minmax(0,1fr)_52px] items-end gap-2">
                     <div>
-                      <Label>Sexo</Label>
+                      <Label htmlFor={`${idCampo}-sexo`}>Sexo</Label>
                       <Select value={sexo} onValueChange={(v) => setSexo(v as Amostra["sexo"])}>
-                        <SelectTrigger className="h-12">
+                        <SelectTrigger id={`${idCampo}-sexo`} className="h-12">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
