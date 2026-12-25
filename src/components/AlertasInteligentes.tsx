@@ -89,7 +89,7 @@ export function AlertasInteligentes({ limite = 6 }: { limite?: number }) {
                   </p>
                   <Link
                     to={a.to}
-                    className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1.5"
+                    className="toque text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1.5"
                   >
                     Resolver <ArrowRight className="h-3 w-3" />
                   </Link>

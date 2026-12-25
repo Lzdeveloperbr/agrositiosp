@@ -448,6 +448,7 @@ function SiloPage() {
                 to="/granja/$id"
                 params={{ id: loteAtivo.id }}
                 title="Linhagem e sexo do lote: corrija em Editar, na página do lote"
+                className="toque inline-flex"
               >
                 <Badge variant="secondary" className="text-[10px]">
                   {LINHAGEM_SILO_LABEL[linhagem]} · {SEXO_LABEL[sexo]}

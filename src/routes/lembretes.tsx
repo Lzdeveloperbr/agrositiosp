@@ -303,6 +303,7 @@ function LembretesPage() {
                 className="flex items-center gap-3 p-2.5 rounded-lg border border-border/60"
               >
                 <Switch
+                  className="toque"
                   aria-label={`${l.titulo} ativo`}
                   checked={l.ativo}
                   onCheckedChange={(v) =>

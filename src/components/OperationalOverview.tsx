@@ -129,7 +129,10 @@ export function OperationalOverview() {
               <Clock3 className="h-4 w-4 text-primary" />
               <h3 className="text-xl">Próximas tarefas</h3>
             </div>
-            <Link to="/tarefas" className="text-xs text-primary inline-flex items-center gap-1">
+            <Link
+              to="/tarefas"
+              className="toque text-xs text-primary inline-flex items-center gap-1"
+            >
               Ver todas <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -186,7 +189,10 @@ export function OperationalOverview() {
               <BookOpen className="h-4 w-4 text-primary" />
               <h3 className="text-xl">Diário recente</h3>
             </div>
-            <Link to="/diario" className="text-xs text-primary inline-flex items-center gap-1">
+            <Link
+              to="/diario"
+              className="toque text-xs text-primary inline-flex items-center gap-1"
+            >
               Abrir diário <ArrowRight className="h-3 w-3" />
             </Link>
           </div>

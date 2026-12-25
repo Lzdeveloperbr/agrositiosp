@@ -348,10 +348,11 @@ function FinanceiroPage() {
                               ? "destructive"
                               : "secondary"
                         }
-                        className="text-[10px] cursor-pointer"
+                        className="toque text-[10px] cursor-pointer"
                         role="button"
                         tabIndex={0}
                         title={l.status === "pago" ? "Marcar como pendente" : "Marcar como pago"}
+                        aria-label={`${statusDe(l)}: ${l.status === "pago" ? "marcar como pendente" : "marcar como pago"}`}
                         onClick={() => togglePago(l.id)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {

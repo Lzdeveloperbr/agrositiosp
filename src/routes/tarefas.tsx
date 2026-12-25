@@ -290,7 +290,7 @@ function TarefasPage() {
                     aria-label={
                       t.concluida ? `Reabrir a tarefa ${t.titulo}` : `Concluir a tarefa ${t.titulo}`
                     }
-                    className="mt-1"
+                    className="toque mt-0.5 h-5 w-5"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

@@ -245,6 +245,17 @@
   &:active { transform: translateY(-1px); }
 }
 
+/* Link ou controle pequeno ("Resolver", "Ver todas", caixa de concluir): área de toque de
+   ~40 px no celular sem mudar o desenho nem o espaço que ocupa. */
+@utility toque {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+
 @utility sheen {
   position: relative;
   overflow: hidden;

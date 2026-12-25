@@ -358,14 +358,14 @@ function AcaoItem({ acao, delay }: { acao: Acao; delay: number }) {
           <button
             type="button"
             onClick={() => abrirLancamentoRapido()}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+            className="toque mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
           >
             {acao.label} <ArrowRight className="h-3 w-3" />
           </button>
         ) : (
           <Link
             to={acao.to as never}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+            className="toque mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"
           >
             {acao.label} <ArrowRight className="h-3 w-3" />
           </Link>

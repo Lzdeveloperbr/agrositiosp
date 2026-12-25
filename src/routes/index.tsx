@@ -238,7 +238,10 @@ function SectionTitle({ title, to, link }: { title: string; to: string; link: st
   return (
     <div className="flex items-center justify-between mb-3">
       <h2 className="text-2xl">{title}</h2>
-      <Link to={to} className="text-xs font-semibold text-primary inline-flex items-center gap-1">
+      <Link
+        to={to}
+        className="toque text-xs font-semibold text-primary inline-flex items-center gap-1"
+      >
         {link}
         <ArrowRight className="h-3 w-3" />
       </Link>
